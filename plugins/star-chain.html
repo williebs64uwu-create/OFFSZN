@@ -609,6 +609,41 @@
             background: rgba(255, 255, 255, 0.1);
         }
 
+        /* Interruptor "Original / Con STAR CHAIN" (solo en los artistas que tienen la versión sin procesar) */
+        .player-ab {
+            display: none;
+            flex: 0 0 auto;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .player-ab.is-visible { display: inline-flex; }
+        .player-ab button {
+            border: 0;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .player-ab button:hover { color: #fff; }
+        .player-ab button.active {
+            background: #ffd24a;
+            color: #14110a;
+        }
+        @media (max-width: 560px) {
+            .player-top-row { flex-wrap: wrap; }
+            .player-ab { width: 100%; }
+            .player-ab button { flex: 1; padding: 7px 8px; }
+        }
+
         .star-player-panel.no-demo .player-circle-play-btn {
             opacity: 0.4;
             cursor: default;
@@ -2964,6 +2999,10 @@
                                 <p id="playerTrackSubtitle" class="player-track-note" style="display: none;"></p>
                             </div>
                         </div>
+                        <div class="player-ab" id="playerAB" role="group" aria-label="Versión del audio">
+                            <button type="button" id="abDry" onclick="setPlayerVersion('dry')">Original</button>
+                            <button type="button" id="abStar" class="active" onclick="setPlayerVersion('star')">Con STAR CHAIN</button>
+                        </div>
                     </div>
 
                     <!-- Interactive Waveform & Scrubber -->
@@ -4531,9 +4570,9 @@
         const IK_COVERS = 'https://ik.imagekit.io/6gzqp4xam/star-chain';
         const ARTIST_TRACKS = {
             feid:  { name: 'FEID',   genre: 'Perreo & Aire',  subtitle: 'Cadena vocal Perreo · Procesada con STAR CHAIN',          cover: '/images/plugins/star-chain/cover_feid.jpg',   src: `${R2_BASE}/star-chain/audio/feid.mp3?v=v2`   },
-            roa:   { name: 'ROA',    genre: 'Urbano',         subtitle: 'Cadena vocal Urbana · Procesada con STAR CHAIN',         cover: `${IK_COVERS}/cover_roa.webp?tr=w-96,h-96,q-80,f-auto`,        src: `${R2_BASE}/star-chain/audio/roa.mp3?v=v2` },
+            roa:   { name: 'ROA',    genre: 'Urbano',         subtitle: 'Cadena vocal Urbana · Procesada con STAR CHAIN',         cover: `${IK_COVERS}/cover_roa.webp?tr=w-96,h-96,q-80,f-auto`,        src: `${R2_BASE}/star-chain/audio/roa.mp3?v=v2`, dry: `${R2_BASE}/star-chain/audio/roa_sin.mp3?v=v2` },
             blagh: { name: 'BLAGH',  genre: 'Urbano / Pop',   subtitle: 'Cadena vocal Urbana · Procesada con STAR CHAIN',         cover: '/images/plugins/star-chain/cover_blagh.jpg',  src: `${R2_BASE}/star-chain/audio/blagh.mp3?v=v2`  },
-            juice: { name: 'JUICE WRLD', genre: 'Melodic',    subtitle: 'Cadena vocal Melodic · Procesada con STAR CHAIN',         cover: `${IK_COVERS}/cover_juice_wrld.webp?tr=w-96,h-96,q-80,f-auto`, src: `${R2_BASE}/star-chain/audio/juice.mp3?v=v2` },
+            juice: { name: 'JUICE WRLD', genre: 'Melodic',    subtitle: 'Cadena vocal Melodic · Procesada con STAR CHAIN',         cover: `${IK_COVERS}/cover_juice_wrld.webp?tr=w-96,h-96,q-80,f-auto`, src: `${R2_BASE}/star-chain/audio/juice.mp3?v=v2`, dry: `${R2_BASE}/star-chain/audio/juice_sin.mp3?v=v2` },
             s4nx:  { name: 'S4NX',   genre: 'Melodic Trap',  subtitle: 'Cadena Melodic Trap · Procesada con STAR CHAIN',         cover: '/images/plugins/star-chain/cover_s4nx.jpg',   src: `${R2_BASE}/star-chain/audio/s4nx.mp3?v=v2`   },
             jovaan:{ name: 'JOVAAN', genre: 'Dancehall',      subtitle: 'Cadena Dancehall suave · Procesada con STAR CHAIN',       cover: '/images/plugins/star-chain/cover_jovaan.jpg', src: `${R2_BASE}/star-chain/audio/jovaan.mp3?v=v2` },
             zuhk:  { name: 'ZUHK',   genre: 'Trap & Drill',   subtitle: 'Cadena vocal Trap & Drill · Procesada con STAR CHAIN',   cover: '/images/plugins/star-chain/cover_zuhk.jpg',   src: `${R2_BASE}/star-chain/audio/zuhk.mp3?v=v2`  },
@@ -4547,6 +4586,44 @@
         let playerCurrentId = 'feid';
         let playerBarCount = 0;
         let playerIsPlaying = false;
+        let playerVersion = 'star'; // 'star' = con STAR CHAIN, 'dry' = original (solo ROA y JUICE WRLD)
+
+        // Qué archivo toca ahora: el procesado, o el original si el artista lo tiene y está elegido
+        function currentTrackSrc(id) {
+            const t = ARTIST_TRACKS[id || playerCurrentId];
+            if (!t) return null;
+            return (playerVersion === 'dry' && t.dry) ? t.dry : t.src;
+        }
+
+        function refreshVersionUI() {
+            const t = ARTIST_TRACKS[playerCurrentId];
+            const box = document.getElementById('playerAB');
+            if (box) box.classList.toggle('is-visible', !!(t && t.dry && t.src));
+            const dry = document.getElementById('abDry');
+            const star = document.getElementById('abStar');
+            if (dry) dry.classList.toggle('active', playerVersion === 'dry');
+            if (star) star.classList.toggle('active', playerVersion !== 'dry');
+        }
+
+        // Cambia entre Original y Con STAR CHAIN sin perder el segundo ni dejar de sonar
+        function setPlayerVersion(v) {
+            const t = ARTIST_TRACKS[playerCurrentId];
+            if (!t || !t.dry || playerVersion === v) return;
+            const audio = getOrCreatePlayerAudio();
+            const at = audio.currentTime || 0;
+            const wasPlaying = playerIsPlaying;
+            playerVersion = v;
+            refreshVersionUI();
+            audio.addEventListener('loadedmetadata', function onMeta() {
+                audio.removeEventListener('loadedmetadata', onMeta);
+                try { audio.currentTime = at; } catch (e) {}
+                if (wasPlaying) audio.play().catch(() => {});
+                updatePlayerProgress();
+            });
+            audio.src = currentTrackSrc();
+            audio.muted = playerMuted;
+            audio.load();
+        }
         function activarAudioDemo() {
             const v = document.getElementById('starDemoVideo');
             const b = document.getElementById('demoAudioBtn');
@@ -4646,7 +4723,9 @@
         function selectArtist(id, forcePlay = null) {
             if (!ARTIST_TRACKS[id]) return;
             playerCurrentId = id;
+            playerVersion = 'star'; // al cambiar de artista siempre arranca con STAR CHAIN
             const track = ARTIST_TRACKS[id];
+            refreshVersionUI();
 
             // Highlight active card
             document.querySelectorAll('.artist-card-front').forEach(c => c.classList.remove('active'));
@@ -4722,8 +4801,10 @@
 
             if (!playerIsPlaying) {
                 // If src not set or different, set it
-                if (!audio.src || !audio.src.includes(`star-chain/audio/${playerCurrentId}.mp3`)) {
-                    audio.src = track.src;
+                const want = currentTrackSrc();
+                const wantFile = want.split('?')[0].split('/').pop();
+                if (!audio.src || !audio.src.includes(`star-chain/audio/${wantFile}`)) {
+                    audio.src = want;
                 }
                 audio.muted = playerMuted;
                 audio.play().then(() => {
