@@ -537,7 +537,10 @@
         }).join('');
 
         let hint = '';
-        if (offer?.type === '2x1') {
+        const promoCount = cat.promo ? items.filter((i) => cat.byId.get(i.id)?.category === cat.promo.category).length : 0;
+        if (promoCount) {
+            hint = `<div class="wi-progress">🎁 <b>${WI.esc(cat.promo.label)}:</b> ${promoCount % 2 ? 'agrega 1 preset más y te sale gratis.' : 'tu preset gratis ya está aplicado.'}</div>`;
+        } else if (offer?.type === '2x1') {
             const eligible = items.filter((i) => cat.byId.get(i.id)?.eligible2x1).length;
             hint = eligible % 2 === 1
                 ? `<div class="wi-progress">🎁 <b>2x1 activo:</b> agrega 1 producto más y el de menor precio te sale gratis.</div>`
@@ -551,11 +554,11 @@
 
         // Upsell: lo que sugiere el primer producto del carrito y aún no está.
         const firstWithUpsell = items.map((i) => cat.byId.get(i.id)).find((p) => p?.upsells?.length);
-        const completar = q?.volume?.next && !offer;
+        const completar = (promoCount % 2 === 1 || (!cat.promo && q?.volume?.next)) && !offer;
         const ups = completar
             ? cat.products.filter((p) => p.category === 'presets' && p.subcategory === 'artistas' && p.status === 'active' && p.media?.cover && WI.isBuyable(p) && !WI.cart.has(p.id)).slice(0, 3)
             : (firstWithUpsell?.upsells || []).map((id) => cat.byId.get(id)).filter((p) => WI.isBuyable(p) && !WI.cart.has(p.id)).slice(0, 2);
-        const upsHtml = ups.length ? `<div style="margin-top:20px"><p class="wi-eyebrow" style="margin-bottom:8px">${completar ? 'Completa tu descuento' : 'Combínalo con'}</p>${ups.map((p) => `
+        const upsHtml = ups.length ? `<div style="margin-top:20px"><p class="wi-eyebrow" style="margin-bottom:8px">${completar ? (cat.promo ? 'Elige tu preset gratis' : 'Completa tu descuento') : 'Combínalo con'}</p>${ups.map((p) => `
             <div class="wi-cart-line">${WI.img(p.media?.cover, WI.coverLabel(p))}<div><div class="wi-cart-line__title">${WI.esc(p.title)}</div>${WI.priceHtml(p.pricing)}</div>
             <button type="button" class="wi-btn wi-btn--ghost wi-btn--sm" data-add-upsell="${p.id}">Añadir</button></div>`).join('')}</div>` : '';
 
@@ -681,12 +684,27 @@
     };
 
     // Inicializa la página: layout, región y vista. Devuelve el catálogo.
+    // Promo vigente (la manda el servidor) y limpieza de enlaces a categorías o productos retirados del catálogo.
+    WI.applyCatalog = (cat) => {
+        if (!cat?.products?.length) return;
+        const has = new Set(cat.products.map((p) => p.category));
+        ['presets', 'plantillas', 'plugins', 'servicios'].filter((c) => !has.has(c)).forEach((c) => {
+            WI.$$(`a[href="${BASE}/${c}"], [data-cat="${c}"]`).forEach((el) => (el.closest('li') || el).remove());
+        });
+        const urls = new Set(cat.products.map((p) => WI.url(p)));
+        WI.$$(`a[href^="${BASE}/presets/graba-"], a[href^="${BASE}/plantillas/graba-"]`).forEach((a) => { if (!urls.has(a.getAttribute('href'))) (a.closest('li') || a).remove(); });
+        const bar = WI.$('.wi-announce');
+        if (cat.promo && bar) bar.innerHTML = `<b>${WI.esc(cat.promo.label)}</b> · Lleva 2 y 1 te sale gratis`;
+    };
+
     WI.init = async (opts = {}) => {
         await WI.restoreCart();
         WI.layout(opts);
         WI.track('page_view');
         await WI.geo();
-        return WI.catalog();
+        const cat = await WI.catalog();
+        WI.applyCatalog(cat);
+        return cat;
     };
 
     // Formularios de correo reutilizables: <form data-lead="lead_magnet|notify|comunidad" data-product="id">

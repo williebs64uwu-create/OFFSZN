@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/willieinspired/assets/store.css?v=5">
+    <link rel="stylesheet" href="/willieinspired/assets/store.css?v=6">
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@300..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/preset-page.css?v=5">
     <script src="/env.js"></script>
@@ -321,8 +321,8 @@
         </section>
     </main>
 
-    <script src="/willieinspired/assets/store.js?v=14"></script>
-    <script src="/script/preset-page.js?v=11"></script>
+    <script src="/willieinspired/assets/store.js?v=15"></script>
+    <script src="/script/preset-page.js?v=12"></script>
     <script>
     (async () => {
         const cat = await WI.init({ active: '' });
@@ -351,7 +351,11 @@
             WI.bindLeadForms(box); WI.bindTrialForms(box);
         };
         $('#giftGrid').addEventListener('click', (e) => { const g = e.target.closest('.gift'); if (g) showGift(g.dataset.gift); });
-        showGift('preset');
+        // Regalos sin archivo (ocultos en el catálogo) no se ofrecen
+        const GIFT_ID = { preset: 'lead-graba-maquetas-con-nativos', plantilla: 'lead-graba-tus-maquetas' };
+        Object.entries(GIFT_ID).forEach(([k, id]) => { if (!cat.byId.get(id)) $(`.gift[data-gift="${k}"]`)?.remove(); });
+        const firstGift = $('#giftGrid .gift');
+        if (firstGift) { const num = firstGift.querySelector('.gift__top span'); if (num) num.textContent = '01'; showGift(firstGift.dataset.gift); }
 
         // Más vendidos (orden editorial; se puede cambiar aquí)
         const best = ['bundle-promo-2x1', 'plugin-easy-mix', 'preset-bad-bunny', 'preset-definitivo', 'plantilla-trap-definitivo', 'preset-feid', 'plantilla-grabacion-y-mezcla-profesional', 'preset-duki']

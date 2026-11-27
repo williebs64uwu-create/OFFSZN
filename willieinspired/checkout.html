@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/willieinspired/assets/store.css?v=5">
+    <link rel="stylesheet" href="/willieinspired/assets/store.css?v=6">
     <style>
         /* Checkout claro tipo Shopify/Stripe: menú siempre visible, datos a la izquierda y resumen gris a la derecha */
         body.co-page { --bg:#fff; --surface:#fff; --surface-2:#fafafa; --ink:#0f172a; --muted:#475569; --subtle:#64748b; --line:#e5e7eb; --line-strong:#cbd5e1; --header-bg:#fff; --soft:#f1f5f9; --on-ink:#fff; --noise:none; --ph-a:#f1f5f9; --ph-b:#e2e8f0; --radius:10px; --radius-sm:8px; --shadow:none; color-scheme:light; background:#fff; }
@@ -209,7 +209,7 @@
     </main>
 
     <script src="https://sdk.mercadopago.com/js/v2" async></script>
-    <script src="/willieinspired/assets/store.js?v=14"></script>
+    <script src="/willieinspired/assets/store.js?v=15"></script>
     <script>
     (async () => {
         const cat = await WI.init({ active: '', announce: false, footer: false });
@@ -278,6 +278,7 @@
             $('#offerNote').innerHTML = quote?.error
                 ? `<div class="wi-note"><i class="bi bi-info-circle"></i><div>${WI.esc(quote.error)}${quote.code === 'login_required' ? ` <a class="wi-link" href="${WI.auth.loginUrl()}">Iniciar sesión</a>` : ''} <button type="button" class="wi-link" data-clear-offer>Quitar oferta</button></div></div>`
                 : quote?.offerApplied?.type === 'volume' || (!offer && quote?.volume?.count > 0) ? (quote?.errors?.some((e) => e.error === 'volume_better') ? '<div class="wi-note"><i class="bi bi-info-circle"></i><div>Tu descuento por cantidad es mejor que el cupón, así que aplicamos ese.</div></div>' : '')
+                : quote?.offerApplied?.promo ? `<div class="wi-note wi-note--success"><i class="bi bi-gift"></i><div><b>${WI.esc(quote.offerApplied.promo)} aplicado</b></div></div>`
                 : quote?.offerApplied ? `<div class="wi-note wi-note--success"><i class="bi bi-gift"></i><div><b>${WI.esc(WI.offer.label(offer))}</b> <button type="button" class="wi-link" data-clear-offer>Quitar</button></div></div>` : '';
             const pct = quote?.offerApplied?.percent ? ` (−${quote.offerApplied.percent}%)` : '';
             const save = quote?.discountUsd > 0 ? `<div class="wi-sumline wi-sumline--save"><span>Descuento${pct}</span><span>−${usd(quote.discountUsd)}</span></div>` : '';
@@ -295,19 +296,24 @@
         function renderPicker() {
             const offer = WI.offer.get();
             const inCart = WI.cart.items().map((i) => cat.byId.get(i.id)).filter((p) => p?.eligible2x1);
-            if (offer?.type !== '2x1' || !inCart.length || inCart.length % 2 === 0) { $('#pickBox').classList.add('wi-hidden'); return; }
-            const max = Math.min(...inCart.map((p) => p.pricing.usd));
+            // Con la promo activa no hace falta activar nada: cuenta solo la categoría de la promo.
+            const promo = offer?.type === '2x1' ? null : cat.promo;
+            const pool = promo ? inCart.filter((p) => p.category === promo.category) : inCart;
+            if ((offer?.type !== '2x1' && !promo) || !pool.length || pool.length % 2 === 0) { $('#pickBox').classList.add('wi-hidden'); return; }
+            const max = Math.min(...pool.map((p) => p.pricing.usd));
             const q = $('#pickSearch').value.trim().toLowerCase();
-            const options = cat.products.filter((p) => p.eligible2x1 && WI.isBuyable(p) && !WI.cart.has(p.id) && p.pricing.usd <= max && (!q || p.title.toLowerCase().includes(q)));
+            const options = cat.products.filter((p) => p.eligible2x1 && (!promo || p.category === promo.category) && WI.isBuyable(p) && !WI.cart.has(p.id) && p.pricing.usd <= max && (!q || p.title.toLowerCase().includes(q)))
+                .sort((a, b) => !!b.media?.cover - !!a.media?.cover);
             $('#pickHint').textContent = `Elige uno de igual o menor precio (hasta ${WI.fmt(max)}). Te sale gratis.`;
             $('#pickList').innerHTML = options.slice(0, 60).map((p) => `<button type="button" data-pick="${p.id}">${WI.img(p.media?.cover, WI.coverLabel(p))}<b>${WI.esc(p.title)}</b>${WI.priceHtml(p.pricing)}</button>`).join('') || '<p class="wi-subtle">No hay productos para elegir con ese precio.</p>';
+            if (promo) $('#pickBox h2').innerHTML = '<i class="bi bi-gift"></i> Elige tu preset gratis';
             $('#pickBox').classList.remove('wi-hidden');
         }
         $('#pickSearch').addEventListener('input', renderPicker);
         $('#pickList').addEventListener('click', (e) => {
             const b = e.target.closest('[data-pick]');
             if (!b) return;
-            WI.offer.set({ type: '2x1', freeIds: [b.dataset.pick] });
+            if (!cat.promo || WI.offer.get()?.type === '2x1') WI.offer.set({ type: '2x1', freeIds: [b.dataset.pick] });
             WI.cart.add(b.dataset.pick, { open: false });
             WI.track('upsell_click', { productId: b.dataset.pick, meta: { where: '2x1_pick' } });
         });

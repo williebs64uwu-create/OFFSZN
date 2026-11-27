@@ -1297,6 +1297,11 @@ async function serveProductPage(req, res, next) {
             if (!productId) productSlug = slug; // Fallback to manual slug
         }
 
+        // Presets retirados del catálogo (sin archivo): a la colección, no a una ficha de compra.
+        if (isPresetsRoute && getStoreProductBySlug('presets', productSlug, 'artistas')?.status === 'hidden') {
+            return res.redirect(302, '/willieinspired/presets');
+        }
+
         // 2. Fetch Product Data
         // /presets/<artista>: presets de la tienda de Willie (catálogo propio, compra por /willieinspired/checkout).
         const storeP = isPresetsRoute ? getStoreProductBySlug('presets', productSlug, 'artistas') : null;

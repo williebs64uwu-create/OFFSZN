@@ -3,10 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveRegion, priceFor, quoteCart, trialFollowupPrice, countryFromTimezone } from '../src/shared/store/pricing.js';
-import { loadCatalog, getProduct, deliverablesFor, publicProduct } from '../src/shared/store/catalog.js';
+import { loadCatalog, getProduct, deliverablesFor, publicProduct, activePromo } from '../src/shared/store/catalog.js';
 
 const preset = getProduct('preset-bad-bunny');
 const plantilla = getProduct('plantilla-trap-definitivo');
+// Las cuentas se prueban también con productos hoy ocultos (sin archivo): aquí se tratan como activos.
+const asActive = (id) => { const p = getProduct(id); return p?.status === 'hidden' && !id.startsWith('lead-') && id !== 'plugin-vocal-preset' ? { ...p, status: 'active' } : p; };
+
 
 test('catálogo: une presets de artistas y productos, acepta ids antiguos', () => {
     const { products } = loadCatalog();
@@ -81,7 +84,7 @@ const high = resolveRegion({ ipCountry: 'US', timezone: 'America/New_York' });
 test('carrito: ignora duplicados, desconocidos, lead magnets y próximos', () => {
     const q = quoteCart({
         items: [{ id: 'preset-bad-bunny' }, { id: 'preset-bad-bunny' }, { id: 'nada' }, { id: 'lead-graba-tus-maquetas' }, { id: 'plugin-vocal-preset' }],
-        getProduct, region: base
+        getProduct: asActive, region: base
     });
     assert.equal(q.lines.length, 1);
     assert.equal(q.totalUsd, 5);
@@ -91,7 +94,7 @@ test('carrito: ignora duplicados, desconocidos, lead magnets y próximos', () =>
 test('carrito: 2x1 deja gratis el de igual o menor precio aunque el cliente elija el caro', () => {
     const q = quoteCart({
         items: [{ id: 'preset-bad-bunny' }, { id: 'plantilla-trap-definitivo' }],
-        getProduct, region: base, offer: { type: '2x1', freeIds: ['plantilla-trap-definitivo'] }
+        getProduct: asActive, region: base, offer: { type: '2x1', freeIds: ['plantilla-trap-definitivo'] }
     });
     assert.deepEqual(q.offerApplied.freeIds, ['preset-bad-bunny']);
     assert.equal(q.totalUsd, plantilla.price.base);
@@ -100,14 +103,14 @@ test('carrito: 2x1 deja gratis el de igual o menor precio aunque el cliente elij
 test('carrito: 2x1 respeta la elección cuando el precio es igual', () => {
     const q = quoteCart({
         items: [{ id: 'preset-bad-bunny' }, { id: 'preset-feid' }],
-        getProduct, region: high, offer: { type: '2x1', freeIds: ['preset-feid'] }
+        getProduct: asActive, region: high, offer: { type: '2x1', freeIds: ['preset-feid'] }
     });
     assert.deepEqual(q.offerApplied.freeIds, ['preset-feid']);
     assert.equal(q.totalUsd, 10);
 });
 
 test('carrito: 2x1 con un solo producto no aplica', () => {
-    const q = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct, region: base, offer: { type: '2x1' } });
+    const q = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct: asActive, region: base, offer: { type: '2x1' } });
     assert.equal(q.offerApplied, null);
     assert.equal(q.totalUsd, 5);
     assert.equal(q.errors[0].error, 'need_two_items');
@@ -116,7 +119,7 @@ test('carrito: 2x1 con un solo producto no aplica', () => {
 test('carrito: bienvenida 50% con tope y solo en productos elegibles', () => {
     const q = quoteCart({
         items: [{ id: 'plantilla-grabacion-y-mezcla-profesional' }, { id: 'plantilla-trap-definitivo' }, { id: 'servicio-mezcla-de-voces' }],
-        getProduct, region: base, offer: { type: 'welcome50' }
+        getProduct: asActive, region: base, offer: { type: 'welcome50' }
     });
     assert.equal(q.subtotalUsd, 20 + 15 + 25);
     assert.equal(q.discountUsd, 10, 'tope de 10 USD');
@@ -126,7 +129,7 @@ test('carrito: bienvenida 50% con tope y solo en productos elegibles', () => {
 test('carrito: código de oferta de prueba vencida fija el precio del plugin', () => {
     const q = quoteCart({
         items: [{ id: 'plugin-easy-master', os: 'mac' }],
-        getProduct, region: high, offer: { type: 'code', productId: 'plugin-easy-master', priceUsd: 10 }
+        getProduct: asActive, region: high, offer: { type: 'code', productId: 'plugin-easy-master', priceUsd: 10 }
     });
     assert.equal(q.lines[0].os, 'mac');
     assert.equal(q.totalUsd, 10);
@@ -134,13 +137,13 @@ test('carrito: código de oferta de prueba vencida fija el precio del plugin', (
 });
 
 test('carrito: cupón antiguo y total en soles', () => {
-    const q = quoteCart({ items: [{ id: 'preset-definitivo' }], getProduct, region: base, offer: { type: 'coupon', code: 'willie10' } });
+    const q = quoteCart({ items: [{ id: 'preset-definitivo' }], getProduct: asActive, region: base, offer: { type: 'coupon', code: 'willie10' } });
     assert.equal(q.totalUsd, 13.5);
     assert.equal(q.totalPen, Math.round(13.5 * 3.3), 'soles enteros, igual a lo que se muestra');
 });
 
 test('cupón VOCES = 20% (sin distinguir mayúsculas)', () => {
-    const q = quoteCart({ items: [{ id: 'preset-definitivo' }], getProduct, region: base, offer: { type: 'coupon', code: 'voces' } });
+    const q = quoteCart({ items: [{ id: 'preset-definitivo' }], getProduct: asActive, region: base, offer: { type: 'coupon', code: 'voces' } });
     assert.equal(q.totalUsd, 12);
     assert.equal(q.discountUsd, 3);
 });
@@ -156,7 +159,7 @@ test('oferta de prueba vencida según país', () => {
 test('descuento por cantidad: 2 presets 10%, 3 → 20%, 4 → 25%, y avisa cuántos faltan para el siguiente nivel', () => {
     const region = resolveRegion({ ipCountry: 'PE', timezone: 'America/Lima' });
     const ids = ['preset-bad-bunny', 'preset-alejo', 'preset-remers', 'preset-jhayco'];
-    const q = (n, extra = {}) => quoteCart({ items: ids.slice(0, n).map((id) => ({ id })), getProduct, region, ...extra });
+    const q = (n, extra = {}) => quoteCart({ items: ids.slice(0, n).map((id) => ({ id })), getProduct: asActive, region, ...extra });
     assert.equal(q(1).discountUsd, 0);
     assert.equal(q(1).volume.next.add, 1);
     assert.equal(q(2).offerApplied.type, 'volume');
@@ -171,30 +174,55 @@ test('descuento por cantidad: 2 presets 10%, 3 → 20%, 4 → 25%, y avisa cuán
 test('descuento por cantidad: no se acumula con otras ofertas ni toca productos que no son presets', () => {
     const region = resolveRegion({ ipCountry: 'PE', timezone: 'America/Lima' });
     const two = [{ id: 'preset-bad-bunny' }, { id: 'preset-alejo' }];
-    const withOffer = quoteCart({ items: two, getProduct, region, offer: { type: 'coupon', code: 'WILLIE10' } });
+    const withOffer = quoteCart({ items: two, getProduct: asActive, region, offer: { type: 'coupon', code: 'WILLIE10' } });
     assert.equal(withOffer.offerApplied.type, 'coupon');
-    const mixed = quoteCart({ items: [...two, { id: 'plugin-easy-mix' }], getProduct, region });
-    const presetsOnly = quoteCart({ items: two, getProduct, region });
+    const mixed = quoteCart({ items: [...two, { id: 'plugin-easy-mix' }], getProduct: asActive, region });
+    const presetsOnly = quoteCart({ items: two, getProduct: asActive, region });
     assert.equal(mixed.discountUsd, presetsOnly.discountUsd, 'el plugin no suma ni recibe descuento');
 });
 
 test('pesos argentinos: 1 USD = 1500 ARS en el total para Mercado Pago', () => {
     const region = resolveRegion({ ipCountry: 'PE', timezone: 'America/Lima' });
-    const q = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct, region });
+    const q = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct: asActive, region });
     assert.equal(q.totalArs, q.totalUsd * 1500);
 });
 
 test('cupón vs descuento por cantidad: gana el que más ahorra, nunca se acumulan', () => {
     const region = resolveRegion({ ipCountry: 'PE', timezone: 'America/Lima' });
     const three = [{ id: 'preset-bad-bunny' }, { id: 'preset-alejo' }, { id: 'preset-bhavi' }];
-    const weak = quoteCart({ items: three, getProduct, region, offer: { type: 'coupon', code: 'WILLIE10' } });
+    const weak = quoteCart({ items: three, getProduct: asActive, region, offer: { type: 'coupon', code: 'WILLIE10' } });
     assert.equal(weak.offerApplied.type, 'volume', 'el 20% por cantidad supera al 10% del cupón');
     assert.ok(weak.errors.some((e) => e.error === 'volume_better'));
     assert.equal(weak.discountUsd, weak.subtotalUsd * 0.2);
-    const strong = quoteCart({ items: three, getProduct, region, offer: { type: 'coupon', code: 'VOCES' } });
+    const strong = quoteCart({ items: three, getProduct: asActive, region, offer: { type: 'coupon', code: 'VOCES' } });
     assert.equal(strong.discountUsd, strong.subtotalUsd * 0.2, 'VOCES 20% empata con el 20% por cantidad: no se acumulan');
-    const one = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct, region, offer: { type: 'coupon', code: 'WILLIE10' } });
+    const one = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct: asActive, region, offer: { type: 'coupon', code: 'WILLIE10' } });
     assert.equal(one.offerApplied.type, 'coupon', 'con un solo preset el cupón sí aplica');
-    const bad = quoteCart({ items: three, getProduct, region, offer: { type: 'coupon', code: 'NOEXISTE' } });
+    const bad = quoteCart({ items: three, getProduct: asActive, region, offer: { type: 'coupon', code: 'NOEXISTE' } });
     assert.ok(bad.errors.some((e) => e.error === 'invalid_coupon'));
+});
+
+const bf = { type: '2x1', category: 'presets', label: 'BF' };
+
+test('promo: 2 presets sin código = 1 gratis; 1 preset paga completo', () => {
+    const two = quoteCart({ items: [{ id: 'preset-bad-bunny' }, { id: 'preset-feid' }], getProduct, region: base, promo: bf });
+    assert.equal(two.totalUsd, 5);
+    assert.equal(two.lines.filter((l) => l.free).length, 1);
+    assert.equal(quoteCart({ items: [{ id: 'preset-feid' }], getProduct, region: base, promo: bf }).totalUsd, 5);
+});
+
+test('promo: no regala plugins y gana a cupón y descuento por cantidad', () => {
+    const plug = quoteCart({ items: [{ id: 'plugin-easy-mix' }, { id: 'plugin-easy-master' }], getProduct, region: base, promo: bf });
+    assert.equal(plug.discountUsd, 0);
+    const items = ['preset-bad-bunny', 'preset-feid', 'preset-duki', 'preset-roa'].map((id) => ({ id }));
+    const q = quoteCart({ items, getProduct, region: base, promo: bf, offer: { type: 'coupon', code: 'WILLIE10' } });
+    assert.equal(q.totalUsd, 10);
+    assert.equal(q.offerApplied.promo, 'BF');
+});
+
+test('catálogo: lo oculto no se puede comprar y la promo respeta sus fechas', () => {
+    const q = quoteCart({ items: [{ id: 'preset-yeat' }, { id: 'plantilla-trap-definitivo' }], getProduct, region: base });
+    assert.equal(q.lines.length, 0);
+    assert.ok(activePromo(Date.parse('2026-11-27T12:00:00-05:00')));
+    assert.equal(activePromo(Date.parse('2026-12-01T12:00:00-05:00')), null);
 });
