@@ -22,6 +22,7 @@ import { receiveChatLog, adminListChatLog, chatLogLimiter } from '../controllers
 import { receivePaymentClick, adminListPaymentClicks, paymentClickLimiter } from '../controllers/PaymentClickController.js';
 import { authenticateTokenMiddleware } from '../../middlewares/authenticateTokenMiddleware.js';
 import { astraAsk, astraStatus, adminSetOrbTier, astraLimiter } from '../controllers/AstraController.js';
+import { starAiAsk, starAiStatus, starAiLimiter } from '../controllers/StarAiController.js';
 
 import { adminRecordDispatchPayment } from '../controllers/FinanceController.js';
 const router = express.Router();
@@ -39,6 +40,9 @@ router.post('/validate', validateLicense);
 // Orb · Astra en la nube (planes Pro / Max)
 router.post('/astra/status', astraLimiter, astraStatus);
 router.post('/astra', astraLimiter, astraAsk);
+// STAR CHAIN · IA PRO (Claude en la nube, con créditos por licencia)
+router.post('/star/ai/status', starAiLimiter, starAiStatus);
+router.post('/star/ai', starAiLimiter, starAiAsk);
 router.post('/admin/orb-tier', adminSetOrbTier);
 router.post('/diag', diagLimiter, receiveDiag);
 router.get('/admin/diag', adminListDiag);
