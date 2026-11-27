@@ -255,7 +255,7 @@
             const q = await res.json();
             if (q && q.totalUsd) $('#price').textContent = `US$${q.totalUsd}`;
             const v = $('#vol'); v.hidden = false;
-            v.innerHTML = 'Lleva más y ahorra: <b>2 presets −10%</b> · <b>3 −20%</b> · <b>4 o más −25%</b>';
+            v.innerHTML = q && q.promo ? `<b>${esc(q.promo)}</b> · lleva 2 y 1 te sale gratis` : 'Lleva más y ahorra: <b>2 presets −10%</b> · <b>3 −20%</b> · <b>4 o más −25%</b>';
         } catch (_) { /* se queda el precio de lista */ }
     }
     const WI_CART_KEY = 'wi_cart';

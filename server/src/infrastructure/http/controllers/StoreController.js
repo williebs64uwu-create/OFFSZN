@@ -7,7 +7,7 @@ import { isAdminKey } from '../../../shared/config/adminKey.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
 import { checkEmail } from '../../../shared/utils/emailValidation.js';
 import { priceFor, trialFollowupPrice, quoteCart, OFFERS } from '../../../shared/store/pricing.js';
-import { loadCatalog, getProduct, publicProduct } from '../../../shared/store/catalog.js';
+import { loadCatalog, getProduct, publicProduct, activePromo } from '../../../shared/store/catalog.js';
 import { prefixForName } from '../../../shared/config/pluginRegistry.js';
 import {
     regionForRequest, quoteForRequest, upsertCustomer, syncBrevoContact, getCustomerByUser, getCustomerByEmail,
@@ -40,7 +40,8 @@ export const catalog = async (req, res) => {
     res.setHeader('Cache-Control', 'private, max-age=60');
     return res.json({
         region: publicRegion(region),
-        products: products.map((p) => ({ ...publicProduct(p), pricing: priceFor(p, region) })),
+        products: products.filter((p) => p.status !== 'hidden').map((p) => ({ ...publicProduct(p), pricing: priceFor(p, region) })),
+        promo: activePromo(),
         genres,
         faq
     });
@@ -56,7 +57,7 @@ export const geo = async (req, res) => {
 // ─── POST /api/store/quote  { items, offer, timezone }
 export const quote = async (req, res) => {
     const q = await quoteForRequest(req);
-    return res.json({ ...q.quote, error: q.error || null, code: q.code || null });
+    return res.json({ ...q.quote, error: q.error || null, code: q.code || null, promo: activePromo()?.label || null });
 };
 
 // ─── POST /api/store/leads  { email, kind: lead_magnet|notify|comunidad, productId, source, variant, utm, timezone }

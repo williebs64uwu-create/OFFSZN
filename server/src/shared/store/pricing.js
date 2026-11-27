@@ -157,10 +157,11 @@ export function volumeTierFor(count) {
  * @param {Function} args.getProduct id → producto del catálogo (o null)
  * @param {object}   args.region  resultado de resolveRegion
  * @param {boolean}  [args.autoVolume=true] descuento por cantidad automático (las ventas manuales del CRM lo apagan)
+ * @param {object}   [args.promo] promo automática vigente { type: '2x1', category, label }: sin código; gana si ahorra más
  * @param {object}   [args.offer] ya validada por el controlador:
  *        { type: 'welcome50' } | { type: '2x1', freeIds?: [] } | { type: 'code', productId, priceUsd } | { type: 'coupon', code }
  */
-export function quoteCart({ items, getProduct, region, offer, autoVolume = true } = {}) {
+export function quoteCart({ items, getProduct, region, offer, autoVolume = true, promo = null } = {}) {
     const errors = [];
     const seen = new Set();
     const lines = [];
@@ -235,6 +236,21 @@ export function quoteCart({ items, getProduct, region, offer, autoVolume = true 
             discountUsd = coupon.type === 'percent' ? round2(subtotal * coupon.value / 100) : Math.min(subtotal, coupon.value);
             for (const l of lines) l.lineUsd = round2(l.unitUsd - discountUsd * (l.unitUsd / subtotal));
             offerApplied = { type: 'coupon', code };
+        }
+    }
+
+    // Promo automática (Black Friday): por cada 2 de la categoría, 1 gratis. No se acumula: gana lo que más ahorre.
+    if (promo?.type === '2x1') {
+        const eligible = lines.filter((l) => l.category === promo.category && getProduct(l.id)?.eligible2x1);
+        const byPrice = [...eligible].sort((a, b) => a.unitUsd - b.unitUsd);
+        const free = byPrice.slice(0, Math.floor(eligible.length / 2));
+        const promoDiscount = round2(free.reduce((a, l) => a + l.unitUsd, 0));
+        if (promoDiscount > 0 && promoDiscount >= discountUsd) {
+            if (offerApplied?.type === 'coupon') errors.push({ offer: 'coupon', error: 'promo_better' });
+            for (const l of lines) { l.lineUsd = l.unitUsd; l.free = false; }
+            for (const l of free) { l.lineUsd = 0; l.free = true; }
+            discountUsd = promoDiscount;
+            offerApplied = { type: '2x1', freeIds: free.map((l) => l.id), promo: promo.label };
         }
     }
 

@@ -7,7 +7,7 @@ import { sendOffsznEmail } from '../../shared/utils/mailer.js';
 import { countryOf } from '../../shared/utils/emailValidation.js';
 import { BREVO_API_KEY } from '../../shared/config/config.js';
 import { resolveRegion, quoteCart } from '../../shared/store/pricing.js';
-import { getProduct } from '../../shared/store/catalog.js';
+import { getProduct, activePromo } from '../../shared/store/catalog.js';
 import MetaCapiService from './MetaCapiService.js';
 import { generatePluginLicense } from '../http/controllers/PluginLicensingController.js';
 import { createDeliverySessionRecord } from '../http/controllers/WilliePresetDeliveryController.js';
@@ -138,14 +138,16 @@ export async function quoteForRequest(req) {
     const offerInput = offer?.type ? offer : (couponCode ? { type: 'coupon', code: couponCode } : null);
     const resolved = await resolveOffer(req, offerInput);
     const region = await regionForRequest(req, timezone);
-    const quote = quoteCart({ items: normalizeItems(cartItems || items), getProduct, region, offer: resolved.error ? null : resolved.offer });
+    const quote = quoteCart({ items: normalizeItems(cartItems || items), getProduct, region, offer: resolved.error ? null : resolved.offer, promo: activePromo() });
     // Oferta no válida: el carrito muestra el total sin oferta y el aviso; los checkouts no cobran (status 400).
     if (resolved.error) return { error: resolved.error, code: resolved.code, status: 400, quote, region };
     // Cupón que no existe: se avisa (antes no se mostraba nada) y los checkouts no cobran hasta quitarlo.
     if (quote.errors.some((e) => e.offer === 'coupon' && e.error === 'invalid_coupon')) return { error: 'Ese cupón no existe.', code: 'invalid_coupon', status: 400, quote, region };
     if (!quote.lines.length) return { error: 'Carrito vacío o sin productos disponibles.', status: 400, quote, region };
     if (quote.totalUsd <= 0) return { error: 'El total no puede ser 0.', status: 400, quote, region };
-    return { quote, region, offerRef: resolved.offerRef || null };
+    // Si la promo automática ganó a la oferta pedida, esa oferta no se marca como usada.
+    const replaced = Boolean(quote.offerApplied?.promo);
+    return { quote, region, offerRef: replaced ? null : resolved.offerRef || null };
 }
 
 export async function markOfferUsed(offerRef, orderRef) {

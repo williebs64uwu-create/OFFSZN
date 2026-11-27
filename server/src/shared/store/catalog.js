@@ -113,9 +113,19 @@ export function loadCatalog({ force = false } = {}) {
         bySlug,
         genres: store.genres || [],
         faq: store.faq || [],
-        version: store.version || 1
+        version: store.version || 1,
+        promoConfig: store.promo || null
     };
     return cache;
+}
+
+// Promo automática de la tienda (campo "promo" de store-catalog.json), solo dentro de sus fechas.
+export function activePromo(now = Date.now()) {
+    const p = loadCatalog().promoConfig;
+    if (!p?.type) return null;
+    if (p.from && now < Date.parse(p.from)) return null;
+    if (p.until && now > Date.parse(p.until)) return null;
+    return p;
 }
 
 // Acepta ids nuevos y los del checkout anterior ("preset-bad-bunny", "899", "bundle-all-presets").
