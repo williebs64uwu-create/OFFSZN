@@ -129,11 +129,11 @@ test('carrito: bienvenida 50% con tope y solo en productos elegibles', () => {
 test('carrito: código de oferta de prueba vencida fija el precio del plugin', () => {
     const q = quoteCart({
         items: [{ id: 'plugin-easy-master', os: 'mac' }],
-        getProduct: asActive, region: high, offer: { type: 'code', productId: 'plugin-easy-master', priceUsd: 10 }
+        getProduct: asActive, region: high, offer: { type: 'code', productId: 'plugin-easy-master', priceUsd: 7 }
     });
     assert.equal(q.lines[0].os, 'mac');
-    assert.equal(q.totalUsd, 10);
-    assert.equal(q.discountUsd, 5);
+    assert.equal(q.totalUsd, 7);
+    assert.equal(q.discountUsd, 3);
 });
 
 test('carrito: cupón antiguo y total en soles', () => {
@@ -225,4 +225,8 @@ test('catálogo: lo oculto no se puede comprar y la promo respeta sus fechas', (
     assert.equal(q.lines.length, 0);
     assert.ok(activePromo(Date.parse('2026-11-27T12:00:00-05:00')));
     assert.equal(activePromo(Date.parse('2026-12-01T12:00:00-05:00')), null);
+});
+
+test('precio único: un país caro paga lo mismo que Perú en todo el catálogo', () => {
+    for (const p of loadCatalog().products) assert.equal(priceFor(p, high).usd, priceFor(p, base).usd, p.id);
 });
