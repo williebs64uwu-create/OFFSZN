@@ -38,16 +38,16 @@ test('región: Perú es base y se muestra en soles', () => {
     const r = resolveRegion({ ipCountry: 'PE', timezone: 'America/Lima' });
     assert.equal(r.tier, 'base');
     assert.equal(r.currency.code, 'PEN');
-    assert.equal(priceFor(preset, r).usd, 5);
+    assert.equal(priceFor(preset, r).usd, 15);
 });
 
-test('región: México es high (5 → 10 USD) y se muestra en dólares', () => {
+test('región: México es high (preset a 15 USD en todos) y se muestra en dólares', () => {
     const r = resolveRegion({ ipCountry: 'MX', timezone: 'America/Mexico_City' });
     assert.equal(r.tier, 'high');
     assert.equal(r.currency.code, 'USD');
     const p = priceFor(preset, r);
-    assert.equal(p.usd, 10);
-    assert.equal(p.compareAtUsd, 30);
+    assert.equal(p.usd, 15);
+    assert.equal(p.compareAtUsd, null);
     assert.equal(p.local.currency, 'USD');
 });
 
@@ -87,7 +87,7 @@ test('carrito: ignora duplicados, desconocidos, lead magnets y próximos', () =>
         getProduct: asActive, region: base
     });
     assert.equal(q.lines.length, 1);
-    assert.equal(q.totalUsd, 5);
+    assert.equal(q.totalUsd, 15);
     assert.deepEqual(q.errors.map((e) => e.error), ['not_found', 'not_buyable', 'not_buyable']);
 });
 
@@ -106,13 +106,13 @@ test('carrito: 2x1 respeta la elección cuando el precio es igual', () => {
         getProduct: asActive, region: high, offer: { type: '2x1', freeIds: ['preset-feid'] }
     });
     assert.deepEqual(q.offerApplied.freeIds, ['preset-feid']);
-    assert.equal(q.totalUsd, 10);
+    assert.equal(q.totalUsd, 15);
 });
 
 test('carrito: 2x1 con un solo producto no aplica', () => {
     const q = quoteCart({ items: [{ id: 'preset-bad-bunny' }], getProduct: asActive, region: base, offer: { type: '2x1' } });
     assert.equal(q.offerApplied, null);
-    assert.equal(q.totalUsd, 5);
+    assert.equal(q.totalUsd, 15);
     assert.equal(q.errors[0].error, 'need_two_items');
 });
 
@@ -121,9 +121,9 @@ test('carrito: bienvenida 50% con tope y solo en productos elegibles', () => {
         items: [{ id: 'plantilla-grabacion-y-mezcla-profesional' }, { id: 'plantilla-trap-definitivo' }, { id: 'servicio-mezcla-de-voces' }],
         getProduct: asActive, region: base, offer: { type: 'welcome50' }
     });
-    assert.equal(q.subtotalUsd, 20 + 15 + 25);
+    assert.equal(q.subtotalUsd, 25 + 25 + 25);
     assert.equal(q.discountUsd, 10, 'tope de 10 USD');
-    assert.equal(q.totalUsd, 50);
+    assert.equal(q.totalUsd, 65);
 });
 
 test('carrito: código de oferta de prueba vencida fija el precio del plugin', () => {
@@ -206,9 +206,9 @@ const bf = { type: '2x1', category: 'presets', label: 'BF' };
 
 test('promo: 2 presets sin código = 1 gratis; 1 preset paga completo', () => {
     const two = quoteCart({ items: [{ id: 'preset-bad-bunny' }, { id: 'preset-feid' }], getProduct, region: base, promo: bf });
-    assert.equal(two.totalUsd, 5);
+    assert.equal(two.totalUsd, 15);
     assert.equal(two.lines.filter((l) => l.free).length, 1);
-    assert.equal(quoteCart({ items: [{ id: 'preset-feid' }], getProduct, region: base, promo: bf }).totalUsd, 5);
+    assert.equal(quoteCart({ items: [{ id: 'preset-feid' }], getProduct, region: base, promo: bf }).totalUsd, 15);
 });
 
 test('promo: no regala plugins y gana a cupón y descuento por cantidad', () => {
@@ -216,7 +216,7 @@ test('promo: no regala plugins y gana a cupón y descuento por cantidad', () => 
     assert.equal(plug.discountUsd, 0);
     const items = ['preset-bad-bunny', 'preset-feid', 'preset-duki', 'preset-roa'].map((id) => ({ id }));
     const q = quoteCart({ items, getProduct, region: base, promo: bf, offer: { type: 'coupon', code: 'WILLIE10' } });
-    assert.equal(q.totalUsd, 10);
+    assert.equal(q.totalUsd, 30);
     assert.equal(q.offerApplied.promo, 'BF');
 });
 
