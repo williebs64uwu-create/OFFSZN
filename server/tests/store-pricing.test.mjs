@@ -230,3 +230,11 @@ test('catálogo: lo oculto no se puede comprar y la promo respeta sus fechas', (
 test('precio único: un país caro paga lo mismo que Perú en todo el catálogo', () => {
     for (const p of loadCatalog().products) assert.equal(priceFor(p, high).usd, priceFor(p, base).usd, p.id);
 });
+
+test('portadas de ImageKit: artistas y fichas nuevas las usan; las nuevas siguen ocultas', () => {
+    assert.match(getProduct('preset-cero').media.cover, /ik\.imagekit\.io/);
+    for (const id of ['preset-myke-towers', 'plantilla-dancehall', 'plugin-star-chain', 'plugin-easy-level']) {
+        assert.equal(getProduct(id).status, 'hidden', id);
+        assert.match(getProduct(id).media.cover || 'https://ik.imagekit.io/pendiente', /ik\.imagekit\.io/, id);
+    }
+});

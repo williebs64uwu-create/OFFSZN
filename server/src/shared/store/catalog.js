@@ -48,7 +48,8 @@ function resolveHoverCover(id, cover) {
 
 function buildArtistProduct(a, defaults, audio, extra = {}) {
     const name = titleCase(a.artist);
-    const cover = extra.cover !== undefined ? (exists(extra.cover) ? extra.cover : null) : resolveCover(a.id, a.cover_url);
+    // La portada subida a ImageKit (campo artistCovers) manda; si no hay, la del proyecto.
+    const cover = extra.hosted || (extra.cover !== undefined ? (exists(extra.cover) ? extra.cover : null) : resolveCover(a.id, a.cover_url));
     return {
         id: `preset-${a.id}`,
         slug: a.id,
@@ -68,7 +69,7 @@ function buildArtistProduct(a, defaults, audio, extra = {}) {
         includes: [...defaults.includes],
         media: {
             cover,
-            hoverCover: cover ? resolveHoverCover(a.id, cover) : null,
+            hoverCover: cover && !extra.hosted ? resolveHoverCover(a.id, cover) : null,
             video: null,
             audioBefore: audio?.before || null,
             audioAfter: audio?.after || null
@@ -91,11 +92,12 @@ export function loadCatalog({ force = false } = {}) {
     const defaults = store.artistDefaults || {};
     const audio = store.artistAudio || {};
 
-    const artistProducts = artists.map((a) => buildArtistProduct(a, defaults, audio[a.id]));
+    const hosted = store.artistCovers || {};
+    const artistProducts = artists.map((a) => buildArtistProduct(a, defaults, audio[a.id], { hosted: hosted[a.id] }));
     const known = new Set(artistProducts.map((p) => p.id));
     for (const x of store.artistExtras || []) {
         if (known.has(`preset-${x.id}`)) continue;
-        artistProducts.push(buildArtistProduct({ id: x.id, artist: x.artist, files: [] }, defaults, audio[x.id], x));
+        artistProducts.push(buildArtistProduct({ id: x.id, artist: x.artist, files: [] }, defaults, audio[x.id], { ...x, hosted: hosted[x.id] }));
     }
     artistProducts.sort((a, b) => a.artist.localeCompare(b.artist, 'es'));
 
