@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { JWT } from 'google-auth-library';
-import { walletobjects } from 'googleapis/build/src/apis/walletobjects/index.js';
+import { walletobjects } from './vendor/walletobjects/index.cjs';      // copia local: googleapis completo pesa ~200 MB y rompía el deploy
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
