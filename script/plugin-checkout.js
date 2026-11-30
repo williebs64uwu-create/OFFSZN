@@ -30,11 +30,11 @@ class PluginDirectCheckout {
             };
         } else if (isStar) {
             // Windows y macOS: archivos en Drive (los mismos links de server/src/shared/config/starDelivery.js).
-            const STAR_WIN_LINK = 'https://drive.google.com/file/d/12RKOCJQ5I9a1tjx3NPJeDO1bkyT8v-xE/view?usp=sharing';
+            const STAR_WIN_LINK = 'https://drive.google.com/file/d/1Oi1kBOwc34KK9DlSONtLpn4D7YCbdobL/view?usp=sharing';
             this.downloads = {
                 name: 'STAR CHAIN',
                 win: STAR_WIN_LINK || '/mis-compras',
-                mac: 'https://drive.google.com/file/d/1uDaJUlOfiZEiVYuYxEZu9Gr4U3nr2tFG/view?usp=sharing',
+                mac: 'https://drive.google.com/file/d/1hUyPvpco0Ha_re8lmBmkkLORAAP7T7hn/view?usp=sharing',
                 macLabel: 'macOS (.rar)'
             };
         } else if (isCoke) {
