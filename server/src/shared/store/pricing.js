@@ -11,6 +11,8 @@ const num = (v, d) => {
 
 // Países donde el producto de 5 USD vale 10 USD (precio "high"). Se muestran en su moneda.
 export const HIGH_TIER = new Set(['AR', 'MX', 'US', 'DE', 'CL', 'DO']);
+// Por ahora todos pagan el mismo precio (el "base"). Poner en true para volver a cobrar "high" por país.
+export const REGIONAL_PRICING = false;
 // Siempre precio base aunque la IP diga EE. UU.: a veces paga un familiar desde fuera.
 export const ALWAYS_BASE = new Set(['VE', 'CU']);
 
@@ -125,7 +127,7 @@ export function priceFor(product, region) {
     const p = product?.price || {};
     const base = Number(p.base) || 0;
     const high = Number(p.high) || base;
-    const usd = region?.tier === 'high' ? high : base;
+    const usd = REGIONAL_PRICING && region?.tier === 'high' ? high : base;
     const compareAtUsd = p.compareAt ? round2(Number(p.compareAt) * (base ? usd / base : 1)) : null;
     const currency = region?.currency || USD;
     return {
