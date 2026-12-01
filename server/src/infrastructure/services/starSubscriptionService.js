@@ -139,22 +139,29 @@ async function deliverKeyEmail(args) {
     return { ok: false, error: String((last && last.message) || 'error desconocido').slice(0, 160) };
 }
 
-// Link de pago único para retomar las cuotas que faltan. Se cambia sin tocar código: star_config.key = 'recovery_link'.
-const DEFAULT_RECOVERY_LINK = 'https://www.paypal.com/ncp/payment/H5DC4XHDK8H58';
-async function getRecoveryLink() {
+// Links de pago único para retomar las cuotas que faltan. Se cambian sin tocar código en star_config:
+//   recovery_link   → falló la cuota 2 (faltan 2 cuotas)
+//   recovery_link_3 → falló la cuota 3 (falta 1 cuota)
+const DEFAULT_RECOVERY_LINKS = {
+    recovery_link: 'https://www.paypal.com/ncp/payment/H5DC4XHDK8H58',
+    recovery_link_3: 'https://www.paypal.com/ncp/payment/RQFV3P3JRKR38'
+};
+async function getRecoveryLink(key) {
     try {
-        const { data } = await supabase.from('star_config').select('value').eq('key', 'recovery_link').maybeSingle();
+        const { data } = await supabase.from('star_config').select('value').eq('key', key).maybeSingle();
         const v = String(data?.value || '').trim();
-        return /^https:\/\//i.test(v) ? v : DEFAULT_RECOVERY_LINK;
-    } catch { return DEFAULT_RECOVERY_LINK; }
+        return /^https:\/\//i.test(v) ? v : DEFAULT_RECOVERY_LINKS[key];
+    } catch { return DEFAULT_RECOVERY_LINKS[key]; }
 }
 
-async function emailPaymentFailed({ to }) {
+// paid = cuotas ya pagadas. Con 2 pagadas lo que falla es la cuota 3 (la última).
+async function emailPaymentFailed({ to, paid = 1 }) {
     if (!validEmail(to)) return;
-    const link = await getRecoveryLink();
+    const last = paid >= STAR_INSTALLMENTS - 1;
+    const link = await getRecoveryLink(last ? 'recovery_link_3' : 'recovery_link');
     const html = shell(`
         <p>No se pudo procesar el cobro de tu cuota de <b>STAR CHAIN</b> en PayPal, así que tu clave quedó <b>suspendida</b>.</p>
-        <p>Para seguir con las cuotas que te faltan y obtenerlo de por vida:<br><a href="${esc(link)}">${esc(link)}</a></p>
+        <p>${last ? 'Para pagar tu última cuota y obtenerlo de por vida:' : 'Para seguir con las cuotas que te faltan y obtenerlo de por vida:'}<br><a href="${esc(link)}">${esc(link)}</a></p>
         <p>Si ya lo resolviste en PayPal, apenas se cobre la cuota te enviamos una clave nueva automáticamente.</p>
         <p>¿Dudas? Escríbele a Willie por <a href="https://wa.me/51993525005">WhatsApp</a>.</p>`);
     await sendOffsznEmail({ to, subject: 'STAR CHAIN · No pudimos procesar tu pago', html, fromName: 'OFFSZN', type: 'transactional' });
@@ -245,7 +252,7 @@ export async function processStarPayment({ subscription, saleId, amountUsd, feeU
 async function handlePaymentFailed(subscription) {
     const revoked = await revokeSubLicenses(subscription.subscription_id);
     await supabase.from('star_subscriptions').update({ status: 'past_due', last_failed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('subscription_id', subscription.subscription_id);
-    await emailPaymentFailed({ to: subscription.email }).catch((e) => console.warn('[STAR sub] correo fallo:', e.message));
+    await emailPaymentFailed({ to: subscription.email, paid: Number(subscription.payments_count) || 0 }).catch((e) => console.warn('[STAR sub] correo fallo:', e.message));
     await emailOwner({
         subject: `⚠️ [STAR CHAIN · PAGO FALLIDO] ${subscription.email}`,
         lines: [`Falló el cobro de una cuota de <b>${esc(subscription.email)}</b>. Claves revocadas: ${revoked}.`, `Suscripción PayPal: ${esc(subscription.subscription_id)}`]
