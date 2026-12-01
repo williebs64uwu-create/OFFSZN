@@ -139,13 +139,25 @@ async function deliverKeyEmail(args) {
     return { ok: false, error: String((last && last.message) || 'error desconocido').slice(0, 160) };
 }
 
+// Link de pago único para retomar las cuotas que faltan. Se cambia sin tocar código: star_config.key = 'recovery_link'.
+const DEFAULT_RECOVERY_LINK = 'https://www.paypal.com/ncp/payment/H5DC4XHDK8H58';
+async function getRecoveryLink() {
+    try {
+        const { data } = await supabase.from('star_config').select('value').eq('key', 'recovery_link').maybeSingle();
+        const v = String(data?.value || '').trim();
+        return /^https:\/\//i.test(v) ? v : DEFAULT_RECOVERY_LINK;
+    } catch { return DEFAULT_RECOVERY_LINK; }
+}
+
 async function emailPaymentFailed({ to }) {
     if (!validEmail(to)) return;
+    const link = await getRecoveryLink();
     const html = shell(`
-        <p>No pudimos cobrar tu cuota de <b>STAR CHAIN</b>, así que tu clave quedó <b>suspendida</b>.</p>
-        <p>Revisa el método de pago en tu cuenta de PayPal. Apenas se cobre la cuota te enviamos una clave nueva automáticamente.</p>
-        <p>¿Necesitas ayuda? Escríbele a Willie por <a href="https://wa.me/51993525005">WhatsApp</a>.</p>`);
-    await sendOffsznEmail({ to, subject: '⚠️ Tu cuota de STAR CHAIN no se pudo cobrar', html, fromName: 'OFFSZN', type: 'transactional' });
+        <p>No se pudo procesar el cobro de tu cuota de <b>STAR CHAIN</b> en PayPal, así que tu clave quedó <b>suspendida</b>.</p>
+        <p>Para seguir con las cuotas que te faltan y obtenerlo de por vida:<br><a href="${esc(link)}">${esc(link)}</a></p>
+        <p>Si ya lo resolviste en PayPal, apenas se cobre la cuota te enviamos una clave nueva automáticamente.</p>
+        <p>¿Dudas? Escríbele a Willie por <a href="https://wa.me/51993525005">WhatsApp</a>.</p>`);
+    await sendOffsznEmail({ to, subject: 'STAR CHAIN · No pudimos procesar tu pago', html, fromName: 'OFFSZN', type: 'transactional' });
 }
 
 async function emailOwner({ subject, lines }) {

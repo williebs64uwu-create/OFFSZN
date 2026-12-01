@@ -109,7 +109,7 @@ test('cuotas: 1 y 2 dan clave SUB de un mes (la anterior se revoca), un cobro fa
     await svc.handleStarWebhook({ event_type: 'BILLING.SUBSCRIPTION.PAYMENT.FAILED', resource: { id: SUB_ID } });
     assert.equal(byStatus('active').length, 0);
     assert.equal(T('star_subscriptions')[0].status, 'past_due');
-    assert.ok(emails.some((m) => /no se pudo cobrar/.test(m.subject)));
+    assert.ok(emails.some((m) => /No pudimos procesar tu pago/.test(m.subject)));
 
     // Cuota 3 (pagada después del fallo): FULL de por vida
     paypalTx = [sale('S1'), sale('S2'), sale('S3')];
