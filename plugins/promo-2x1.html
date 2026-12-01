@@ -1058,13 +1058,13 @@
                 const saved = parseInt(localStorage.getItem(AB_KEY), 10);
                 if (AB_TIERS.includes(forced)) {
                     assignedPrice = forced;
-                } else if (AB_TIERS.includes(saved)) {
-                    assignedPrice = saved;
                 }
-                if (!assignedPrice) assignedPrice = Math.random() < 0.5 ? 17 : 25;
+                // Precio estándar: 17 USD para todos. Se ignora el precio guardado del A/B viejo;
+                // solo ?price=25 (u otro precio válido) lo cambia.
+                if (!assignedPrice) assignedPrice = 17;
                 localStorage.setItem(AB_KEY, assignedPrice);
             } catch (e) {
-                if (!assignedPrice) assignedPrice = Math.random() < 0.5 ? 17 : 25;
+                if (!assignedPrice) assignedPrice = 17;
             }
             window.AB_VARIANT = 'price_' + assignedPrice;
             window.AB_ORIGINAL_PRICE = AB_ORIGINAL[assignedPrice];
