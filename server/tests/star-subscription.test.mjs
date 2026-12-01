@@ -66,7 +66,7 @@ globalThis.fetch = async (url) => {
     if (u.includes('/oauth2/token')) return json({ access_token: 'tok' });
     if (u.includes('/webhooks-events')) return json({ events: paypalEvents, links: [] });
     if (u.includes('/transactions')) return json({ transactions: paypalTx });
-    if (u.includes(`/subscriptions/${SUB_ID}`)) return json({ id: SUB_ID, plan_id: 'P-STAR', status: 'ACTIVE', start_time: '2026-11-01T00:00:00Z', subscriber: { email_address: 'comprador@correo.com' } });
+    if (u.includes(`/subscriptions/${SUB_ID}`)) return json({ id: SUB_ID, plan_id: 'P-STAR', status: 'ACTIVE', start_time: '2026-11-01T00:00:00Z', subscriber: { email_address: 'comprador@correo.com' }, ...(globalThis.__nextBilling ? { billing_info: { next_billing_time: globalThis.__nextBilling } } : {}) });
     if (u.includes('/subscriptions/I-OTHER')) return json({ id: 'I-OTHER', plan_id: 'P-OTRO', status: 'ACTIVE' });
     return { ok: false, status: 404, json: async () => ({}) };
 };
@@ -215,4 +215,42 @@ test('si el correo con la clave NO le llega al cliente, la clave igual queda act
         assert.match(aviso.html, /NO le llegó al cliente/);
         assert.match(aviso.html, new RegExp(licenses()[0].serial_key));      // con la clave para mandársela
     } finally { globalThis.__failBuyerMail = false; }
+});
+
+test('recordatorios: avisa 3 días y 1 día antes del próximo pago, una sola vez cada uno, y no avisa si falta mucho', async () => {
+    reset(); emails.length = 0; process.env.STAR_PAYPAL_PLAN_ID = 'P-STAR';
+    T('star_subscriptions').push({ subscription_id: SUB_ID, email: 'comprador@correo.com', plan_id: 'P-STAR', status: 'active', payments_count: 1, last_payment_at: new Date(Date.now() - 28 * 86400000).toISOString(), user_id: null });
+    const reminders = () => emails.filter((e) => /próximo pago/.test(e.subject));
+
+    globalThis.__nextBilling = new Date(Date.now() + 200 * 3600000).toISOString();   // falta mucho
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 0);
+
+    globalThis.__nextBilling = new Date(Date.now() + 60 * 3600000).toISOString();    // faltan ~2.5 días
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 1);
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 0);         // no repite
+    assert.equal(reminders().length, 1);
+    assert.match(reminders()[0].subject, /3 días/);
+    assert.match(reminders()[0].html, /Cuota 2 de 3/);
+    assert.match(reminders()[0].html, /993 525 005/);
+
+    globalThis.__nextBilling = new Date(Date.now() + 20 * 3600000).toISOString();    // falta menos de 1 día
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 1);
+    assert.match(reminders()[1].subject, /1 día/);
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 0);
+    assert.equal(reminders().length, 2);
+    delete globalThis.__nextBilling;
+});
+
+test('recordatorios: la cuota 3 avisa que recibe su FULL y una suscripción ya completa no recibe nada', async () => {
+    reset(); emails.length = 0; process.env.STAR_PAYPAL_PLAN_ID = 'P-STAR';
+    T('star_subscriptions').push({ subscription_id: SUB_ID, email: 'comprador@correo.com', plan_id: 'P-STAR', status: 'active', payments_count: 2, last_payment_at: new Date(Date.now() - 28 * 86400000).toISOString(), user_id: null });
+    globalThis.__nextBilling = new Date(Date.now() + 48 * 3600000).toISOString();
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 1);
+    assert.match(emails.at(-1).html, /Cuota 3 de 3/);
+    assert.match(emails.at(-1).html, /FULL/);
+    reset(); emails.length = 0;
+    T('star_subscriptions').push({ subscription_id: SUB_ID, email: 'comprador@correo.com', plan_id: 'P-STAR', status: 'active', payments_count: 3, last_payment_at: new Date(Date.now() - 28 * 86400000).toISOString(), user_id: null });
+    assert.equal((await svc.sendPaymentReminders({ force: true })).sent, 0);
+    assert.equal(emails.length, 0);
+    delete globalThis.__nextBilling;
 });

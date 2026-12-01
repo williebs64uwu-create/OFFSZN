@@ -310,6 +310,58 @@ async function listSaleEvents(hours) {
     return events;
 }
 
+// ─── Recordatorios del próximo pago: 3 días y 1 día antes ────────────────────────────────────────────────────
+// Lo llama el mismo cron del repaso (cada 10 min), pero solo trabaja cada 2 horas. La fecha del cobro se lee de PayPal (next_billing_time),
+// y cada aviso se manda una sola vez por suscripción y por ciclo (queda anotado en star_config con la clave reminder_<suscripción>_<fecha>_<3d|1d>).
+const REMINDER_EVERY_MS = 2 * 3600000;
+
+async function emailUpcomingPayment({ to, n, when, stage }) {
+    if (!validEmail(to)) return false;
+    const last = n >= STAR_INSTALLMENTS;
+    const date = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', timeZone: 'America/Lima' }).format(when);
+    const days = stage === '1d' ? '1 día' : '3 días';
+    const html = shell(`
+        <p>Tu próximo pago de <b>STAR CHAIN</b> es en <b>${days}</b>.</p>
+        <p>Cuota ${n} de ${STAR_INSTALLMENTS} · <b>$${STAR_INSTALLMENT_USD.toFixed(2)} USD</b>. PayPal la cobrará automáticamente el <b>${esc(date)}</b>.</p>
+        <p>Revisa que tengas saldo o fondos disponibles en tu método de pago de PayPal para que el cobro no falle.</p>
+        ${last ? '<p>Al pagar esta última cuota recibirás tu licencia <b>FULL</b>, de por vida.</p>' : ''}
+        <p>¿Dudas? Escríbele a Willie por <a href="https://wa.me/51993525005">WhatsApp</a>: 993 525 005.</p>`);
+    await sendOffsznEmail({ to, subject: `STAR CHAIN · Tu próximo pago es en ${days}`, html, fromName: 'OFFSZN', type: 'transactional' });
+    return true;
+}
+
+export async function sendPaymentReminders({ force = false } = {}) {
+    const out = { checked: 0, sent: 0, failed: 0 };
+    if (!force) {
+        const lastRun = await cfgGet('reminders_last_run');
+        if (lastRun && Date.now() - new Date(lastRun).getTime() < REMINDER_EVERY_MS) return { ...out, skipped: true };
+    }
+    await cfgSet('reminders_last_run', new Date().toISOString());
+    const { data: subs } = await supabase.from('star_subscriptions').select('*').eq('status', 'active');
+    for (const row of subs || []) {
+        const paid = row.payments_count || 0;
+        if (paid < 1 || paid >= STAR_INSTALLMENTS) continue;
+        // La siguiente cuota cae ~30 días después de la última: antes de los 25 días no hace falta preguntarle a PayPal.
+        if (!row.last_payment_at || Date.now() - new Date(row.last_payment_at).getTime() < 25 * 86400000) continue;
+        out.checked++;
+        try {
+            const sub = await getSubscription(row.subscription_id);
+            const next = sub?.billing_info?.next_billing_time;
+            if (String(sub?.status).toUpperCase() !== 'ACTIVE' || !next) continue;
+            const when = new Date(next);
+            const hours = (when.getTime() - Date.now()) / 3600000;
+            const stage = hours > 0 && hours <= 24 ? '1d' : hours > 24 && hours <= 72 ? '3d' : null;
+            if (!stage) continue;
+            const key = `reminder_${row.subscription_id}_${when.toISOString().slice(0, 10)}_${stage}`;
+            if (await cfgGet(key)) continue;
+            await emailUpcomingPayment({ to: row.email, n: paid + 1, when, stage });
+            await cfgSet(key, new Date().toISOString());
+            out.sent++;
+        } catch (e) { out.failed++; console.warn('[STAR sub] recordatorio:', row.subscription_id, e.message); }
+    }
+    return out;
+}
+
 export async function reconcileStarPayments({ hours = 48 } = {}) {
     const out = { events: 0, recovered: 0, failed: [], polled: 0 };
     const recovered = [];
@@ -350,6 +402,8 @@ export async function reconcileStarPayments({ hours = 48 } = {}) {
             }
         } catch (e) { out.failed.push({ saleId: row.subscription_id, error: e.message }); }
     }
+
+    out.reminders = await sendPaymentReminders().catch((e) => ({ error: e.message }));
 
     if (recovered.length) await emailOwner({ subject: `✅ [STAR CHAIN] El repaso automático registró ${recovered.length} cobro(s) que faltaban`, lines: [`Cobros recuperados: <b>${esc(recovered.join(', '))}</b>. Ya se les entregó su clave.`] }).catch(() => {});
     for (const f of out.failed) {
