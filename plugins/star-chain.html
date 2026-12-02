@@ -57,7 +57,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@700;800;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
     <style>
@@ -2836,6 +2836,442 @@
                 padding: 50px 16px;
             }
         }
+
+        /* ==================================================================
+           HERO ESTILO VOXBOX (oscuro, titulo gigante + STAR al centro)
+           ================================================================== */
+        #hero-runway {
+            background: #050507;
+            justify-content: flex-start;
+            min-height: 100vh;
+            min-height: 100svh;
+            isolation: isolate;
+        }
+
+        /* --- fondo en capas --- */
+        .vb-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .vb-bg-covers {
+            position: absolute; inset: -6% -4%;
+            display: grid; grid-template-columns: repeat(6, 1fr);
+            gap: 0; opacity: .34;
+            filter: grayscale(.55) blur(7px) brightness(.8) contrast(1.15);
+            transform: scale(1.06);
+            animation: vbDrift 40s ease-in-out infinite alternate;
+        }
+        .vb-bg-covers img { width: 100%; height: 100%; object-fit: cover; }
+        @keyframes vbDrift { from { transform: scale(1.06) translateX(-1.2%); } to { transform: scale(1.1) translateX(1.2%); } }
+        .vb-bg::before {
+            content: ""; position: absolute; inset: 0; z-index: 1;
+            background:
+                linear-gradient(180deg, rgba(5,5,7,.92) 0%, rgba(5,5,7,.25) 30%, rgba(5,5,7,.55) 68%, #050507 100%),
+                radial-gradient(ellipse at 50% 46%, rgba(5,5,7,0) 0%, rgba(5,5,7,.55) 62%, rgba(5,5,7,.95) 100%);
+        }
+        .vb-bg-glow {
+            position: absolute; z-index: 2; left: 50%; top: 48%;
+            width: min(980px, 95vw); height: min(980px, 95vw);
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255,210,74,.30) 0%, rgba(255,170,40,.12) 32%, rgba(255,170,40,0) 66%);
+            filter: blur(10px);
+            animation: vbPulse 6s ease-in-out infinite;
+        }
+        @keyframes vbPulse { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+        .vb-bg-stars {
+            position: absolute; inset: 0; z-index: 3;
+            background-image:
+                radial-gradient(1.5px 1.5px at 8% 22%, #fff 50%, transparent 52%),
+                radial-gradient(1px 1px at 17% 71%, #ffe9a6 50%, transparent 52%),
+                radial-gradient(2px 2px at 27% 38%, #fff 50%, transparent 52%),
+                radial-gradient(1px 1px at 36% 84%, #fff 50%, transparent 52%),
+                radial-gradient(1.5px 1.5px at 44% 14%, #ffe9a6 50%, transparent 52%),
+                radial-gradient(1px 1px at 58% 78%, #fff 50%, transparent 52%),
+                radial-gradient(2px 2px at 66% 26%, #fff 50%, transparent 52%),
+                radial-gradient(1px 1px at 74% 62%, #ffe9a6 50%, transparent 52%),
+                radial-gradient(1.5px 1.5px at 83% 18%, #fff 50%, transparent 52%),
+                radial-gradient(1px 1px at 91% 55%, #fff 50%, transparent 52%),
+                radial-gradient(2px 2px at 95% 86%, #ffe9a6 50%, transparent 52%),
+                radial-gradient(1px 1px at 4% 58%, #fff 50%, transparent 52%);
+            opacity: .75;
+            animation: vbTwinkle 5s ease-in-out infinite alternate;
+        }
+        @keyframes vbTwinkle { from { opacity: .35; } to { opacity: .9; } }
+        .vb-bg-grain {
+            position: absolute; inset: 0; z-index: 4; opacity: .07; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        }
+
+        /* --- header sobre fondo oscuro --- */
+        header.tvb-header { z-index: 40; }
+        .brand-title { color: #fff; font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-weight: 800; }
+        .tvb-nav-menu a { color: rgba(255,255,255,.72); }
+        .tvb-nav-menu a:hover { color: #fff; }
+        .btn-get-rack { background: #fff; color: #0a0a0c; box-shadow: 0 4px 18px rgba(255,255,255,.12); }
+        .btn-get-rack:hover { background: #ffd24a; color: #0a0a0c; box-shadow: 0 6px 22px rgba(255,210,74,.35); }
+
+        /* --- escenario --- */
+        .vb-stage {
+            position: relative; z-index: 10; flex: 1;
+            width: 100%; max-width: 1400px; margin: 0 auto;
+            padding: clamp(96px, 13vh, 130px) clamp(20px, 4vw, 48px) clamp(24px, 4vh, 44px);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, 440px) minmax(0, 1fr);
+            grid-template-areas: "title star tag" "cta cta cta";
+            align-items: center; column-gap: clamp(8px, 2vw, 28px); row-gap: 8px;
+        }
+        .vb-title-col { grid-area: title; justify-self: start; position: relative; z-index: 2; }
+        .vb-star-col  { grid-area: star; display: flex; justify-content: center; }
+        .vb-tag-col   { grid-area: tag; justify-self: end; max-width: 440px; text-align: left; position: relative; z-index: 2; }
+        .vb-cta-col   { grid-area: cta; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: clamp(0px, 1vh, 10px); }
+
+        .vb-eyebrow {
+            display: block; margin-bottom: 14px;
+            font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500;
+            letter-spacing: .22em; color: rgba(255,255,255,.5);
+        }
+        .vb-eyebrow-r { text-align: left; }
+        .vb-title {
+            font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+            font-weight: 900; color: #fff; text-transform: uppercase;
+            font-size: clamp(54px, 8.6vw, 134px); line-height: .88; letter-spacing: -.045em;
+            text-shadow: 0 6px 40px rgba(0,0,0,.6);
+        }
+        .vb-title i { font-style: normal; color: #ffd24a; }
+        .vb-tagline {
+            font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800; color: #fff; text-transform: uppercase;
+            font-size: clamp(24px, 3.1vw, 46px); line-height: 1.04; letter-spacing: -.025em;
+            text-shadow: 0 4px 30px rgba(0,0,0,.7);
+        }
+        .vb-tagline em {
+            font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400;
+            text-transform: none; color: #ffd24a; font-size: 1.12em; letter-spacing: -.01em;
+            position: relative; white-space: nowrap;
+        }
+        .vb-tagline em::after {
+            content: ""; position: absolute; left: 0; right: 0; bottom: .04em; height: 3px; border-radius: 2px;
+            background: linear-gradient(90deg, #ffd24a, #ff8a3d);
+        }
+        /* "EN ESPAÑOL": mas pequeño */
+        .vb-tagline small {
+            display: block; margin-top: 12px;
+            font-family: 'JetBrains Mono', monospace; font-weight: 500;
+            font-size: clamp(11px, .95vw, 14px); letter-spacing: .26em; color: rgba(255,255,255,.62);
+        }
+        .vb-tagline small::before { content: "★ "; color: #ffd24a; letter-spacing: 0; }
+
+        /* STAR grande en el centro */
+        .vb-star-col .star-character-wrapper { max-width: none; }
+        .vb-star-col #starAvatar {
+            width: clamp(260px, 32vw, 440px); height: clamp(260px, 32vw, 440px); margin: 0;
+            filter: drop-shadow(0 28px 60px rgba(255,190,50,.55)) drop-shadow(0 0 40px rgba(255,230,130,.45));
+            animation: vbFloat 5.5s ease-in-out infinite;
+        }
+        @keyframes vbFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .vb-star-col #starAvatar:hover { animation-play-state: paused; transform: scale(1.04); }
+        .vb-star-col .star-pedestal-shadow {
+            width: clamp(200px, 24vw, 330px); height: 26px; margin-top: -4px;
+            background: radial-gradient(ellipse at center, rgba(255,200,70,.35) 0%, rgba(255,200,70,.08) 55%, transparent 76%);
+        }
+
+        /* CTA */
+        .vb-cta {
+            background: #fff; color: #0a0a0c; font-weight: 800; font-size: 16px;
+            padding: 15px 36px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 10px 34px rgba(255,255,255,.14), 0 0 0 1px rgba(255,255,255,.2);
+            transition: transform .22s cubic-bezier(.16,1,.3,1), background .2s, box-shadow .2s;
+        }
+        .vb-cta i { font-size: 22px; }
+        .vb-cta:hover { background: #ffd24a; transform: translateY(-2px); box-shadow: 0 14px 40px rgba(255,210,74,.4); }
+        .vb-try {
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
+            letter-spacing: .24em; color: rgba(255,255,255,.55); transition: color .2s;
+        }
+        .vb-try:hover { color: #ffd24a; }
+        .vb-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+        .vb-chip {
+            font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .12em; color: rgba(255,255,255,.78);
+            padding: 9px 16px; border-radius: 9999px;
+            background: rgba(14,14,18,.72); border: 1px solid rgba(255,255,255,.14);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .vb-chip b { color: rgba(255,255,255,.45); font-weight: 500; margin-right: 6px; }
+
+        /* --- seccion de escucha (selector + reproductor) --- */
+        .vb-listen { position: relative; background: #050507; padding: clamp(40px, 7vh, 80px) clamp(20px, 4vw, 40px) clamp(50px, 8vh, 90px); }
+        .vb-listen::before {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 0%, rgba(255,210,74,.10), transparent 60%);
+        }
+        .vb-listen-inner { position: relative; max-width: 860px; margin: 0 auto; }
+        .vb-listen .artist-experience-col { max-width: none; flex: none; }
+        .vb-listen .hero-selector-header { justify-content: center; }
+        .vb-listen .selector-kicker-tag {
+            background: rgba(255,255,255,.06); color: rgba(255,255,255,.85);
+            border-color: rgba(255,255,255,.14); box-shadow: none;
+        }
+
+        /* --- vitrina de la cadena (callouts como VoxBox) --- */
+        .vb-rack { max-width: 1320px; margin: 0 auto; padding: clamp(64px, 10vh, 120px) clamp(20px, 4vw, 48px) clamp(40px, 6vh, 70px); text-align: center; }
+        .vb-rack-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .24em; color: #ffd24a; display: block; margin-bottom: 14px; }
+        .vb-rack-title {
+            font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-weight: 900; color: #fff;
+            font-size: clamp(32px, 5vw, 66px); letter-spacing: -.04em; line-height: .98; text-transform: uppercase; margin-bottom: clamp(30px, 5vh, 56px);
+        }
+        .vb-rack-title em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; color: #ffd24a; letter-spacing: -.01em; }
+        .vb-rack-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 210px; gap: clamp(18px, 2.4vw, 34px); align-items: center; }
+        .vb-rack-side { display: flex; flex-direction: column; gap: clamp(30px, 8vh, 90px); text-align: left; }
+        .vb-callout h4 { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .vb-callout h4::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffd24a; box-shadow: 0 0 12px #ffd24a; flex-shrink: 0; }
+        .vb-callout p { font-size: 13.5px; line-height: 1.55; color: rgba(255,255,255,.62); }
+        .vb-rack-shot {
+            position: relative; border-radius: 16px; overflow: hidden; background: #000;
+            border: 1px solid rgba(255,255,255,.14);
+            box-shadow: 0 40px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.04), 0 0 120px rgba(255,210,74,.10);
+        }
+        .vb-rack-shot::before {
+            content: "STAR CHAIN"; display: block; padding: 9px 14px; text-align: left;
+            font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .2em; color: rgba(255,255,255,.45);
+            background: #0b0b0e; border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .vb-rack-shot img { width: 100%; height: auto; display: block; }
+        .vb-rack-hint { margin-top: 26px; font-size: 13px; color: rgba(255,255,255,.5); }
+        .vb-rack-btn { display: inline-flex; margin-top: 16px; padding: 12px 30px; border-radius: 9999px; background: #fff; color: #0a0a0c; font-weight: 800; font-size: 14px; transition: background .2s, transform .2s; }
+        .vb-rack-btn:hover { background: #ffd24a; transform: translateY(-2px); }
+
+        /* --- responsive --- */
+        @media (max-width: 980px) {
+            .vb-stage {
+                grid-template-columns: 1fr; grid-template-areas: "title" "star" "tag" "cta";
+                justify-items: center; text-align: center; row-gap: 6px;
+                padding-top: calc(var(--promo-h) + 70px);
+            }
+            .vb-title-col, .vb-tag-col { justify-self: center; text-align: center; }
+            .vb-eyebrow-r { text-align: center; }
+            .vb-title br { display: none; }
+            .vb-star-col #starAvatar { width: clamp(220px, 58vw, 340px); height: clamp(220px, 58vw, 340px); }
+            .vb-rack-grid { grid-template-columns: 1fr; }
+            .vb-rack-side { flex-direction: row; flex-wrap: wrap; gap: 22px; }
+            .vb-rack-side .vb-callout { flex: 1 1 220px; }
+            .vb-rack-shot { order: -1; }
+        }
+        @media (max-width: 640px) {
+            header.tvb-header { top: calc(var(--promo-h) + 8px); }
+            .vb-title { font-size: clamp(46px, 15vw, 76px); }
+            .vb-cta { width: 100%; justify-content: center; }
+            .vb-chips { gap: 8px; }
+            .vb-chip { font-size: 9.5px; padding: 8px 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .vb-bg-covers, .vb-bg-glow, .vb-bg-stars, .vb-star-col #starAvatar { animation: none; }
+        }
+
+        /* ==================================================================
+           AJUSTES V2: menos glow, STAR quieta, logos reales, cadena animada,
+           mini video de presets
+           ================================================================== */
+        .vb-bg-glow { opacity: .5; animation: none; background: radial-gradient(circle, rgba(255,210,74,.16) 0%, rgba(255,170,40,.05) 34%, rgba(255,170,40,0) 66%); }
+        .vb-star-col #starAvatar {
+            animation: none;
+            filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,220,120,.12));
+        }
+        .vb-star-col #starAvatar:hover { transform: none; }
+        .vb-star-col .star-pedestal-shadow { background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, rgba(0,0,0,.12) 55%, transparent 76%); }
+        .vb-tagline small::before { content: none; }
+
+        /* --- chips con logos reales --- */
+        .vb-chips { gap: 12px; align-items: center; }
+        .vb-chip { display: inline-flex; align-items: center; gap: 12px; padding: 9px 18px; }
+        .vb-chip img { height: 22px; width: 22px; object-fit: contain; display: block; opacity: .92; }
+        .vb-chip i { font-size: 18px; color: #fff; opacity: .92; }
+        .vb-chip b { margin-right: 2px; }
+        .vb-chip-fmt { font-weight: 700; letter-spacing: .14em; color: #fff; }
+
+        /* --- franja "disponible en todos tus DAWs" --- */
+        .vb-daws { margin: -22px auto clamp(34px, 5vh, 56px); text-align: center; }
+        .vb-daws-label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .24em; color: rgba(255,255,255,.55); margin-bottom: 18px; }
+        .vb-daws-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(18px, 3.4vw, 44px); }
+        .vb-daws-row img { height: clamp(30px, 3.2vw, 42px); width: auto; max-width: 64px; object-fit: contain; filter: grayscale(1) brightness(1.7); opacity: .72; transition: filter .25s, opacity .25s, transform .25s; }
+        .vb-daws-row img:hover { filter: none; opacity: 1; transform: translateY(-2px); }
+
+        /* --- mini video de presets (todo HTML) --- */
+
+
+
+
+
+        @media (max-width: 640px) {
+            .vb-chip { padding: 8px 12px; gap: 9px; }
+            .vb-chip img { height: 18px; width: 18px; }
+            .vbr-step { font-size: 2.2cqw; } .vbr-title { font-size: 5cqw; }
+        }
+
+        /* ==================================================================
+           CELULAR: hero como VoxBox (titulo, frase, STAR grande, boton)
+           ================================================================== */
+        .vb-star-col #starAvatar { overflow: visible; }
+        .vb-star-col #starAvatar > * { max-width: none; max-height: none; }
+
+        @media (max-width: 980px) {
+            .vb-stage { grid-template-areas: "title" "tag" "star" "cta"; }
+            .vb-eyebrow-r { display: none; }
+            .vb-tag-col { max-width: 520px; }
+            .vb-tagline { font-size: clamp(22px, 6.4vw, 38px); }
+            .vb-tagline small { margin-top: 8px; }
+            .vb-star-col { margin: 4px 0 2px; }
+        }
+        @media (max-width: 640px) {
+            #hero-runway { min-height: auto; }
+            .vb-stage { padding: calc(var(--promo-h) + 62px) 16px 28px; row-gap: 4px; }
+            .vb-eyebrow { font-size: 9.5px; margin-bottom: 10px; letter-spacing: .2em; }
+            .vb-title { font-size: 15.2vw; line-height: .92; }
+            .vb-tagline { font-size: 6.2vw; }
+            .vb-star-col #starAvatar { width: min(66vw, 280px); height: min(66vw, 280px); }
+            .vb-star-col .star-pedestal-shadow { width: 46vw; height: 18px; }
+            .vb-cta-col { gap: 12px; width: 100%; margin-top: 2px; }
+            .vb-cta { width: 100%; max-width: 340px; padding: 15px 20px; }
+            .vb-chips { gap: 8px; }
+            .vb-chip { padding: 8px 12px; gap: 8px; }
+            .vb-chip img { width: 17px; height: 17px; }
+            header.tvb-header .brand-title { font-size: 20px; }
+            header.tvb-header .btn-get-rack { font-size: 12px; padding: 8px 14px; }
+            .wa-fab { width: 46px !important; height: 46px !important; font-size: 24px !important; right: 12px !important; bottom: 12px !important; opacity: .92; }
+
+            /* escaparate */
+            .vb-rack { padding-left: 16px; padding-right: 16px; }
+            .vb-rack-title { font-size: clamp(28px, 9vw, 40px); }
+            .vb-daws-row { gap: 16px; }
+            .vb-daws-row img { height: 28px; }
+
+            /* rack de plugins */
+
+            /* mini video: textos grandes y una sola columna */
+        }
+
+        /* ==================================================================
+           CELULAR V2: menos texto, mas limpio
+           ================================================================== */
+        @media (max-width: 640px) {
+            /* hero: solo lo importante */
+            .vb-eyebrow, .vb-try { display: none; }
+            .vb-stage { padding-top: calc(var(--promo-h) + 48px); }
+
+            /* escaparate: sin subtitulos, solo los 4 titulos */
+            .vb-rack-kicker, .vb-rack-sub, .vb-rack-hint { display: none; }
+            .vb-rack-title { margin-bottom: 26px; }
+            .vb-daws { margin-top: -6px; }
+            .vb-sub { margin: 44px 0 16px; font-size: 20px; }
+
+            /* rack de plugins: el nombre y listo */
+
+            /* mini video */
+        }
+
+        /* ==================================================================
+           V3: mini video con el plugin real, zoom en celular, fondos distintos
+           ================================================================== */
+
+        /* fondos distintos por seccion */
+        .vb-rack, #como-funciona, #comparativa, #compatibilidad, .testimonios-section, .pricing-section, #faq { position: relative; isolation: isolate; }
+        .vb-rack::before, #como-funciona::before, #comparativa::before, #compatibilidad::before, .testimonios-section::before, .pricing-section::before, #faq::before {
+            content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); z-index: -1; pointer-events: none;
+        }
+        /* escaparate: foco dorado + rejilla fina */
+        .vb-rack::before {
+            background:
+                radial-gradient(ellipse 60% 45% at 50% 38%, rgba(255,210,74,.12), transparent 70%),
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 56px 56px,
+                linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 56px 56px,
+                #07080b;
+            -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+        }
+        /* como funciona: azul noche */
+        #como-funciona::before { background: radial-gradient(ellipse 70% 60% at 50% 20%, rgba(76,104,255,.20), transparent 70%), linear-gradient(180deg, #080a14 0%, #060811 100%); }
+        /* comparativa: verde azulado */
+        #comparativa::before { background: radial-gradient(ellipse 60% 55% at 15% 30%, rgba(40,200,170,.13), transparent 70%), radial-gradient(ellipse 50% 50% at 90% 80%, rgba(40,120,200,.10), transparent 70%), #06090a; }
+        /* compatibilidad: gris humo */
+        #compatibilidad::before { background: linear-gradient(180deg, #0d0e12 0%, #101117 50%, #0a0b0e 100%); }
+        /* testimonios: calido */
+        .testimonios-section::before { background: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255,150,70,.14), transparent 70%), #0b0807; }
+        /* precios: dorado */
+        .pricing-section::before { background: radial-gradient(ellipse 65% 55% at 50% 30%, rgba(255,210,74,.14), transparent 70%), #0a0905; }
+        /* faq: violeta suave */
+        #faq::before { background: radial-gradient(ellipse 60% 50% at 80% 10%, rgba(150,100,255,.13), transparent 70%), #08070d; }
+
+        @media (max-width: 640px) {
+            /* escaparate: zoom al plugin para que se lea */
+
+            /* mini video: pantalla real */
+        }
+
+        @media (max-width: 640px) {
+        }
+
+        /* ==================================================================
+           PLUGINS PASANDO (simple): solo la ventana y el nombre
+           ================================================================== */
+        .mq { --mh: clamp(200px, 22vw, 300px); --gap: clamp(26px, 3.4vw, 56px); position: relative; overflow: hidden; width: 100vw; margin-left: calc(50% - 50vw); padding: 6px 0 0; box-sizing: border-box;
+              -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+        .mq-track { display: flex; align-items: stretch; gap: var(--gap); width: max-content; animation: mqMove var(--mq-dur, 80s) linear infinite; will-change: transform; }
+        .mq:hover .mq-track { animation-play-state: paused; }
+        @keyframes mqMove { from { transform: translateX(0); } to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
+        .mq-item { display: grid; grid-template-rows: calc(var(--mh) * 1.18) auto; justify-items: center; gap: 14px; margin: 0; }
+        .mq-img { display: grid; place-items: center; }
+        .mq-img img { height: calc(var(--mh) * var(--k, 1)); width: auto; display: block; border-radius: 10px; user-select: none; -webkit-user-drag: none;
+                      box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); }
+        .mq-item figcaption { font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -.01em; color: rgba(255,255,255,.82); text-align: center; }
+        @media (max-width: 640px) {
+            .mq { --mh: 170px; --gap: 22px; }
+            .mq-item figcaption { font-size: 13px; }
+            .mq-track { --mq-dur: 60s; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mq { overflow-x: auto; } .mq-track { animation: none; }
+        }
+
+        /* Lenis: que no choque con el scroll suave del navegador */
+        html.lenis, html.lenis body { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+
+        /* ==================================================================
+           3 PASOS (simple y bonito)
+           ================================================================== */
+        .steps { max-width: 1120px; margin: clamp(48px, 8vh, 90px) auto 0; text-align: center; }
+        .steps-title { font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-weight: 900; font-size: clamp(26px, 3.6vw, 44px); letter-spacing: -.035em; color: #fff; text-transform: uppercase; margin-bottom: clamp(24px, 4vh, 40px); }
+        .steps-title em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; color: #ffd24a; letter-spacing: -.01em; }
+        .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); text-align: left; }
+        .step-card { position: relative; display: flex; flex-direction: column; padding: 24px 22px 22px; border-radius: 20px;
+                     background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.11);
+                     transition: transform .35s cubic-bezier(.16,1,.3,1), border-color .3s; }
+        .step-card:hover { transform: translateY(-4px); border-color: rgba(255,210,74,.4); }
+        .step-num { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #ffd24a; color: #0a0a0c; font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-weight: 900; font-size: 20px; margin-bottom: 16px; box-shadow: 0 0 0 6px rgba(255,210,74,.14); }
+        .step-card h4 { font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(19px, 1.8vw, 23px); letter-spacing: -.02em; color: #fff; margin-bottom: 6px; }
+        .step-card p { font-size: 14.5px; line-height: 1.5; color: rgba(255,255,255,.66); margin-bottom: 18px; }
+        .step-shot { margin-top: auto; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.1); }
+        .step-shot img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.7); transform-origin: var(--ox, 50%) var(--oy, 50%); transition: transform .8s cubic-bezier(.16,1,.3,1); }
+        .step-card:hover .step-shot img { transform: scale(1.85); }
+        @media (max-width: 860px) {
+            .steps-grid { grid-template-columns: 1fr; }
+            .step-card { padding: 20px 18px 18px; }
+            .step-shot { aspect-ratio: 16 / 9; }
+        }
+
+        /* plugins pasando: mas compacto en celular */
+        @media (max-width: 640px) {
+            .mq { --mh: 150px; --gap: 18px; }
+            .mq-item { grid-template-rows: calc(var(--mh) * 1.1) auto; gap: 10px; }
+        }
+
+        /* ==================================================================
+           STAR mas grande SOLO en PC (celular y tablet no se tocan)
+           ================================================================== */
+        @media (min-width: 981px) {
+            .vb-stage { grid-template-columns: minmax(0, 1fr) minmax(380px, clamp(440px, 36vw, 700px)) minmax(0, 1fr); }
+            .vb-star-col { margin: -11vh 0; }
+            .vb-cta-col { position: relative; z-index: 6; }   /* el boton siempre por encima del area de STAR */
+            .vb-star-col #starAvatar { width: clamp(400px, min(36vw, 70vh), 700px); height: clamp(400px, min(36vw, 70vh), 700px); }
+            .vb-star-col .star-pedestal-shadow { width: clamp(240px, 26vw, 420px); }
+        }
     </style>
 </head>
 
@@ -2843,9 +3279,9 @@
 
     <!-- 1. Top Pre-Sale Launch Bar -->
     <a href="/plugins/checkout.html?plugin=star-chain&tier=full" class="promo-top-bar" aria-label="Comprar STAR CHAIN por $49 USD">
-        <span class="promo-pill">BLACK FRIDAY</span>
+        <span class="promo-pill">PRE NAVIDAD</span>
         <span class="promo-desc">Licencia de por vida</span>
-        <span class="promo-timer" id="topCountdown" aria-label="Tiempo restante de la oferta">23:59:59</span>
+        <span class="promo-timer" id="topCountdown" aria-label="Tiempo restante de la oferta">7d 00:00:00</span>
     </a>
 
     <!-- 2. Studio Runway Hero Stage (The VoxBox Aesthetic) -->
@@ -2869,37 +3305,68 @@
             </a>
         </header>
 
-        <!-- Main Hero Stage -->
-        <div class="hero-main-stage">
-            
-            <!-- LEFT COLUMN: Heading + 3D STAR Avatar + Clean CTA Module -->
-            <div class="star-stage-col">
-                <div class="star-character-wrapper">
-                    
-                    <!-- Kicker + Brand (No duplicate STAR CHAIN) -->
-                    <div class="star-branding-lead">
-                        <h1 class="hero-brand-title">TU INGENIERO DE MEZCLA</h1>
-                    </div>
+        <!-- Fondo del hero: portadas desenfocadas + estrellas + luz dorada -->
+        <div class="vb-bg" aria-hidden="true">
+            <div class="vb-bg-covers">
+                <img src="/images/plugins/star-chain/cover_feid.jpg" alt="">
+                <img src="/images/plugins/star-chain/cover_blagh.jpg" alt="">
+                <img src="/images/plugins/star-chain/cover_zuhk.jpg" alt="">
+                <img src="/images/plugins/star-chain/cover_s4nx.jpg" alt="">
+                <img src="/images/plugins/star-chain/cover_jovaan.jpg" alt="">
+                <img src="/images/plugins/star-chain/cover_crismj.jpg" alt="">
+            </div>
+            <div class="vb-bg-glow"></div>
+            <div class="vb-bg-stars"></div>
+            <div class="vb-bg-grain"></div>
+        </div>
 
+        <!-- Hero estilo VoxBox: titulo izquierda, STAR al centro, frase derecha -->
+        <div class="vb-stage">
+            <div class="vb-title-col">
+                <span class="vb-eyebrow">CONOCE A TU INGENIERO DE MEZCLA</span>
+                <h1 class="vb-title">STAR <br>CHAIN</h1>
+            </div>
+
+            <div class="vb-star-col">
+                <div class="star-character-wrapper">
                     <!-- Interactive Star Dot Avatar mounted via CloverBot -->
                     <div id="starAvatar" onclick="handleStarClick()" title="Haz clic sobre STAR para interactuar"></div>
                     <div class="star-pedestal-shadow"></div>
-
-                    <!-- Direct Hero CTA & Specs (Clean OFFSZN Format) -->
-                    <div class="hero-cta-group">
-                        <a href="/plugins/checkout.html?plugin=star-chain&tier=full" class="hero-primary-cta">
-                            <span>Obtener STAR CHAIN</span>
-                            <i class="bi bi-arrow-right-short" style="font-size: 20px;"></i>
-                        </a>
-                        <span class="hero-cta-specs">
-                            VST3 / AU · WINDOWS & MAC · DESCARGA INSTANTÁNEA
-                        </span>
-                    </div>
-
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: 5 FRONT-FACING ARTIST CARDS + DIRECT AUDIO PLAYER DEBAJO -->
+            <div class="vb-tag-col">
+                <span class="vb-eyebrow vb-eyebrow-r">UNA NUEVA FORMA DE MEZCLAR TU VOZ</span>
+                <p class="vb-tagline">El plugin <em>#1</em> que crea tu preset de voz <small>en español</small></p>
+            </div>
+
+            <div class="vb-cta-col">
+                <a href="/plugins/checkout.html?plugin=star-chain&tier=full" class="vb-cta">
+                    <span>Obtener STAR CHAIN</span>
+                    <i class="bi bi-arrow-right-short"></i>
+                </a>
+                <a href="#artistas" class="vb-try">ESCÚCHALO TÚ MISMO</a>
+                <div class="vb-chips">
+                    <span class="vb-chip" aria-label="Funciona en tu DAW">
+                        <img src="/images/daws/flstudio.png" alt="" loading="lazy">
+                        <img src="/images/daws/ableton_icon.svg" alt="" loading="lazy">
+                        <img src="/images/daws/logic.png" alt="" loading="lazy">
+                        <img src="/images/daws/protools.svg" alt="" loading="lazy">
+                        <img src="/images/daws/studioone_icon.svg" alt="" loading="lazy">
+                        <img src="/images/daws/reaper.svg" alt="" loading="lazy">
+                        <img src="/images/daws/cubase_icon.svg" alt="" loading="lazy">
+                    </span>
+                    <span class="vb-chip" aria-label="Windows y Mac"><i class="bi bi-windows"></i><i class="bi bi-apple"></i></span>
+                    <span class="vb-chip vb-chip-fmt">VST3 · AU</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- 2b. Escucha el resultado (selector de artistas + reproductor) -->
+    <section class="vb-listen" id="escucha">
+        <div class="vb-listen-inner">
             <div class="artist-experience-col" id="artistas">
                 
                 <div class="hero-selector-header">
@@ -3046,11 +3513,40 @@
             </div>
 
         </div>
-
     </section>
 
     <!-- 3. Dark Rest of Site (Cinematic Suite) -->
     <main id="rest-of-site">
+
+        <!-- SECCION: EXPLORA LA CADENA (vitrina con 4 puntos, como VoxBox) -->
+        <section class="vb-rack" id="cadena">
+            <h2 class="vb-rack-title">Todo lo que necesitas<br>en <em>un solo plugin.</em></h2>
+            <div class="vb-daws">
+                <span class="vb-daws-label">DISPONIBLE EN TODOS TUS DAWs</span>
+                <div class="vb-daws-row" aria-label="DAWs compatibles">
+                    <img src="/images/daws/flstudio.png" alt="" loading="lazy">
+                    <img src="/images/daws/ableton_icon.svg" alt="" loading="lazy">
+                    <img src="/images/daws/logic.png" alt="" loading="lazy">
+                    <img src="/images/daws/protools.svg" alt="" loading="lazy">
+                    <img src="/images/daws/studioone_icon.svg" alt="" loading="lazy">
+                    <img src="/images/daws/reaper.svg" alt="" loading="lazy">
+                    <img src="/images/daws/cubase_icon.svg" alt="" loading="lazy">
+                </div>
+            </div>
+            <div class="mq" id="mq" aria-label="Plugins que trabajan dentro de STAR CHAIN">
+                <div class="mq-track" id="mqTrack">
+                    <figure class="mq-item" style="--k:1"><div class="mq-img"><img src="/images/plugins/star-chain/rack/autotune.webp" alt="Auto-Tune Pro" width="1154" height="720" decoding="async" draggable="false"></div><figcaption>Auto-Tune Pro</figcaption></figure>
+                    <figure class="mq-item" style="--k:1.12"><div class="mq-img"><img src="/images/plugins/star-chain/rack/ns1.webp" alt="NS1" width="352" height="497" decoding="async" draggable="false"></div><figcaption>NS1</figcaption></figure>
+                    <figure class="mq-item" style="--k:.86"><div class="mq-img"><img src="/images/plugins/star-chain/rack/triped.webp" alt="TripleD" width="695" height="390" decoding="async" draggable="false"></div><figcaption>TripleD</figcaption></figure>
+                    <figure class="mq-item" style="--k:.96"><div class="mq-img"><img src="/images/plugins/star-chain/rack/freshair.webp" alt="Fresh Air" width="734" height="547" decoding="async" draggable="false"></div><figcaption>Fresh Air</figcaption></figure>
+                    <figure class="mq-item" style="--k:.66"><div class="mq-img"><img src="/images/plugins/star-chain/rack/cla76.webp" alt="CLA-76" width="753" height="273" decoding="async" draggable="false"></div><figcaption>CLA-76</figcaption></figure>
+                    <figure class="mq-item" style="--k:.66"><div class="mq-img"><img src="/images/plugins/star-chain/rack/cla2a.webp" alt="CLA-2A" width="673" height="278" decoding="async" draggable="false"></div><figcaption>CLA-2A</figcaption></figure>
+                    <figure class="mq-item" style="--k:1.12"><div class="mq-img"><img src="/images/plugins/star-chain/rack/api560.webp" alt="API-560" width="330" height="604" decoding="async" draggable="false"></div><figcaption>API-560</figcaption></figure>
+                    <figure class="mq-item" style="--k:.8"><div class="mq-img"><img src="/images/plugins/star-chain/rack/proq4.webp" alt="Pro-Q 4" width="1102" height="486" decoding="async" draggable="false"></div><figcaption>Pro-Q 4</figcaption></figure>
+                    <figure class="mq-item" style="--k:.82"><div class="mq-img"><img src="/images/plugins/star-chain/rack/valhalla.webp" alt="ValhallaVintageVerb" width="949" height="442" decoding="async" draggable="false"></div><figcaption>Valhalla VintageVerb</figcaption></figure>
+                </div>
+            </div>
+        </section>
 
 
         <!-- SECTION: VIDEO REAL DE STAR EN FL STUDIO -->
@@ -3067,7 +3563,31 @@
                     Tu navegador no soporta la reproducción de video.
                 </video>
             </div>
-            <div style="text-align:center; margin-top: 22px;">
+            <!-- 3 PASOS -->
+            <div class="steps" id="pasos">
+                <h3 class="steps-title">Así de simple, <em>en 3 pasos.</em></h3>
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <div class="step-num">1</div>
+                        <h4>Elige tu preset</h4>
+                        <p>Escoge el preset de tu artista favorito.</p>
+                        <div class="step-shot"><img src="/images/plugins/star-chain/ui/presets.webp" alt="Elegir un preset en STAR CHAIN" loading="lazy" style="--ox:46%;--oy:36%"></div>
+                    </article>
+                    <article class="step-card">
+                        <div class="step-num">2</div>
+                        <h4>STAR arma tu cadena</h4>
+                        <p>Carga y ajusta los plugins por ti, en segundos.</p>
+                        <div class="step-shot"><img src="/images/plugins/star-chain/ui/cadena.webp" alt="STAR armando la cadena de voz" loading="lazy" style="--ox:88%;--oy:36%"></div>
+                    </article>
+                    <article class="step-card">
+                        <div class="step-num">3</div>
+                        <h4>Pídele lo que quieras</h4>
+                        <p>Dile «hazla más brillante» y él mueve los ajustes.</p>
+                        <div class="step-shot"><img src="/images/plugins/star-chain/ui/chat.webp" alt="Pedirle ajustes a STAR en español" loading="lazy" style="--ox:62%;--oy:62%"></div>
+                    </article>
+                </div>
+            </div>
+<div style="text-align:center; margin-top: 22px;">
                 <a href="#precios" class="hero-primary-cta" style="display:inline-flex; width:auto;">
                     <span>Obtener mi licencia de por vida</span>
                     <i class="bi bi-arrow-right-short" style="font-size: 20px;"></i>
@@ -4144,7 +4664,7 @@
                         state: 'default',
                         interactive: true,
                         turn: 0.35,
-                        jumpEvery: 6,
+                        jumpEvery: 60,
                         shading: 'plastic'
                     });
                 } catch (e) {
@@ -4902,22 +5422,16 @@
             }, { threshold: 0.5 }).observe(v);
         })();
 
-        // ==================== BLACK FRIDAY COUNTDOWN (24 h por visitante, en bucle) ====================
+        // ==================== PRE NAVIDAD: cuenta regresiva de 7 dias (fecha fija para todos) ====================
         (function () {
             const el = document.getElementById('topCountdown');
             if (!el) return;
-            const KEY = 'sc_bf_end';
-            const DURATION = 24 * 60 * 60 * 1000;
-            let end = 0;
-            try { end = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
-            const save = () => { try { localStorage.setItem(KEY, String(end)); } catch (e) {} };
-            if (!end) { end = Date.now() + DURATION; save(); }
+            const END = new Date('2026-12-08T21:00:00-05:00').getTime();   /* 7 dias desde el 1 de diciembre (a las 9 pm), hora de Peru */
             const pad = (n) => String(n).padStart(2, '0');
             const tick = () => {
-                let left = end - Date.now();
-                if (left <= 0) { end = Date.now() + DURATION; save(); left = DURATION; }
-                const t = Math.min(Math.floor(left / 1000), 86399);
-                el.textContent = pad(Math.floor(t / 3600)) + ':' + pad(Math.floor((t % 3600) / 60)) + ':' + pad(t % 60);
+                const t = Math.max(0, Math.floor((END - Date.now()) / 1000));
+                const d = Math.floor(t / 86400);
+                el.textContent = d + 'd ' + pad(Math.floor((t % 86400) / 3600)) + ':' + pad(Math.floor((t % 3600) / 60)) + ':' + pad(t % 60);
             };
             setInterval(tick, 1000);
             tick();
@@ -4931,6 +5445,87 @@
         @media (max-width: 768px) { .wa-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; font-size: 27px; } }
     </style>
     <a class="wa-fab" id="waFab" href="https://wa.me/51993525005?text=Hola%20Willie%2C%20quiero%20comprar%20STAR%20CHAIN" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"><i class="bi bi-whatsapp"></i></a>
+
+
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+    <script>
+    /* ===== Movimiento suave: plugins pasando + Lenis (scroll) + GSAP (aparecer) =====
+       Todo es opcional: si algo no carga, la pagina se ve igual (sin animacion). */
+    (function () {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* 1. plugins pasando: se duplica el tira para que el loop no tenga salto */
+        var track = document.getElementById('mqTrack');
+        if (track) {
+            Array.prototype.slice.call(track.children).forEach(function (el) {
+                var c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true');
+                var im = c.querySelector('img'); if (im) { im.alt = ''; }
+                track.appendChild(c);
+            });
+        }
+
+        if (reduce || !window.gsap) return;
+
+        /* 2. Lenis: scroll suave solo con rueda/trackpad (en celular queda el scroll normal) */
+        var lenis = null;
+        if (window.Lenis) {
+            try {
+                lenis = new Lenis({ duration: 1.05, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, wheelMultiplier: 0.9, smoothWheel: true });
+                gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+                gsap.ticker.lagSmoothing(0);
+                /* los links # (Precios, FAQ, etc.) bajan suave y quedan debajo de la barra de arriba */
+                document.addEventListener('click', function (e) {
+                    var a = e.target.closest && e.target.closest('a[href^="#"]');
+                    if (!a) return;
+                    var id = a.getAttribute('href'); if (id.length < 2) return;
+                    var el = document.querySelector(id); if (!el) return;
+                    e.preventDefault();
+                    var off = -(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--promo-h')) || 68) - 12;
+                    lenis.scrollTo(el, { offset: off, duration: 1.3 });
+                });
+            } catch (err) { lenis = null; }
+        }
+
+        /* 3. aparecer suave al llegar (solo lo que esta mas abajo del hero; una sola vez).
+              Se usa IntersectionObserver: si alguien baja muy rapido o cambia el layout, nada se queda escondido. */
+        if ('IntersectionObserver' in window) {
+            var targets = ['.vb-rack-title', '.vb-daws', '.mq', '.demo-video-section .section-headline-lg', '.demo-video-frame', '.steps-title', '.step-card',
+                           '.statement-title', '.matrix-main-headline', '.daw-section-title', '.testimonios-title', '.pricing-section .section-headline-lg', '#faq .section-headline-lg'];
+            var els = [];
+            targets.forEach(function (sel) { document.querySelectorAll(sel).forEach(function (el) { if (els.indexOf(el) < 0) els.push(el); }); });
+            var vh = window.innerHeight;
+            els = els.filter(function (el) { return el.getBoundingClientRect().top > vh * 0.9; });   /* lo que ya se ve al abrir no se toca */
+            gsap.set(els, { autoAlpha: 0, y: 26 });
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    var el = en.target, above = en.boundingClientRect.top < 0;
+                    if (!en.isIntersecting && !above) return;
+                    io.unobserve(el);
+                    if (above) { gsap.set(el, { autoAlpha: 1, y: 0, clearProps: 'transform,opacity,visibility' }); return; }
+                    gsap.to(el, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity,visibility' });
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+            els.forEach(function (el) { io.observe(el); });
+            /* si alguien salta de largo (por ejemplo con un link #faq), lo que quedo arriba se muestra al instante */
+            var tick = false;
+            window.addEventListener('scroll', function () {
+                if (tick) return; tick = true;
+                requestAnimationFrame(function () {
+                    tick = false;
+                    els.forEach(function (el) {
+                        if (el.__shown) return;
+                        if (el.getBoundingClientRect().bottom < 0) { el.__shown = true; io.unobserve(el); gsap.set(el, { autoAlpha: 1, y: 0, clearProps: 'transform,opacity,visibility' }); }
+                    });
+                });
+            }, { passive: true });
+            /* por si algo falla: a los 6 segundos de abrir, todo lo que quede escondido y ya paso, se muestra */
+            setTimeout(function () { els.forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) { io.unobserve(el); gsap.set(el, { autoAlpha: 1, y: 0, clearProps: 'transform,opacity,visibility' }); } }); }, 6000);
+        }
+    })();
+    </script>
 </body>
 
 </html>
