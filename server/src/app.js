@@ -33,6 +33,7 @@ import analyzerRoutes from './infrastructure/http/routes/analyzer.routes.js';
 import pluginLicensingRoutes from './infrastructure/http/routes/plugin-licensing.routes.js';
 import deviceAuthRoutes from './infrastructure/http/routes/device-auth.routes.js';
 import beatpostRoutes from './infrastructure/http/routes/beatpost.routes.js';
+import { polarWebhookHandler } from './infrastructure/http/routes/polar-webhook.routes.js';
 import polarTestRoutes from './infrastructure/http/routes/polar-test.routes.js';
 import cokeCheckoutRoutes from './infrastructure/http/routes/coke-checkout.routes.js';
 import promo2x1CheckoutRoutes from './infrastructure/http/routes/promo2x1-checkout.routes.js';
@@ -284,6 +285,9 @@ app.get('/env.js', (req, res) => {
         window.META_PIXEL_ID = "${META_PIXEL_ID || '1608823860672348'}";
     `);
 });
+
+// Webhook de Polar: necesita el cuerpo CRUDO para verificar la firma, por eso va antes de express.json().
+app.post('/api/polar/webhook', express.raw({ type: '*/*', limit: '1mb' }), polarWebhookHandler);
 
 app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
