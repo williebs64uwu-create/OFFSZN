@@ -4536,12 +4536,19 @@
                             </div>
                             <p class="pay-once-note">Pagas <strong>una sola vez</strong> y es tuya para siempre.</p>
 
+                            <!-- Tarjeta / Google Pay / Apple Pay con Polar (solo aparece cuando el servidor lo tiene listo) -->
+                            <button type="button" id="polar-pay-btn"
+                                style="display:none; width:100%; align-items:center; justify-content:center; gap:10px; box-sizing:border-box; background:#ffffff; color:#111111; border:none; font-weight:800; font-size:1rem; padding:14px; border-radius:10px; margin-bottom:12px; cursor:pointer; font-family:inherit;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.500" y="5" width="19" height="14" rx="2.500"/><path d="M2.500 10h19"/></svg>
+                                <span data-label>Pagar con tarjeta</span>
+                            </button>
+
                             <!-- Direct PayPal Checkout -->
                             <div id="plugin-paypal-button-container"
                                 style="margin-top: 0; min-height: 150px; width: 100%;"></div>
 
                             <!-- Botón Mercado Pago (Opción 3) -->
-                            <a href="https://wa.me/51993525005?text=Hola,%20quiero%20comprar%20el%20plugin%20de%20easy%20mix"
+                            <a id="em-mp" href="https://wa.me/51993525005?text=Hola,%20quiero%20comprar%20el%20plugin%20de%20easy%20mix"
                                 target="_blank" rel="noopener noreferrer"
                                 style="width: 100%; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; background: #009EE3; color: #ffffff; border: none; font-weight: 800; font-size: 1rem; padding: 14px; border-radius: 10px; margin-top: 12px; margin-bottom: 12px; text-decoration: none; transition: opacity 0.2s ease;">
                                 <img src="/images/payments/mercadopago.png" alt="Mercado Pago"
@@ -4558,7 +4565,7 @@
                             </button>
 
                             <!-- Botón Binance (Opción 5) -->
-                            <a href="https://wa.me/51993525005?text=Hola,%20quiero%20pagar%20con%20Binance%20el%20plugin%20de%20easy%20mix"
+                            <a id="em-binance" href="https://wa.me/51993525005?text=Hola,%20quiero%20pagar%20con%20Binance%20el%20plugin%20de%20easy%20mix"
                                 target="_blank" rel="noopener noreferrer"
                                 style="width: 100%; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; background: #F0B90B; color: #000000; border: none; font-weight: 800; font-size: 1rem; padding: 14px; border-radius: 10px; margin-bottom: 0px; text-decoration: none; transition: opacity 0.2s ease;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
@@ -5273,6 +5280,8 @@
         })();
     </script>
     <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <script>window.POLAR_SLUG = 'easy-mix'; window.POLAR_GEO_MAP = { PE: 'btn-yape-checkout', AR: 'em-mp', VE: 'em-binance' };</script>
+    <script src="/script/polar-checkout.js"></script>
     <script src="/script/plugin-checkout.js?v=20261002"></script>
     <script src="/script/yape-checkout.js?v=20261101_dyn"></script>
     <script src="/script/pay-click-tracker.js?v=20261011"></script>

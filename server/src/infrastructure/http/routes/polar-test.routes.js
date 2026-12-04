@@ -20,7 +20,7 @@ router.get('/geo', (req, res) => {
 });
 
 router.get('/polar-test/config', limiter, (req, res) => {
-    const products = Object.entries(POLAR_CATALOG).map(([slug, p]) => ({ slug, name: p.name, priceUsd: p.priceUsd, note: p.note || '' }));
+    const products = Object.entries(POLAR_CATALOG).filter(([, p]) => p.productId).map(([slug, p]) => ({ slug, name: p.name, priceUsd: p.priceUsd, note: p.note || '' }));
     res.json({ ready: Boolean(process.env.POLAR_ACCESS_TOKEN), live: Boolean(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_WEBHOOK_SECRET), sandbox: process.env.POLAR_SERVER === 'sandbox', products });
 });
 
@@ -31,6 +31,7 @@ router.post('/polar-test/checkout', limiter, async (req, res) => {
     const item = polarProduct(String(req.body?.product || ''));
     if (!item) return res.status(400).json({ error: 'Producto no válido.' });
     const productId = item.productId;
+    if (!productId) return res.status(400).json({ error: 'Producto no disponible todavía.' });
 
     const email = typeof req.body?.email === 'string' && /^\S+@\S+\.\S+$/.test(req.body.email) ? req.body.email.trim() : undefined;
     const origin = process.env.SITE_URL || `https://${req.get('host')}`;

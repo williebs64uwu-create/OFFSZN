@@ -18,7 +18,7 @@ async function realDeps() {
     return { supabase, generatePluginLicense, sendOffsznEmail };
 }
 
-export function buyerEmailHtml({ pluginName, serialKey }) {
+export function buyerEmailHtml({ pluginName, serialKey, downloads = { win: STAR_WIN_URL, mac: STAR_MAC_URL }, helpUrl = STAR_HELP_WA }) {
     return `
     <div style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #333; max-width: 560px;">
         <p>¡Gracias por tu compra! 🎉</p>
@@ -27,10 +27,10 @@ export function buyerEmailHtml({ pluginName, serialKey }) {
         <p>2- TIPO DE LICENCIA: <strong>FULL (2 computadoras)</strong></p>
         <p style="margin: 22px 0 8px;"><strong>Descarga el instalador:</strong></p>
         <p>
-            <a href="${esc(STAR_WIN_URL)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;margin-right:8px;">Windows</a>
-            <a href="${esc(STAR_MAC_URL)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">macOS</a>
+            <a href="${esc(downloads.win)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;margin-right:8px;">Windows</a>
+            <a href="${esc(downloads.mac)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">macOS</a>
         </p>
-        <p>¿Algo no abre? <a href="${esc(STAR_HELP_WA)}">Escríbele a Willie por WhatsApp</a>.</p>
+        <p>¿Algo no abre? <a href="${esc(helpUrl)}">Escríbele a Willie por WhatsApp</a>.</p>
         <p>- Soporte de OFFSZN</p>
     </div>`;
 }
@@ -85,7 +85,7 @@ export async function processOrderPaid(order, deps) {
 
     // 3) Correo al comprador y aviso a Willie (si falla el correo, queda en el log con el serial).
     try {
-        await sendOffsznEmail({ to: email, subject: `Tus datos de activación - ${item.plugin}`, html: buyerEmailHtml({ pluginName: item.plugin, serialKey }), fromName: 'Soporte OFFSZN', type: 'transactional' });
+        await sendOffsznEmail({ to: email, subject: `Tus datos de activación - ${item.plugin}`, html: buyerEmailHtml({ pluginName: item.plugin, serialKey, ...(item.downloads ? { downloads: item.downloads } : {}), ...(item.helpUrl ? { helpUrl: item.helpUrl } : {}) }), fromName: 'Soporte OFFSZN', type: 'transactional' });
     } catch (e) {
         console.error(`[PolarWebhook] no se pudo enviar el correo a ${email} (serial ${serialKey}):`, e.message);
     }
