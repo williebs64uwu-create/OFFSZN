@@ -231,6 +231,8 @@ app.use(helmet({
                 "https://connect.facebook.net", "https://www.facebook.com", "https://graph.facebook.com", "https://*.on.aws", "https://*.amazonaws.com"
             ],
             frameSrc: ["'self'",
+                // Polar (ventana de pago con tarjeta embebida)
+                "https://polar.sh", "https://*.polar.sh", "https://sandbox.polar.sh",
                 "https://www.youtube.com", "https://www.youtube-nocookie.com",
                 "https://open.spotify.com",
                 // Mercado Pago & Mercado Libre (Fraud iframes / Armor)
