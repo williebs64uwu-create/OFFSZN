@@ -63,6 +63,10 @@
             if (!on) return;
             const btn = document.getElementById('polar-pay-btn');
             if (btn) { btn.style.display = 'flex'; btn.addEventListener('click', window.payWithPolar); }
+            // PayPal queda como un solo botón: sin el cuadro blanco alto de alrededor
+            const st = document.createElement('style');
+            st.textContent = '#plugin-paypal-button-container{background:transparent!important;padding:0!important;box-shadow:none!important;min-height:0!important;margin:0 0 12px!important;border-radius:10px!important;overflow:hidden}';
+            document.head.appendChild(st);
             if (window.POLAR_GEO_MAP) window.polarApplyGeo(window.POLAR_GEO_MAP);
         });
         if (q.get('polar') === 'success') {

@@ -1326,6 +1326,7 @@ window.polarGate = (function () {
     if (!blk) return;
     Promise.resolve(window.polarGate).then((on) => { if (!on) return;
         blk.style.display = '';
+        window.polarShowInline();
         // Con Polar activo: sin "otro método" ni la marca de PayPal en el pie (la tarjeta no es de PayPal)
         const helpLink = document.getElementById('btnActionHelp'); if (helpLink) helpLink.style.display = 'none';
         const brand = document.querySelector('.footer-legal-links span'); if (brand) { brand.style.display = 'none'; const prev = brand.previousSibling; if (prev && prev.nodeType === 3) prev.textContent = prev.textContent.replace(/\|\s*$/, ''); }
@@ -1361,21 +1362,52 @@ window.polarGate = (function () {
         blk.innerHTML = '<div style="text-align:center;padding:10px;font-weight:600;color:#166534">✅ Pago recibido con tarjeta. Te escribiremos al correo con tu licencia.</div>' +
             '<div style="text-align:center;font-size:12px;color:#6b7280">Referencia: ' + (qs.get('checkout_id') || '').replace(/[^\w-]/g, '') + '</div>';
     }
-    function loadEmbed() {
-        return new Promise((resolve, reject) => {
-            if (window.Polar && window.Polar.EmbedCheckout) return resolve();
-            const sc = document.createElement('script');
-            sc.src = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js';
-            sc.onload = resolve; sc.onerror = () => reject(new Error('embed'));
-            document.head.appendChild(sc);
-        });
-    }
+
+    // Formulario de Polar DENTRO de la página (sin ventana encima). Polar manda mensajes "POLAR_CHECKOUT" al iframe padre.
+    window.polarInline = function (host, url, theme, onClose) {
+        const u = new URL(url);
+        u.searchParams.set('embed', 'true'); u.searchParams.set('embed_origin', window.location.origin); u.searchParams.set('theme', theme);
+        const f = document.createElement('iframe');
+        f.src = u.toString(); f.title = 'Pago con tarjeta';
+        f.allow = "payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh";
+        f.style.cssText = 'display:block;width:100%;height:1080px;border:0;background:transparent;color-scheme:' + theme;
+        host.innerHTML = ''; host.appendChild(f); host.style.display = '';
+        const onMsg = (e) => {
+            if (!['https://polar.sh', 'https://sandbox.polar.sh'].includes(e.origin) || !e.data || e.data.type !== 'POLAR_CHECKOUT') return;
+            if (e.data.event === 'success' && e.data.redirect && e.data.successURL) window.location.href = e.data.successURL;
+            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
+        };
+        window.addEventListener('message', onMsg);
+        return f;
+    };
     window.polarTab = function (t) {
         const w = t === 'wallet';
         document.getElementById('polarTabCard').classList.toggle('on', !w);
         document.getElementById('polarTabWallet').classList.toggle('on', w);
         document.getElementById('polarPanelCard').style.display = w ? 'none' : '';
         document.getElementById('polarPanelWallet').style.display = w ? 'flex' : 'none';
+    };
+    // Formulario de tarjeta de Polar directo en la página (sin campos de muestra ni ventana encima)
+    window.polarShowInline = async function () {
+        const sub = document.getElementById('polarSub');
+        let host = document.getElementById('polarInline');
+        if (!host) { host = document.createElement('div'); host.id = 'polarInline'; blk.insertBefore(host, blk.firstChild); }
+        const tabs = blk.querySelector('#polarTabCard') ? blk.querySelector('#polarTabCard').parentElement : null;
+        const panels = [tabs, document.getElementById('polarPanelCard'), document.getElementById('polarPanelWallet')];
+        const showButtons = () => { panels.forEach((el) => { if (el) el.style.display = el.id === 'polarPanelWallet' ? 'none' : (el === tabs ? 'flex' : ''); }); blk.style.padding = '14px'; blk.style.border = ''; };
+        panels.forEach((el) => { if (el) el.style.display = 'none'; });
+        blk.style.padding = '0'; blk.style.border = '0'; blk.style.background = 'transparent';
+        sub.textContent = 'Cargando…';
+        try {
+            const r = await fetch('/api/polar-test/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ product: 'star-chain', email: window.BUYER_EMAIL || undefined }) });
+            const d = await r.json();
+            if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo cargar el pago');
+            sub.textContent = '';
+            window.polarInline(host, d.url, 'light', () => { blk.style.background = '#fff'; showButtons(); });
+        } catch (e) {
+            sub.textContent = ''; blk.style.background = '#fff'; showButtons(); // si falla, quedan los botones (abren el pago al tocar)
+        }
     };
     window.payWithPolar = async function () {
         const btn = document.getElementById('btnPolarPay');
@@ -1388,14 +1420,8 @@ window.polarGate = (function () {
             });
             const d = await r.json();
             if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo crear el pago');
-            try {
-                await loadEmbed();
-                const co = await window.Polar.EmbedCheckout.create(d.url, { theme: 'light' });
-                co.addEventListener('close', () => { btn.disabled = false; sub.textContent = oldSub; });
-            } catch (embedErr) {
-                // Si el embebido no abre (dominio aún sin validar en Polar), seguimos en la página de Polar
-                window.location.href = d.url;
-            }
+            btn.disabled = false; sub.textContent = oldSub;
+            window.polarShowInline();
         } catch (e) {
             btn.disabled = false; sub.textContent = oldSub;
             if (msg) { msg.style.display = 'block'; msg.textContent = e.message || 'Error al iniciar el pago'; }
