@@ -50,6 +50,8 @@ router.post('/polar-test/checkout', limiter, async (req, res) => {
             embed_origin: embedOrigin,
             customer_ip_address: clientIp,
             customer_email: customerEmail,
+            allow_discount_codes: false, // sin el campo "Código de descuento" (formulario más corto)
+            locale: 'es',
             metadata: { source: 'polar-test', product: String(req.body.product) }
         })
     });
@@ -62,7 +64,8 @@ router.post('/polar-test/checkout', limiter, async (req, res) => {
             console.error('[polar-test] Polar respondió', r.status, JSON.stringify(data).slice(0, 300));
             return res.status(502).json({ error: 'Polar rechazó la creación del checkout.' });
         }
-        res.json({ url: data.url });
+        const u = new URL(data.url); u.searchParams.set('locale', 'es'); // ventana de pago en español
+        res.json({ url: u.toString() });
     } catch (e) {
         console.error('[polar-test] error', e.message);
         res.status(500).json({ error: 'No se pudo crear el checkout.' });

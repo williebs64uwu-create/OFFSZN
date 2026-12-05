@@ -1064,6 +1064,13 @@ window.polarGate = (function () {
     if (q.get('polar') === '1') return Promise.resolve(true);
     return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public && (c.products || []).some((p) => p.slug === 'star-chain'))).catch(() => false);
 })();
+// Diseño nuevo (métodos por país, Binance con ventana, sin "otro método"): igual que la puerta, pero también en cuotas
+window.polarDesign = (function () {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('polar') === '0') return Promise.resolve(false);
+    if (q.get('polar') === '1') return Promise.resolve(true);
+    return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public)).catch(() => false);
+})();
 </script>
 <script src="/script/plugin-checkout.js"></script>
 <script src="/script/yape-checkout.js?v=20261101_dyn"></script>
@@ -1324,17 +1331,12 @@ window.polarGate = (function () {
     const blk = document.getElementById('polarCard');
     const msg = document.getElementById('polarMsg');
     if (!blk) return;
-    Promise.resolve(window.polarGate).then((on) => { if (!on) return;
-        blk.style.display = '';
-        // Con Polar activo: sin "otro método" ni la marca de PayPal en el pie (la tarjeta no es de PayPal)
+    Promise.all([window.polarGate, window.polarDesign]).then(([on, design]) => {
+        if (!on && !design) return;
+        // ---- Diseño nuevo (licencia completa y cuotas) ----
+        // Sin "¿Otro método de pago?" ni la marca de PayPal en el pie
         const helpLink = document.getElementById('btnActionHelp'); if (helpLink) helpLink.style.display = 'none';
-        const brand = document.querySelector('.footer-legal-links span'); if (brand) { brand.style.display = 'none'; const prev = brand.previousSibling; if (prev && prev.nodeType === 3) prev.textContent = prev.textContent.replace(/\|\s*$/, ''); }
-        // Prueba de orden: PayPal pasa debajo del divisor "o paga con"
-        const ppBox = document.querySelector('.payment-buttons-box');
-        const divider = document.querySelector('.alt-methods-divider');
-        if (ppBox && divider) { divider.insertAdjacentElement('afterend', ppBox); ppBox.style.marginTop = '0'; ppBox.style.marginBottom = '10px'; }
-        // Métodos locales por país: PE → Yape, AR → Mercado Pago, VE → Binance. Tarjeta y PayPal siempre.
-        // Si el país no se detecta, se muestran todos (no perder ventas).
+        // Métodos locales por país: PE → Yape, AR → Mercado Pago, VE → Binance. Si el país no se detecta, se muestran todos.
         const LOCAL = { PE: 'btnYapeNow', AR: 'btnActionMp', VE: 'btnActionCrypto' };
         window.applyGeoMethods = function () {
             if (!window.__geoReady) return;
@@ -1349,27 +1351,115 @@ window.polarGate = (function () {
             if (forced) return done(forced);
             fetch('/api/geo', { cache: 'no-store' }).then((r) => r.json()).then((d) => done(d && d.country)).catch(() => done(null));
         })();
-        // Lista corta "Tu compra incluye" (solo en la prueba)
+        // Binance: ventana con el ID de Willie (en vez de ir directo a WhatsApp)
+        window.setupBinanceModal();
+
+        if (!on) return;
+        // ---- Solo licencia completa: tarjeta de Polar ----
+        blk.style.display = '';
+        const brand = document.querySelector('.footer-legal-links span'); if (brand) { brand.style.display = 'none'; const prev = brand.previousSibling; if (prev && prev.nodeType === 3) prev.textContent = prev.textContent.replace(/\|\s*$/, ''); }
+        // Orden: arriba PayPal + método del país; luego "o paga con tarjeta" y el formulario de Polar
+        const ppBox = document.querySelector('.payment-buttons-box');
+        const divider = document.querySelector('.alt-methods-divider');
+        const pmList = document.querySelector('.pay-methods');
+        if (ppBox && pmList) { pmList.insertBefore(ppBox, pmList.firstChild); ppBox.style.margin = '0'; ppBox.style.gap = '0'; }
+        if (pmList) { blk.insertAdjacentElement('beforebegin', pmList); pmList.style.marginBottom = '4px'; }
+        if (divider) { blk.insertAdjacentElement('beforebegin', divider); const sp = divider.querySelector('span'); if (sp) sp.textContent = 'o paga con tarjeta'; }
+        // Sin campo de correo en la página: Polar lo pide en la tarjeta, PayPal usa el de la cuenta de PayPal y Yape lo pide en su ventana
+        const emailGroup = document.getElementById('emailFormGroup');
+        if (emailGroup) emailGroup.style.display = 'none';
+        window.PLUGIN_BEFORE_PAY = function () {
+            const v = ((document.getElementById('buyerEmail') || {}).value || '').trim();
+            window.BUYER_EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? v : ''; // si ya hay correo (sesión iniciada), se usa
+            return true;
+        };
+        window.polarShowInline();
+        // Lista corta "Tu compra incluye"
         const perks = document.querySelector('.perks-list');
         if (perks) {
             const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
             perks.innerHTML = li('<strong>Licencia oficial</strong> para 2 computadoras (Windows y macOS).') + li('<strong>Actualizaciones</strong> y nuevos artistas incluidos.') + li('<strong>Serial Key y descarga</strong> al instante en tu correo.');
         }
     });
+
+    // Ventana de Binance: ID 1257117526 (mismo perfil que la tienda), monto del plan elegido y "Ya pagué" por WhatsApp
+    window.setupBinanceModal = function () {
+        const btn = document.getElementById('btnActionCrypto');
+        if (!btn || document.getElementById('binModal')) return;
+        const st = document.createElement('style');
+        st.textContent = '#binModal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}#binModal.on{display:flex}'
+            + '#binModal .bm-card{width:min(400px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:inherit;color:#111}'
+            + '#binModal .bm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #eee}#binModal .bm-head b{display:flex;align-items:center;gap:10px;font-size:1.02rem}'
+            + '#binModal .bm-x{background:none;border:0;font-size:1.7rem;line-height:1;color:#888;cursor:pointer}#binModal .bm-body{padding:18px}'
+            + '#binModal .bm-amount{text-align:center;font-size:1.9rem;font-weight:900;margin:0 0 12px}#binModal .bm-profile{width:100%;border-radius:14px;display:block}'
+            + '#binModal .bm-id{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:.9rem}'
+            + '#binModal .bm-id button{padding:7px 12px;border-radius:8px;border:0;background:#0f172a;color:#fff;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit}'
+            + '#binModal ol{margin:6px 0 12px 18px;padding:0;font-size:.88rem;color:#555;line-height:1.6}'
+            + '#binModal .bm-pay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;background:#F0B90B;color:#111;font-weight:800;text-decoration:none;margin:0 0 12px}'
+            + '#binModal .bm-or{text-align:center;font-size:.8rem;color:#888;margin:0 0 10px}'
+            + '#binModal .bm-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;background:#25d366;color:#fff;font-weight:800;text-decoration:none}';
+        document.head.appendChild(st);
+        const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#F0B90B" width="28" height="28" aria-hidden="true"><path d="M12 2L4.5 9.5L7.33 12.33L12 7.66L16.67 12.33L19.5 9.5L12 2ZM4.5 14.5L2 12L4.5 9.5L7.33 12.33L4.5 14.5ZM19.5 14.5L16.67 12.33L19.5 9.5L22 12L19.5 14.5ZM12 22L4.5 14.5L7.33 11.67L12 16.34L16.67 11.67L19.5 14.5L12 22ZM12 13.5L9.17 10.67L12 7.84L14.83 10.67L12 13.5Z"/></svg>';
+        const m = document.createElement('div');
+        m.id = 'binModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Pagar con Binance');
+        m.innerHTML = '<div class="bm-card"><div class="bm-head"><b>' + logo + 'Pagar con Binance</b><button type="button" class="bm-x" aria-label="Cerrar">&times;</button></div>'
+            + '<div class="bm-body"><p class="bm-amount" id="binAmount"></p>'
+            + '<a class="bm-pay" id="binPay" href="#" target="_blank" rel="noopener">' + logo.replace('#F0B90B', '#111').replace(/28/g, '20') + 'Pagar en Binance</a>'
+            + '<p class="bm-or">o envía al ID:</p>'
+            + '<img class="bm-profile" src="/images/payments/binance-perfil.png" alt="Perfil de Binance de Willie" width="320">'
+            + '<div class="bm-id"><span>ID de Binance <b>1257117526</b></span><button type="button" id="binCopy">Copiar</button></div>'
+            + '<ol><li>Abre Binance → Pay → Enviar.</li><li>Busca el ID de arriba.</li><li>Envía el monto exacto en USDT.</li></ol>'
+            + '<a class="bm-wa" id="binWa" href="#" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Ya pagué · avisar a Willie</a></div></div>';
+        document.body.appendChild(m);
+        const close = () => m.classList.remove('on');
+        m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.bm-x')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        document.getElementById('binCopy').addEventListener('click', async (e) => {
+            try { await navigator.clipboard.writeText('1257117526'); e.target.textContent = '¡Copiado!'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1600); } catch (_) {}
+        });
+        btn.removeAttribute('onclick');
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (typeof recalculateTotals === 'function') recalculateTotals(); // deja listo el link de WhatsApp con el plan elegido
+            const price = document.getElementById('labelAltCryptoPrice');
+            const amount = price ? price.textContent.trim() : '';
+            document.getElementById('binAmount').textContent = amount;
+            // Solicitudes de pago de Willie en Binance (una por monto)
+            const BIN_LINKS = {
+                full: 'https://app.binance.com/uni-qr/request-to-pay?billOrderId=469549138037301248&billType=request_a_payment',   // 49 USDT
+                cuotas: 'https://app.binance.com/uni-qr/request-to-pay?billOrderId=469549234881871872&billType=request_a_payment'  // 16.33 USDT
+            };
+            const payLink = /16[.,]33/.test(amount) ? BIN_LINKS.cuotas : (/(^|\D)49(\D|$)/.test(amount) ? BIN_LINKS.full : '');
+            const pay = document.getElementById('binPay');
+            pay.style.display = payLink ? '' : 'none'; pay.href = payLink || '#';
+            pay.nextElementSibling.style.display = payLink ? '' : 'none';
+            document.getElementById('binWa').href = btn.getAttribute('href') || 'https://wa.me/51993525005';
+            m.classList.add('on');
+        });
+    };
     if (qs.get('polar') === 'success') {
         blk.style.display = '';
         blk.innerHTML = '<div style="text-align:center;padding:10px;font-weight:600;color:#166534">✅ Pago recibido con tarjeta. Te escribiremos al correo con tu licencia.</div>' +
             '<div style="text-align:center;font-size:12px;color:#6b7280">Referencia: ' + (qs.get('checkout_id') || '').replace(/[^\w-]/g, '') + '</div>';
     }
-    function loadEmbed() {
-        return new Promise((resolve, reject) => {
-            if (window.Polar && window.Polar.EmbedCheckout) return resolve();
-            const sc = document.createElement('script');
-            sc.src = 'https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js';
-            sc.onload = resolve; sc.onerror = () => reject(new Error('embed'));
-            document.head.appendChild(sc);
-        });
-    }
+
+    // Formulario de Polar DENTRO de la página (sin ventana encima). Polar manda mensajes "POLAR_CHECKOUT" al iframe padre.
+    window.polarInline = function (host, url, theme, onClose) {
+        const u = new URL(url);
+        u.searchParams.set('embed', 'true'); u.searchParams.set('embed_origin', window.location.origin); u.searchParams.set('theme', theme);
+        const f = document.createElement('iframe');
+        f.src = u.toString(); f.title = 'Pago con tarjeta';
+        f.allow = "payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh";
+        f.style.cssText = 'display:block;width:100%;height:1000px;border:0;background:transparent;color-scheme:' + theme;
+        host.innerHTML = ''; host.appendChild(f); host.style.display = '';
+        const onMsg = (e) => {
+            if (!['https://polar.sh', 'https://sandbox.polar.sh'].includes(e.origin) || !e.data || e.data.type !== 'POLAR_CHECKOUT') return;
+            if (e.data.event === 'success' && e.data.redirect && e.data.successURL) window.location.href = e.data.successURL;
+            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
+        };
+        window.addEventListener('message', onMsg);
+        return f;
+    };
     window.polarTab = function (t) {
         const w = t === 'wallet';
         document.getElementById('polarTabCard').classList.toggle('on', !w);
@@ -1377,30 +1467,30 @@ window.polarGate = (function () {
         document.getElementById('polarPanelCard').style.display = w ? 'none' : '';
         document.getElementById('polarPanelWallet').style.display = w ? 'flex' : 'none';
     };
-    window.payWithPolar = async function () {
-        const btn = document.getElementById('btnPolarPay');
-        if (window.PLUGIN_BEFORE_PAY && !window.PLUGIN_BEFORE_PAY()) return;
-        const sub = document.getElementById('polarSub'); const oldSub = sub.textContent; btn.disabled = true; sub.textContent = 'Preparando…'; if (msg) msg.style.display = 'none';
+    // Formulario de tarjeta de Polar directo en la página (sin campos de muestra ni ventana encima)
+    window.polarShowInline = async function () {
+        const sub = document.getElementById('polarSub');
+        let host = document.getElementById('polarInline');
+        if (!host) { host = document.createElement('div'); host.id = 'polarInline'; blk.insertBefore(host, blk.firstChild); }
+        const tabs = blk.querySelector('#polarTabCard') ? blk.querySelector('#polarTabCard').parentElement : null;
+        const panels = [tabs, document.getElementById('polarPanelCard'), document.getElementById('polarPanelWallet')];
+        const showButtons = () => { panels.forEach((el) => { if (el) el.style.display = el.id === 'polarPanelWallet' ? 'none' : (el === tabs ? 'flex' : ''); }); blk.style.padding = '14px'; blk.style.border = ''; };
+        panels.forEach((el) => { if (el) el.style.display = 'none'; });
+        blk.style.padding = '0'; blk.style.border = '0'; blk.style.background = 'transparent';
+        sub.textContent = 'Cargando…';
         try {
-            const r = await fetch('/api/polar-test/checkout', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ product: 'star-chain', email: window.BUYER_EMAIL })
-            });
+            const r = await fetch('/api/polar-test/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ product: 'star-chain', email: (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test((document.getElementById('buyerEmail') || {}).value || '') ? document.getElementById('buyerEmail').value.trim() : undefined) }) });
             const d = await r.json();
-            if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo crear el pago');
-            try {
-                await loadEmbed();
-                const co = await window.Polar.EmbedCheckout.create(d.url, { theme: 'light' });
-                co.addEventListener('close', () => { btn.disabled = false; sub.textContent = oldSub; });
-            } catch (embedErr) {
-                // Si el embebido no abre (dominio aún sin validar en Polar), seguimos en la página de Polar
-                window.location.href = d.url;
-            }
+            if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo cargar el pago');
+            sub.textContent = '';
+            window.polarInline(host, d.url, 'light', () => { blk.style.background = '#fff'; showButtons(); });
         } catch (e) {
-            btn.disabled = false; sub.textContent = oldSub;
-            if (msg) { msg.style.display = 'block'; msg.textContent = e.message || 'Error al iniciar el pago'; }
+            sub.textContent = ''; blk.style.background = '#fff'; showButtons(); // si falla, quedan los botones (abren el pago al tocar)
         }
     };
+    // Los botones de respaldo (si se cerró el formulario) lo vuelven a abrir aquí mismo
+    window.payWithPolar = function () { window.polarShowInline(); };
 })();
 </script>
 </body>
