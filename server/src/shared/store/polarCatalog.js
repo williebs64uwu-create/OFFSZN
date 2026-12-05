@@ -6,7 +6,7 @@ export const POLAR_CATALOG = {
     // Easy Mix $17 (precio único para todos). El ID del producto de Polar PRODUCCIÓN se pone en la variable POLAR_PRODUCT_EASY_MIX (Vercel):
     // sin ella el producto no se ofrece y la página queda como siempre. Los instaladores son los mismos de PayPal/Yape.
     'easy-mix': {
-        productId: process.env.POLAR_PRODUCT_EASY_MIX || '', name: 'Easy Mix', priceUsd: 17, note: 'Licencia FULL (pago único)', successPath: '/plugins/easy-mix', plugin: 'Easy Mix', shopProductId: 899,
+        productId: process.env.POLAR_PRODUCT_EASY_MIX || '8b421a55-4e57-4188-8809-a32fb911008a', name: 'Easy Mix', priceUsd: 17, note: 'Licencia FULL (pago único)', successPath: '/plugins/easy-mix', plugin: 'Easy Mix', shopProductId: 899,
         downloads: { win: 'https://drive.google.com/file/d/1FXEF4CsSlClVKTZ8lzfq7027-4Pa-Jh1/view?usp=sharing', mac: 'https://drive.google.com/file/d/1Wd_NgGsuc_FG6kjQOTjnF0qIodnK-iO4/view?usp=sharing' },
         helpUrl: 'https://wa.me/51993525005?text=' + encodeURIComponent('Compré Easy Mix y necesito ayuda con el instalador')
     }
