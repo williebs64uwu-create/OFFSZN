@@ -50,6 +50,8 @@ router.post('/polar-test/checkout', limiter, async (req, res) => {
             embed_origin: embedOrigin,
             customer_ip_address: clientIp,
             customer_email: customerEmail,
+            allow_discount_codes: false, // sin el campo "Código de descuento" (formulario más corto)
+            locale: 'es',
             metadata: { source: 'polar-test', product: String(req.body.product) }
         })
     });

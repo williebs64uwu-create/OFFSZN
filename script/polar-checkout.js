@@ -25,24 +25,38 @@
         });
     }
 
+    // El pago se prepara apenas carga la página (sesión + script de Polar), así al tocar el botón abre al instante.
+    // Una sesión de Polar dura ~1 hora: si ya pasaron 45 min, se pide otra.
+    let prepared = null; let preparedAt = 0;
+    function prepare() {
+        if (prepared && Date.now() - preparedAt < 45 * 60 * 1000) return prepared;
+        preparedAt = Date.now();
+        prepared = fetch('/api/polar-test/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product: slug }) })
+            .then(async (r) => { const d = await r.json(); if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo crear el pago'); return d; });
+        prepared.catch(() => { prepared = null; }); // si falla, al tocar se intenta de nuevo
+        return prepared;
+    }
+    window.polarPrepare = function () { prepare(); loadEmbed().catch(() => {}); };
+
     window.payWithPolar = async function () {
         const btn = document.getElementById('polar-pay-btn');
         const label = btn ? btn.querySelector('[data-label]') : null; const old = label ? label.textContent : '';
         const reset = () => { if (btn) btn.disabled = false; if (label) label.textContent = old; };
-        if (btn) btn.disabled = true; if (label) label.textContent = 'Preparando…';
+        if (btn) btn.disabled = true;
+        const slow = setTimeout(() => { if (label) label.textContent = 'Abriendo…'; }, 400); // solo si tarda
         try {
-            const r = await fetch('/api/polar-test/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product: slug }) });
-            const d = await r.json();
-            if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo crear el pago');
+            const d = await prepare();
+            prepared = null; // cada sesión se usa una vez
             try {
                 await loadEmbed();
                 const co = await window.Polar.EmbedCheckout.create(d.url, { theme: 'dark' });
-                co.addEventListener('close', reset);
+                clearTimeout(slow); reset();
+                co.addEventListener('close', () => { reset(); window.polarPrepare(); }); // deja otra lista por si vuelve a tocar
             } catch (embedErr) {
                 window.location.href = d.url; // si el embebido no abre, seguimos en la página de Polar
             }
         } catch (e) {
-            reset();
+            clearTimeout(slow); reset();
             alert(e.message || 'Error al iniciar el pago');
         }
     };
@@ -62,7 +76,7 @@
         Promise.resolve(window.polarGate).then((on) => {
             if (!on) return;
             const btn = document.getElementById('polar-pay-btn');
-            if (btn) { btn.style.display = 'flex'; btn.addEventListener('click', window.payWithPolar); }
+            if (btn) { btn.style.display = 'flex'; btn.addEventListener('click', window.payWithPolar); window.polarPrepare(); }
             // PayPal queda como un solo botón: sin el cuadro blanco alto de alrededor
             const st = document.createElement('style');
             st.textContent = '#plugin-paypal-button-container{background:transparent!important;padding:0!important;box-shadow:none!important;min-height:0!important;margin:0 0 12px!important;border-radius:10px!important;overflow:hidden}';
