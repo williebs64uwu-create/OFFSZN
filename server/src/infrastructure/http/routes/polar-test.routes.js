@@ -21,7 +21,7 @@ router.get('/geo', (req, res) => {
 
 router.get('/polar-test/config', limiter, (req, res) => {
     const products = Object.entries(POLAR_CATALOG).filter(([, p]) => p.productId).map(([slug, p]) => ({ slug, name: p.name, priceUsd: p.priceUsd, note: p.note || '' }));
-    res.json({ ready: Boolean(process.env.POLAR_ACCESS_TOKEN), live: Boolean(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_WEBHOOK_SECRET), sandbox: process.env.POLAR_SERVER === 'sandbox', products });
+    res.json({ ready: Boolean(process.env.POLAR_ACCESS_TOKEN), live: Boolean(process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_WEBHOOK_SECRET), public: process.env.POLAR_PUBLIC === '1', sandbox: process.env.POLAR_SERVER === 'sandbox', products });
 });
 
 router.post('/polar-test/checkout', limiter, async (req, res) => {

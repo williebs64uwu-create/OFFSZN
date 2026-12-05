@@ -1056,12 +1056,13 @@
 <script>window.META_PIXEL_ID = "1666598788296660"; /* dataset propio STAR CHAIN (esta página de checkout es solo de STAR) */</script>
 <script src="/script/meta-pixel.js"></script>
 <script>
-// Polar (tarjeta internacional) se activa solo cuando el servidor lo tiene listo (token + webhook). ?polar=1 fuerza verlo, ?polar=0 lo apaga.
+// Polar (tarjeta internacional): el público lo ve solo cuando el servidor lo tiene listo (token + webhook) Y POLAR_PUBLIC=1 en Vercel.
+// Antes de abrirlo, Willie lo prueba con ?polar=1 (siempre visible para él); ?polar=0 lo apaga.
 window.polarGate = (function () {
     const q = new URLSearchParams(window.location.search);
     if (q.get('tier') === 'cuotas' || q.get('polar') === '0') return Promise.resolve(false);
     if (q.get('polar') === '1') return Promise.resolve(true);
-    return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && (c.products || []).some((p) => p.slug === 'star-chain'))).catch(() => false);
+    return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public && (c.products || []).some((p) => p.slug === 'star-chain'))).catch(() => false);
 })();
 </script>
 <script src="/script/plugin-checkout.js"></script>

@@ -13,7 +13,7 @@
         if (!slug || q.get('polar') === '0') return Promise.resolve(false);
         if (q.get('polar') === '1') return Promise.resolve(true);
         return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json())
-            .then((c) => Boolean(c && c.live && (c.products || []).some((p) => p.slug === slug))).catch(() => false);
+            .then((c) => Boolean(c && c.live && c.public && (c.products || []).some((p) => p.slug === slug))).catch(() => false);
     })();
 
     function loadEmbed() {
