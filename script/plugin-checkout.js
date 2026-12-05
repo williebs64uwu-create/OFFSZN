@@ -137,7 +137,10 @@ class PluginDirectCheckout {
         script.id = 'paypal-sdk-plugin-direct';
         // All plugins (including Coca-Cola) use single merchant ID — no multi-payee SDK issues.
         // Coca-Cola split is handled server-side in the isolated /api/orders/coke/* endpoint.
-        script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=USD&intent=capture&merchant-id=MXV5F6X8JXG4S`;
+        // Con Polar activo (página de pago de STAR CHAIN): PayPal queda como un solo botón; la tarjeta la cubre el bloque de Polar.
+        // window.polarGate lo define la página; en las demás páginas no existe y todo queda como siempre.
+        this.polarOn = window.polarGate ? Boolean(await window.polarGate) : false;
+        script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=USD&intent=capture&merchant-id=MXV5F6X8JXG4S${this.polarOn ? '&disable-funding=paylater,card,credit' : ''}`;
         script.setAttribute('data-merchant-id', 'MXV5F6X8JXG4S');
 
         script.onload = () => this.renderPayPalButtons();
@@ -323,12 +326,9 @@ class PluginDirectCheckout {
             onError: (err) => {
                 console.error('[PluginCheckout] PayPal Error:', err);
             },
-            style: {
-                layout: 'vertical',
-                color: 'gold',
-                shape: 'rect',
-                label: 'pay'
-            }
+            style: this.polarOn
+                ? { layout: 'vertical', color: 'white', shape: 'rect', label: 'paypal', height: 52 }
+                : { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }
         }).render('#plugin-paypal-button-container').then(() => {
             // Hide skeleton container once buttons render
             const skeletons = this.container.querySelector('.skeleton-container');

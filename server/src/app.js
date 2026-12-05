@@ -33,6 +33,8 @@ import analyzerRoutes from './infrastructure/http/routes/analyzer.routes.js';
 import pluginLicensingRoutes from './infrastructure/http/routes/plugin-licensing.routes.js';
 import deviceAuthRoutes from './infrastructure/http/routes/device-auth.routes.js';
 import beatpostRoutes from './infrastructure/http/routes/beatpost.routes.js';
+import { polarWebhookHandler } from './infrastructure/http/routes/polar-webhook.routes.js';
+import polarTestRoutes from './infrastructure/http/routes/polar-test.routes.js';
 import cokeCheckoutRoutes from './infrastructure/http/routes/coke-checkout.routes.js';
 import promo2x1CheckoutRoutes from './infrastructure/http/routes/promo2x1-checkout.routes.js';
 import calendarRoutes from './infrastructure/http/routes/calendar.routes.js';
@@ -284,6 +286,9 @@ app.get('/env.js', (req, res) => {
     `);
 });
 
+// Webhook de Polar: necesita el cuerpo CRUDO para verificar la firma, por eso va antes de express.json().
+app.post('/api/polar/webhook', express.raw({ type: '*/*', limit: '1mb' }), polarWebhookHandler);
+
 app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
 
@@ -385,6 +390,7 @@ app.use('/api/imagekit', imagekitRoutes);
 app.use('/api', paypalRoutes);
 app.use('/api/orders/yape', yapeRoutes);
 app.use('/api', willieRoutes); // Willie Inspired dedicated checkout
+app.use('/api', polarTestRoutes); // Prueba aislada Polar (STAR CHAIN)
 app.use('/api', cokeCheckoutRoutes);  // Isolated Coca-Cola checkout (no multi-payee)
 app.use('/api', promo2x1CheckoutRoutes); // Isolated Promo 2x1 checkout (guaranteed 2 licenses)
 app.use('/api', youtubeRoutes);
