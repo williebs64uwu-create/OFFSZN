@@ -1401,6 +1401,19 @@ window.polarDesign = (function () {
         document.body.appendChild(m);
         m.querySelector('.op-body').appendChild(pmList);
         pmList.style.margin = '0';
+        // Skeleton del botón de PayPal hasta que PayPal lo dibuje
+        const pp = document.getElementById('plugin-paypal-button-container');
+        if (pp && !pp.querySelector('iframe')) {
+            const ps = document.createElement('div'); ps.id = 'ppSkel';
+            ps.style.cssText = 'height:48px;border-radius:6px;margin:0 0 12px;background:linear-gradient(90deg,#eceef2 0%,#f5f6f8 50%,#eceef2 100%);background-size:200% 100%;animation:ppskel 1.4s ease-in-out infinite;transition:opacity .25s ease';
+            const kf = document.createElement('style'); kf.textContent = '@keyframes ppskel{0%{background-position:100% 0}100%{background-position:-100% 0}}@media (prefers-reduced-motion:reduce){#ppSkel{animation:none!important}}';
+            document.head.appendChild(kf);
+            pp.parentNode.insertBefore(ps, pp);
+            const done = () => { ob.disconnect(); ps.remove(); }; // sale el botón real en el mismo lugar
+            const ob = new MutationObserver(() => { if (pp.querySelector('iframe')) done(); });
+            ob.observe(pp, { childList: true, subtree: true });
+            setTimeout(() => { if (ps.isConnected) done(); }, 15000);
+        }
         // Todos los métodos visibles aquí (con el país en el nombre)
         window.__showAllMethods = true; if (window.applyGeoMethods) window.applyGeoMethods();
         ['btnYapeNow', 'btnActionMp', 'btnActionCrypto'].forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = ''; });
@@ -1480,6 +1493,28 @@ window.polarDesign = (function () {
     }
 
     // Formulario de Polar DENTRO de la página (sin ventana encima). Polar manda mensajes "POLAR_CHECKOUT" al iframe padre.
+    // Skeleton: la forma del formulario (gris que brilla) mientras carga Polar; luego se desvanece. Nada parpadea.
+    window.polarSkel = function () {
+        if (!document.getElementById('pskelCss')) {
+            const st = document.createElement('style'); st.id = 'pskelCss';
+            st.textContent = '.pskel{background:#f9fafc;border-radius:16px;padding:26px 24px 30px;box-sizing:border-box;transition:opacity .3s ease}' +
+                '.pskel.abs{position:absolute;top:0;left:0;right:0;z-index:3}.pskel.out{opacity:0;pointer-events:none}' +
+                '.pskel i{display:block;border-radius:8px;background:linear-gradient(90deg,#eceef2 0%,#f5f6f8 50%,#eceef2 100%);background-size:200% 100%;animation:pskel 1.4s ease-in-out infinite}' +
+                '.pskel .l{height:11px;width:32%;margin:0 0 9px}.pskel .f{height:46px;margin:0 0 20px;border-radius:12px}' +
+                '.pskel .row{display:flex;gap:12px}.pskel .row>div{flex:1}.pskel .t{display:flex;justify-content:space-between;margin:0 0 12px}' +
+                '.pskel .t i{height:12px;width:22%}.pskel .b{height:48px;border-radius:999px;margin-top:22px;background:linear-gradient(90deg,#d9dce1 0%,#e6e8ec 50%,#d9dce1 100%);background-size:200% 100%}' +
+                '@keyframes pskel{0%{background-position:100% 0}100%{background-position:-100% 0}}' +
+                '@media (prefers-reduced-motion:reduce){.pskel i{animation:none}}';
+            document.head.appendChild(st);
+        }
+        const sk = document.createElement('div'); sk.className = 'pskel'; sk.setAttribute('aria-label', 'Cargando pago con tarjeta');
+        const fld = (w) => '<i class="l" style="width:' + w + '"></i><i class="f"></i>';
+        sk.innerHTML = fld('18%') + '<i class="l" style="width:55%;margin-bottom:22px"></i>' + fld('36%') +
+            '<div class="row"><div>' + fld('50%') + '</div><div>' + fld('60%') + '</div></div>' + fld('46%') + fld('40%') +
+            '<div class="t"><i></i><i style="width:14%"></i></div><div class="t"><i style="width:30%"></i><i style="width:12%"></i></div><div class="t"><i style="width:16%"></i><i style="width:14%"></i></div>' +
+            '<i class="b"></i>';
+        return sk;
+    };
     window.polarInline = function (host, url, theme, onClose) {
         const u = new URL(url);
         u.searchParams.set('embed', 'true'); u.searchParams.set('embed_origin', window.location.origin); u.searchParams.set('theme', theme);
@@ -1487,11 +1522,25 @@ window.polarDesign = (function () {
         f.src = u.toString(); f.title = 'Pago con tarjeta';
         f.allow = "payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh";
         f.style.cssText = 'display:block;width:100%;height:1000px;border:0;background:transparent;color-scheme:' + theme;
-        host.innerHTML = ''; host.appendChild(f); host.style.display = '';
+        const sk = host.querySelector('.pskel') || window.polarSkel(); // el skeleton queda encima hasta que Polar avise que cargó
+        host.innerHTML = ''; host.appendChild(f); host.style.display = ''; host.style.position = 'relative';
+        sk.classList.add('abs'); host.appendChild(sk);
+        let skGone = false;
+        const hideSkel = (ms) => setTimeout(() => { if (skGone) return; skGone = true; sk.classList.add('out'); setTimeout(() => sk.remove(), 350); }, ms);
+        f.addEventListener('load', () => hideSkel(5000)); // respaldo si Polar no manda "loaded"
+        hideSkel(12000);
+        // Sin la X de Polar: el formulario va fijo en la página (un cuadrito del mismo gris la tapa)
+        const noX = document.createElement('div');
+        noX.style.cssText = 'position:absolute;top:1px;right:1px;width:62px;height:56px;background:#f9fafc;border-top-right-radius:15px;z-index:2';
+        host.appendChild(noX);
+        // En celular los campos van uno debajo de otro: más alto, para que no salga barra de scroll dentro
+        const fit = () => { f.style.height = (host.clientWidth < 560 ? 1250 : 1080) + 'px'; };
+        fit(); window.addEventListener('resize', fit);
         const onMsg = (e) => {
             if (!['https://polar.sh', 'https://sandbox.polar.sh'].includes(e.origin) || !e.data || e.data.type !== 'POLAR_CHECKOUT') return;
+            if (e.data.event === 'loaded') hideSkel(2500); // los campos de tarjeta (Stripe) aparecen un poco después que el resto
             if (e.data.event === 'success' && e.data.redirect && e.data.successURL) window.location.href = e.data.successURL;
-            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
+            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); window.removeEventListener('resize', fit); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
         };
         window.addEventListener('message', onMsg);
         return f;
@@ -1513,16 +1562,16 @@ window.polarDesign = (function () {
         const showButtons = () => { panels.forEach((el) => { if (el) el.style.display = el.id === 'polarPanelWallet' ? 'none' : (el === tabs ? 'flex' : ''); }); blk.style.padding = '14px'; blk.style.border = ''; };
         panels.forEach((el) => { if (el) el.style.display = 'none'; });
         blk.style.padding = '0'; blk.style.border = '0'; blk.style.background = 'transparent';
-        sub.textContent = 'Cargando…';
+        if (!host.querySelector('.pskel')) { host.innerHTML = ''; host.appendChild(window.polarSkel()); host.style.display = ''; } // skeleton desde el primer instante
         try {
             const r = await fetch('/api/polar-test/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ product: 'star-chain', email: (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test((document.getElementById('buyerEmail') || {}).value || '') ? document.getElementById('buyerEmail').value.trim() : undefined) }) });
             const d = await r.json();
             if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo cargar el pago');
             sub.textContent = '';
-            window.polarInline(host, d.url, 'light', () => { blk.style.background = '#fff'; showButtons(); });
+            window.polarInline(host, d.url, 'light', () => { window.polarShowInline(); }); // si igual se cierra (tecla Esc), vuelve a salir el formulario
         } catch (e) {
-            sub.textContent = ''; blk.style.background = '#fff'; showButtons(); // si falla, quedan los botones (abren el pago al tocar)
+            host.innerHTML = ''; host.style.display = 'none'; sub.textContent = ''; blk.style.background = '#fff'; showButtons(); // si falla, quedan los botones (abren el pago al tocar)
         }
     };
     // Los botones de respaldo (si se cerró el formulario) lo vuelven a abrir aquí mismo
