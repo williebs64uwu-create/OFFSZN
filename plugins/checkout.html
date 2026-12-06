@@ -1487,11 +1487,18 @@ window.polarDesign = (function () {
         f.src = u.toString(); f.title = 'Pago con tarjeta';
         f.allow = "payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh";
         f.style.cssText = 'display:block;width:100%;height:1000px;border:0;background:transparent;color-scheme:' + theme;
-        host.innerHTML = ''; host.appendChild(f); host.style.display = '';
+        host.innerHTML = ''; host.appendChild(f); host.style.display = ''; host.style.position = 'relative';
+        // Sin la X de Polar: el formulario va fijo en la página (un cuadrito del mismo gris la tapa)
+        const noX = document.createElement('div');
+        noX.style.cssText = 'position:absolute;top:1px;right:1px;width:62px;height:56px;background:#f9fafc;border-top-right-radius:15px;z-index:2';
+        host.appendChild(noX);
+        // En celular los campos van uno debajo de otro: más alto, para que no salga barra de scroll dentro
+        const fit = () => { f.style.height = (host.clientWidth < 560 ? 1250 : 1080) + 'px'; };
+        fit(); window.addEventListener('resize', fit);
         const onMsg = (e) => {
             if (!['https://polar.sh', 'https://sandbox.polar.sh'].includes(e.origin) || !e.data || e.data.type !== 'POLAR_CHECKOUT') return;
             if (e.data.event === 'success' && e.data.redirect && e.data.successURL) window.location.href = e.data.successURL;
-            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
+            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); window.removeEventListener('resize', fit); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
         };
         window.addEventListener('message', onMsg);
         return f;
@@ -1520,7 +1527,7 @@ window.polarDesign = (function () {
             const d = await r.json();
             if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo cargar el pago');
             sub.textContent = '';
-            window.polarInline(host, d.url, 'light', () => { blk.style.background = '#fff'; showButtons(); });
+            window.polarInline(host, d.url, 'light', () => { window.polarShowInline(); }); // si igual se cierra (tecla Esc), vuelve a salir el formulario
         } catch (e) {
             sub.textContent = ''; blk.style.background = '#fff'; showButtons(); // si falla, quedan los botones (abren el pago al tocar)
         }
