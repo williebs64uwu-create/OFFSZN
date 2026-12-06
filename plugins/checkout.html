@@ -1358,13 +1358,13 @@ window.polarDesign = (function () {
         // ---- Solo licencia completa: tarjeta de Polar ----
         blk.style.display = '';
         const brand = document.querySelector('.footer-legal-links span'); if (brand) { brand.style.display = 'none'; const prev = brand.previousSibling; if (prev && prev.nodeType === 3) prev.textContent = prev.textContent.replace(/\|\s*$/, ''); }
-        // Orden: arriba PayPal + método del país; luego "o paga con tarjeta" y el formulario de Polar
+        // Orden: directo la tarjeta (Polar). Los demás métodos van en una ventana: botón "Otros métodos de pago" arriba del formulario
         const ppBox = document.querySelector('.payment-buttons-box');
         const divider = document.querySelector('.alt-methods-divider');
         const pmList = document.querySelector('.pay-methods');
         if (ppBox && pmList) { pmList.insertBefore(ppBox, pmList.firstChild); ppBox.style.margin = '0'; ppBox.style.gap = '0'; }
-        if (pmList) { blk.insertAdjacentElement('beforebegin', pmList); pmList.style.marginBottom = '4px'; }
-        if (divider) { blk.insertAdjacentElement('beforebegin', divider); const sp = divider.querySelector('span'); if (sp) sp.textContent = 'o paga con tarjeta'; }
+        if (divider) divider.style.display = 'none';
+        if (pmList) window.setupOtherMethodsModal(pmList);
         // Sin campo de correo en la página: Polar lo pide en la tarjeta, PayPal usa el de la cuenta de PayPal y Yape lo pide en su ventana
         const emailGroup = document.getElementById('emailFormGroup');
         if (emailGroup) emailGroup.style.display = 'none';
@@ -1381,6 +1381,42 @@ window.polarDesign = (function () {
             perks.innerHTML = li('<strong>Licencia oficial</strong> para 2 computadoras (Windows y macOS).') + li('<strong>Actualizaciones</strong> y nuevos artistas incluidos.') + li('<strong>Serial Key y descarga</strong> al instante en tu correo.');
         }
     });
+
+    // Ventana "Otros métodos de pago": PayPal, Yape (Perú), Mercado Pago (Argentina), Binance. Todos, sin filtrar por país.
+    window.setupOtherMethodsModal = function (pmList) {
+        if (document.getElementById('otherPay')) return;
+        const st = document.createElement('style');
+        // Oculto con opacity/visibility (no display:none) para que el botón de PayPal se dibuje bien aunque la ventana esté cerrada
+        st.textContent = '#otherPay{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .15s ease}'
+            + '#otherPay.on{opacity:1;visibility:visible}'
+            + '#otherPay .op-card{width:min(440px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:inherit;color:#111}'
+            + '#otherPay .op-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #eee}#otherPay .op-head b{font-size:1.05rem}'
+            + '#otherPay .op-x{background:none;border:0;font-size:1.7rem;line-height:1;color:#888;cursor:pointer}#otherPay .op-body{padding:16px 18px 18px}'
+            + '#btnOtherPay{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:50px;margin:0 0 14px;padding:0 16px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:#fff;color:#111;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}'
+            + '#btnOtherPay:hover{border-color:#9ca3af}#btnOtherPay img{width:22px;height:22px;object-fit:contain;border-radius:5px}#btnOtherPay .op-logos{display:flex;gap:6px;align-items:center}';
+        document.head.appendChild(st);
+        const m = document.createElement('div');
+        m.id = 'otherPay'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Otros métodos de pago');
+        m.innerHTML = '<div class="op-card"><div class="op-head"><b>Otros métodos de pago</b><button type="button" class="op-x" aria-label="Cerrar">&times;</button></div><div class="op-body"></div></div>';
+        document.body.appendChild(m);
+        m.querySelector('.op-body').appendChild(pmList);
+        pmList.style.margin = '0';
+        // Todos los métodos visibles aquí (con el país en el nombre)
+        window.__showAllMethods = true; if (window.applyGeoMethods) window.applyGeoMethods();
+        ['btnYapeNow', 'btnActionMp', 'btnActionCrypto'].forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = ''; });
+        const yName = document.querySelector('#btnYapeNow .pm-name'); if (yName) yName.textContent = 'Yape (Perú)';
+        const open = () => m.classList.add('on');
+        const close = () => m.classList.remove('on');
+        m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.op-x')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        // Yape, Mercado Pago y Binance abren lo suyo: esta ventana se cierra primero (PayPal abre su ventanita y esta se queda)
+        ['btnYapeNow', 'btnActionMp', 'btnActionCrypto'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('click', close); });
+        const b = document.createElement('button');
+        b.type = 'button'; b.id = 'btnOtherPay';
+        b.innerHTML = 'Otros métodos de pago <span class="op-logos"><img src="/images/payments/yape.png" alt=""><img src="/images/payments/mercadopago.png" alt=""></span>';
+        b.addEventListener('click', open);
+        blk.insertAdjacentElement('beforebegin', b);
+    };
 
     // Ventana de Binance: ID 1257117526 (mismo perfil que la tienda), monto del plan elegido y "Ya pagué" por WhatsApp
     window.setupBinanceModal = function () {
