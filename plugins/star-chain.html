@@ -2716,13 +2716,16 @@
                 padding: 6px 10px;
             }
 
+            .promo-top-bar { flex-wrap: nowrap; column-gap: 10px; }
             .promo-desc {
-                order: -1;
-                flex: 0 0 100%;
-                text-align: center;
-                font-size: 14px;
+                flex: 1 1 0;
+                white-space: normal;
+                font-size: 13px;
+                line-height: 1.15;
                 letter-spacing: 0.03em;
             }
+            .promo-desc--left { text-align: right; }
+            .promo-desc--right { text-align: left; }
 
             .promo-pill {
                 font-size: 11px;
@@ -3279,9 +3282,9 @@
 
     <!-- 1. Top Pre-Sale Launch Bar -->
     <a href="/plugins/checkout.html?plugin=star-chain&tier=full" class="promo-top-bar" aria-label="Comprar STAR CHAIN por $49 USD">
-        <span class="promo-pill">PRE NAVIDAD</span>
-        <span class="promo-desc">Licencia de por vida</span>
-        <span class="promo-timer" id="topCountdown" aria-label="Tiempo restante de la oferta">7d 00:00:00</span>
+        <span class="promo-desc promo-desc--left">Oferta exclusiva</span>
+        <span class="promo-timer" id="topCountdown" aria-label="Tiempo restante de la oferta">16d 00:00:00</span>
+        <span class="promo-desc promo-desc--right">por Navidad</span>
     </a>
 
     <!-- 2. Studio Runway Hero Stage (The VoxBox Aesthetic) -->
@@ -5422,11 +5425,11 @@
             }, { threshold: 0.5 }).observe(v);
         })();
 
-        // ==================== PRE NAVIDAD: cuenta regresiva de 7 dias (fecha fija para todos) ====================
+        // ==================== OFERTA EXCLUSIVA POR NAVIDAD: cuenta regresiva de 16 dias (fecha fija para todos) ====================
         (function () {
             const el = document.getElementById('topCountdown');
             if (!el) return;
-            const END = new Date('2026-12-08T21:00:00-05:00').getTime();   /* 7 dias desde el 1 de diciembre (a las 9 pm), hora de Peru */
+            const END = new Date('2026-12-25T21:00:00-05:00').getTime();   /* OFERTA POR NAVIDAD: 16 dias desde el 9 de diciembre, hasta el 25 de diciembre a las 9 pm (hora de Peru) */
             const pad = (n) => String(n).padStart(2, '0');
             const tick = () => {
                 const t = Math.max(0, Math.floor((END - Date.now()) / 1000));
