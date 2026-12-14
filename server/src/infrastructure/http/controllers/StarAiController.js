@@ -7,7 +7,13 @@
 // Tope por licencia y mes en dólares de consumo: monthly_usd + extra_usd. Al llegar al tope pasa al modelo barato; al 150 % se corta.
 // Variables de entorno: ANTHROPIC_API_KEY (obligatoria) · STAR_AI_MODEL (def. claude-sonnet-5-5) · STAR_AI_CHEAP_MODEL (def. claude-haiku-5-5)
 import rateLimit from 'express-rate-limit';
-import Anthropic from '@anthropic-ai/sdk';
+// El SDK se carga solo cuando alguien usa la IA PRO: si no está instalado (Vercel instala el package.json de la raíz),
+// el resto del servidor sigue funcionando y este endpoint responde "no está encendida".
+let AnthropicSdk = null;
+const loadAnthropic = async () => {
+    if (!AnthropicSdk) AnthropicSdk = (await import('@anthropic-ai/sdk')).default;
+    return AnthropicSdk;
+};
 import { supabase } from '../../database/connection.js';
 import { extractSerial, findPluginBySerial } from '../../../shared/config/pluginRegistry.js';
 
@@ -86,6 +92,7 @@ export const starAiStatus = async (req, res) => {
 
 // POST /api/plugin/star/ai  { serial_key, hwid, system, user }  →  { ok, text, model, ...estado }
 export const starAiAsk = async (req, res) => {
+    let Anthropic = null;
     try {
         const apiKey = process.env.ANTHROPIC_API_KEY;
         if (!apiKey) return res.status(503).json({ ok: false, code: 'not_configured', error: 'La IA PRO aún no está encendida en el servidor.' });
@@ -99,6 +106,8 @@ export const starAiAsk = async (req, res) => {
         const user = String(req.body?.user || '').slice(0, MAX_USER);
         if (!user.trim()) return res.status(400).json({ ok: false, code: 'bad_request', error: 'Falta el pedido.' });
 
+        try { Anthropic = await loadAnthropic(); }
+        catch { return res.status(503).json({ ok: false, code: 'not_configured', error: 'La IA PRO aún no está encendida en el servidor.' }); }
         const client = new Anthropic({ apiKey });
         const params = {
             model,
@@ -123,8 +132,8 @@ export const starAiAsk = async (req, res) => {
         const text = (response.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
         return res.json({ ok: true, text, model: response.model || model, cost_usd: Math.round(usd * 1e6) / 1e6, ...statusBody(acc) });
     } catch (e) {
-        if (e instanceof Anthropic.RateLimitError) return res.status(429).json({ ok: false, code: 'busy', error: 'La IA está ocupada. Prueba en unos segundos.' });
-        if (e instanceof Anthropic.APIError) { console.error('[StarAI]', e.status, e.message); return res.status(502).json({ ok: false, code: 'provider_error', error: 'La IA no respondió. Sigo con mis reglas.' }); }
+        if (Anthropic && e instanceof Anthropic.RateLimitError) return res.status(429).json({ ok: false, code: 'busy', error: 'La IA está ocupada. Prueba en unos segundos.' });
+        if (Anthropic && e instanceof Anthropic.APIError) { console.error('[StarAI]', e.status, e.message); return res.status(502).json({ ok: false, code: 'provider_error', error: 'La IA no respondió. Sigo con mis reglas.' }); }
         console.error('[StarAI]', e?.message || e);
         return res.status(500).json({ ok: false, code: 'server_error', error: 'Error interno.' });
     }
