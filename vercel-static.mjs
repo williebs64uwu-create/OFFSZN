@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'public');
-const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', 'components', 'recursos'];
+const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', 'components', 'recursos', 'compon'];
 const SKIP = /\.(html?|md|psd|wav|pkg|exe|zip|rar|7z|sql|log|env)$/i;
 
 let files = 0;
