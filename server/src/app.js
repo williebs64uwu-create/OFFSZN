@@ -862,6 +862,8 @@ app.get('/videos/:file', (req, res, next) => {
 });
 app.get('/plugins/:file', (req, res, next) => {
     if (req.params.file.endsWith('.mp4')) {
+        // Si el video viene en el deploy (p. ej. star-chain-como-funciona.mp4) lo sirve el static de /plugins; si no, R2.
+        if (fs.existsSync(path.join(rootPath, 'plugins', path.basename(req.params.file)))) return next();
         return res.redirect(307, `/api/r2-public/plugins/${req.params.file}`);
     }
     next();
