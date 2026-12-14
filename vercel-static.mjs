@@ -49,7 +49,9 @@ if (process.env.VERCEL) {
     const bump = (file) => {
         const text = fs.readFileSync(file, 'utf8');
         let n = 0;
-        const out = text.replace(IMG_REF, (_, q, url) => { n += 1; return `${q}${url}?v=${ASSET_VERSION}`; });
+        let out = text.replace(IMG_REF, (_, q, url) => { n += 1; return `${q}${url}?v=${ASSET_VERSION}`; });
+        // yape-checkout.js arma el logo de Yape: nueva versión para que no use el .js viejo guardado.
+        out = out.replace(/yape-checkout\.js\?v=20261101_dyn(?=["'])/g, () => { n += 1; return `yape-checkout.js?v=20261101_dyn-${ASSET_VERSION}`; });
         if (n) { fs.writeFileSync(file, out); pages += 1; refs += n; }
     };
     const walk = (dir, rel) => {
