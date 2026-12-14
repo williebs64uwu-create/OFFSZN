@@ -43,7 +43,7 @@ console.log(`[vercel-static] ${files} archivos públicos copiados a public/ (${(
 const ASSET_VERSION = '2';
 if (process.env.VERCEL) {
     const PRIVATE = /^(owner|metodo|entregables|docs|node_modules|server|scratch|cursos|Carrusel_Instagram|downloads|public|\.)/;
-    const IMG_REF = /(["'(])((?:https:\/\/offszn\.lat)?\/(?:images|willieimages|plugins)\/[^"'()?#\s]+\.(?:png|jpe?g|webp|svg|gif|ico))(?=["')])/gi;
+    const IMG_REF = /(["'`(])((?:https:\/\/offszn\.lat|(?:\.\.?\/)+)?\/?(?:images|willieimages|plugins)\/[^"'`()?#\s$]+\.(?:png|jpe?g|webp|svg|gif|ico))(?=["'`)])/gi;
     let pages = 0;
     let refs = 0;
     const bump = (file) => {
