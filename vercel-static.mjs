@@ -12,6 +12,7 @@ const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', '
 const SKIP = /\.(html?|md|psd|wav|pkg|exe|zip|rar|7z|sql|log|env)$/i;
 
 let files = 0;
+const copied = [];
 let bytes = 0;
 
 function copyDir(src, dst) {
@@ -24,6 +25,7 @@ function copyDir(src, dst) {
         } else if (entry.isFile() && !SKIP.test(entry.name)) {
             fs.mkdirSync(dst, { recursive: true });
             fs.copyFileSync(from, to);
+            copied.push(path.relative(OUT, to).split(path.sep).join("/"));
             files += 1;
             bytes += fs.statSync(from).size;
         }
@@ -35,6 +37,8 @@ for (const folder of FOLDERS) {
     if (fs.existsSync(src)) copyDir(src, path.join(OUT, folder));
 }
 
+// La función ya no lleva las imágenes: esta lista le dice qué archivos sirve el CDN (para /api/r2-public).
+if (process.env.VERCEL) fs.writeFileSync(path.join(ROOT, "server", "public", "static-files.json"), JSON.stringify(copied));
 console.log(`[vercel-static] ${files} archivos públicos copiados a public/ (${(bytes / 1048576).toFixed(1)} MB)`);
 
 // Solo en el build de Vercel (nunca en la PC): las páginas piden las imágenes con ?v=ASSET_VERSION.

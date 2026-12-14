@@ -371,6 +371,19 @@ router.post('/r2/delete-files', authenticateTokenMiddleware, async (req, res) =>
     }
 });
 
+// Archivos que el CDN de Vercel sirve directo (lista que arma vercel-static.mjs en el build; la función ya no los lleva).
+let staticDeployFiles = null;
+const inStaticDeploy = (key) => {
+    if (!staticDeployFiles) {
+        try {
+            staticDeployFiles = new Set(JSON.parse(fs.readFileSync(path.join(process.cwd(), "server", "public", "static-files.json"), "utf8")));
+        } catch {
+            staticDeployFiles = new Set();
+        }
+    }
+    return staticDeployFiles.has(key);
+};
+
 // 🔥 FALLBACK PUBLIC ROUTE: Proxy or redirect to public R2 URL for known public prefixes
 router.get(/\/r2-public\/(.*)/, async (req, res) => {
     try {
@@ -408,7 +421,7 @@ router.get(/\/r2-public\/(.*)/, async (req, res) => {
             if (!localFile.startsWith(path.resolve(rootPath))) {
                 return res.status(403).json({ error: 'Acceso denegado: Ruta no permitida.' });
             }
-            if (fs.existsSync(localFile)) {
+            if (fs.existsSync(localFile) || inStaticDeploy(key)) {
                 // Redirect to static asset URL so Vercel CDN serves it directly without serverless origin cost
                 return res.redirect(301, `/${key}`);
             }
