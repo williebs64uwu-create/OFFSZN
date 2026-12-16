@@ -46,13 +46,17 @@ export const PLUGINS = [
     // DAW TO REEL (graba la ventana del DAW + audio master a MP4 vertical; solo Windows; 5 USD): IDs de tienda con REEL_PRODUCT_IDS (coma-separados) cuando exista en `products`.
     // El plugin manda plugin_name = 'DAW TO REEL' en /request-trial, /activate y /validate. Palabras clave específicas a propósito («recorder» suelto no).
     { id: 'daw-to-reel', prefix: 'REEL', displayName: 'DAW TO REEL', names: ['daw to reel', 'dawtoreel', 'offszn daw to reel'], keywords: ['daw to reel', 'dawtoreel'], productIds: idsFromEnv('REEL_PRODUCT_IDS'), trialDays: 3, exclusive: true },
-    { id: 'offszn-widget', prefix: 'WIDGET', displayName: 'OFFSZN Widget', names: ['offszn widget', 'widget'], keywords: ['widget'], productIds: idsFromEnv('WIDGET_PRODUCT_IDS').length ? idsFromEnv('WIDGET_PRODUCT_IDS') : [5004], trialDays: 3, exclusive: true }
+    { id: 'offszn-widget', prefix: 'WIDGET', displayName: 'OFFSZN Widget', names: ['offszn widget', 'widget'], keywords: ['widget'], productIds: idsFromEnv('WIDGET_PRODUCT_IDS').length ? idsFromEnv('WIDGET_PRODUCT_IDS') : [5004], trialDays: 3, exclusive: true },
+    // ISLA (isla de Windows para productores: descargar, convertir, grabar): IDs de tienda con ISLA_PRODUCT_IDS cuando exista en `products`.
+    // La app manda plugin_name = 'ISLA'. Palabra clave específica a propósito: «isla» suelto coincidiría con «aislar» u otros productos.
+    // fullOnly: solo licencia FULL; ni la app ni el panel pueden sacar una prueba.
+    { id: 'offszn-isla', prefix: 'ISLA', displayName: 'ISLA', names: ['isla', 'offszn isla'], keywords: ['offszn isla'], productIds: idsFromEnv('ISLA_PRODUCT_IDS'), trialDays: 0, fullOnly: true, exclusive: true }
 ];
 
 export const DEFAULT_PLUGIN = PLUGINS[0]; // Easy Mix: comportamiento histórico cuando no se indica plugin
 
 // Orden de evaluación de palabras clave: los específicos primero ("Easy Master"/"Easy Pitch" contienen "easy"; "mix" va al final)
-const KEYWORD_ORDER = ['offszn-rack', 'omni', 'ghost', 'daw-to-reel', 'star-chain', 'offszn-widget', 'cassette', 'clyra', 'synora', 'orb', 'easy-clean', 'easy-deeser', 'easy-level', 'easy-pitch', 'easy-master', 'coca-cola', 'inka-kola', 'vocal-preset', 'easy-mix'];
+const KEYWORD_ORDER = ['offszn-rack', 'omni', 'ghost', 'daw-to-reel', 'star-chain', 'offszn-widget', 'offszn-isla', 'cassette', 'clyra', 'synora', 'orb', 'easy-clean', 'easy-deeser', 'easy-level', 'easy-pitch', 'easy-master', 'coca-cola', 'inka-kola', 'vocal-preset', 'easy-mix'];
 
 export function normalizeName(name) {
     return String(name || '').toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();

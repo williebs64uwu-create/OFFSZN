@@ -290,6 +290,12 @@ export const requestTrial = async (req, res) => {
             return res.status(403).json({ error: 'La prueba de PRESET RACK se activa con tu clave TRIAL.', trial_key_required: true });
         }
 
+        // Productos sin prueba gratis (ISLA): solo existen con licencia FULL.
+        const trialDef = findPluginByName(activePluginName);
+        if (trialDef?.fullOnly) {
+            return res.status(403).json({ error: `${trialDef.displayName} no tiene prueba gratis: se activa con una licencia FULL.`, code: 'no_trial' });
+        }
+
         // ── 1. Check if this HWID ALREADY has a trial (past or present) ──────
         // Strict: ONE trial per machine, ever. No re-trials.
         // Se compara por ID de dispositivo (sufijo del hwid), no por nombre de equipo: renombrar el PC ya no resetea la prueba.
@@ -844,6 +850,9 @@ export const adminGenerateFullKey = async (req, res) => {
         const prefix = targetDef.prefix;
         
         const isTrial = (license_type || '').toLowerCase().includes('trial');
+        if (isTrial && targetDef.fullOnly) {
+            return res.status(400).json({ error: `${targetDef.displayName} no tiene prueba: genera una licencia FULL.`, code: 'no_trial' });
+        }
         const dbLicenseType = isTrial ? 'trial' : 'lifetime';
         const typeTag = isTrial ? 'TRIAL' : 'FULL';
         const defaultDevices = isTrial ? 1 : 2;

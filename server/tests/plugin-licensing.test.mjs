@@ -345,6 +345,39 @@ test('OFFSZN Widget: prefijo WIDGET, prueba de 3 días, firma v2 y exclusiva (no
     assert.ok(verifyV2(ta, { serial: t.body.serial_key, hwid: hwidT, nonce: 'n-trial' }));
 });
 
+// ── ISLA ────────────────────────────────────────────────────────────────────────────────────────────────────────
+test('ISLA: prefijo ISLA, solo FULL (sin prueba), firma v2 y exclusiva (no sirve en otros plugins ni al revés)', async () => {
+    const R = await import('../src/shared/config/pluginRegistry.js');
+    assert.equal(R.prefixForName('ISLA'), 'ISLA');
+    assert.equal(R.findPluginBySerial('ISLA-FULL-AB12CD34-EF56AB78').id, 'offszn-isla');
+    assert.equal(R.extractSerial('ISLA: isla-trial-ab12cd34-ef56ab78'), 'ISLA-TRIAL-AB12CD34-EF56AB78');
+    // «isla» dentro de otro nombre no se confunde con ISLA
+    assert.notEqual(R.findPluginByName('Aislador de voz')?.id, 'offszn-isla');
+    assert.equal(R.findPluginByName('OFFSZN Widget').id, 'offszn-widget');
+
+    const key = await newKey('ISLA');
+    assert.match(key, /^ISLA-FULL-[A-F0-9]{8}-[A-F0-9]{8}$/);
+    const hwid = HW('PC-WILLIE', DEV_A), nonce = 'n-isla';
+    const ok = await call(C.activateSerial, { serial_key: key, hwid, plugin_name: 'ISLA', nonce });
+    assert.equal(ok.code, 200, JSON.stringify(ok.body));
+    assert.ok(verifyV2(ok, { serial: key, hwid, nonce }));
+    const v = await call(C.validateLicense, { serial_key: key, hwid, plugin_name: 'ISLA', nonce: 'n-isla-2' });
+    assert.equal(v.code, 200, JSON.stringify(v.body));
+    for (const other of ['Easy Pitch', 'EASY MIX', 'GHOST', 'STAR CHAIN', 'OFFSZN Widget', 'DAW TO REEL']) {
+        const r = await call(C.activateSerial, { serial_key: key, hwid, plugin_name: other });
+        assert.equal(r.code, 403, `ISLA no debe activarse en ${other}`); assert.equal(r.body.code, 'wrong_product');
+    }
+    const widget = await newKey('OFFSZN Widget');
+    const x = await call(C.activateSerial, { serial_key: widget, hwid, plugin_name: 'ISLA' });
+    assert.equal(x.code, 403); assert.equal(x.body.code, 'wrong_product');
+
+    // sin prueba: ni desde la app ni desde el panel
+    const t = await call(C.requestTrial, { hwid: HW('PC-NUEVO', DEV_C), device_name: 'PC-NUEVO', plugin_name: 'ISLA' });
+    assert.equal(t.code, 403); assert.equal(t.body.code, 'no_trial');
+    const p = await call(C.adminGenerateFullKey, { admin_key: 'clave-de-prueba', plugin_name: 'ISLA', license_type: 'trial' });
+    assert.equal(p.code, 400); assert.equal(p.body.code, 'no_trial');
+});
+
 // ── DAW TO REEL ─────────────────────────────────────────────────────────────────────────────────────────────────
 test('DAW TO REEL: prefijo REEL, prueba de 3 días, firma v2 y exclusiva (no sirve en otros plugins ni al revés)', async () => {
     const R = await import('../src/shared/config/pluginRegistry.js');
