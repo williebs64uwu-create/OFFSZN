@@ -1288,11 +1288,12 @@ export const capturePayPalOrder = async (req, res) => {
                 const isWidget = isProductOfPlugin('offszn-widget', { name: prodName, id: prodId }); // OFFSZN Widget (WIDGET_PRODUCT_IDS)
                 const isStar = isProductOfPlugin('star-chain', { name: prodName, id: prodId }); // STAR CHAIN (STAR_PRODUCT_IDS)
                 const isRack = isProductOfPlugin('offszn-rack', { name: prodName, id: prodId }); // PRESET RACK (RACK_PRODUCT_IDS)
+                const isEasyDraw = isProductOfPlugin('easy-draw', { name: prodName, id: prodId }); // EASY DRAW (DRAW_PRODUCT_IDS)
                 const isPromo2x1 = item.is_promo_2x1 === true || item.product?.is_promo_2x1 === true || prodName.toLowerCase().includes('2x1') || (item.license_name || '').toLowerCase().includes('2x1') || req.body.isPromo2x1 === true;
                 
-                if (isCoke || isEasyMix || isEasyMaster || isInkaKola || isVocalPreset || isEasyPitch || isOmni || isCassette || isEasyLevel || isEasyDeeser || isEasyClean || isWidget || isStar || isRack) {
+                if (isCoke || isEasyMix || isEasyMaster || isInkaKola || isVocalPreset || isEasyPitch || isOmni || isCassette || isEasyLevel || isEasyDeeser || isEasyClean || isWidget || isStar || isRack || isEasyDraw) {
                     try {
-                        const pluginName = isRack ? 'PRESET RACK' : isStar ? 'STAR CHAIN' : isWidget ? 'OFFSZN Widget' : isCassette ? 'Cassette' : (isEasyClean ? 'Easy Clean' : isEasyDeeser ? 'Easy Deeser' : isEasyLevel ? 'Easy Level' : isOmni ? 'Omni Plugin' : (isEasyPitch ? 'Easy Pitch' : isVocalPreset ? 'Vocal Preset' : (isCoke ? 'Coca-Cola' : (isInkaKola ? 'INKA KOLA' : (isEasyMaster ? 'Easy Master' : 'Easy Mix')))));
+                        const pluginName = isEasyDraw ? 'Easy Draw' : isRack ? 'PRESET RACK' : isStar ? 'STAR CHAIN' : isWidget ? 'OFFSZN Widget' : isCassette ? 'Cassette' : (isEasyClean ? 'Easy Clean' : isEasyDeeser ? 'Easy Deeser' : isEasyLevel ? 'Easy Level' : isOmni ? 'Omni Plugin' : (isEasyPitch ? 'Easy Pitch' : isVocalPreset ? 'Vocal Preset' : (isCoke ? 'Coca-Cola' : (isInkaKola ? 'INKA KOLA' : (isEasyMaster ? 'Easy Master' : 'Easy Mix')))));
                         const isSubscription = (item.license_name && item.license_name.toLowerCase().includes('sub')) || 
                                                (item.product?.product_type && item.product.product_type === 'subscription');
                         const licenseType = isSubscription ? 'subscription' : 'lifetime';
@@ -1455,7 +1456,8 @@ export const capturePayPalOrder = async (req, res) => {
                         const isWidget = isProductOfPlugin('offszn-widget', { name: prodName, id: prodId });
                         const isStar = isProductOfPlugin('star-chain', { name: prodName, id: prodId });
                         const isRack = isProductOfPlugin('offszn-rack', { name: prodName, id: prodId });
-                        const isPlugin = isCoke || isEasyMix || isEasyMaster || isInkaKola || isVocalPreset || isEasyPitch || isOmni || isCassette || isWidget || isStar || isRack;
+                        const isEasyDraw = isProductOfPlugin('easy-draw', { name: prodName, id: prodId });
+                        const isPlugin = isCoke || isEasyMix || isEasyMaster || isInkaKola || isVocalPreset || isEasyPitch || isOmni || isCassette || isWidget || isStar || isRack || isEasyDraw;
 
                         // A. Notify Client (Receipt) — includes serial key for plugin purchases
                         const serialKeySection = (isPlugin && keysGenerated.length > 0) ? `
@@ -1482,7 +1484,13 @@ export const capturePayPalOrder = async (req, res) => {
 
                         let downloadLinks = null;
                         if (isPlugin) {
-                            if (isRack) {
+                            if (isEasyDraw) {
+                                // Instalador de EASY DRAW (solo Windows): EASYDRAW_DOWNLOAD_URL en Vercel; si falta, "Mis compras"
+                                downloadLinks = {
+                                    win: process.env.EASYDRAW_DOWNLOAD_URL || 'https://offszn.lat/mis-compras',
+                                    mac: null
+                                };
+                            } else if (isRack) {
                                 // Instalador de PRESET RACK (solo Windows): RACK_DOWNLOAD_URL en Vercel; si falta, "Mis compras"
                                 downloadLinks = {
                                     win: process.env.RACK_DOWNLOAD_URL || 'https://offszn.lat/mis-compras',
@@ -2483,7 +2491,11 @@ export const handlePayPalWebhook = async (req, res) => {
                             item.name?.toLowerCase().includes('easypitch')
                         );
                         
-                        if (description.toLowerCase().includes('easy pitch') || description.toLowerCase().includes('easypitch') || hasPitchInItems) {
+                        const isDrawText = (t) => /easy\s*draw/.test(String(t || '').toLowerCase());
+                        const hasDrawInItems = items.some(item => isDrawText(item.name));
+                        if (isDrawText(description) || hasDrawInItems) {
+                            pluginToGenerate = 'Easy Draw';
+                        } else if (description.toLowerCase().includes('easy pitch') || description.toLowerCase().includes('easypitch') || hasPitchInItems) {
                             pluginToGenerate = 'Easy Pitch';
                         } else if (description.toLowerCase().includes('easy master') || description.toLowerCase().includes('easymaster') || hasEasyMasterInItems) {
                             pluginToGenerate = 'Easy Master';
@@ -2536,7 +2548,11 @@ export const handlePayPalWebhook = async (req, res) => {
             const hasCassetteInItems = items.some(item => isCassetteText(item.name));
             const isWidgetText = (t) => /offszn\s*widget/.test(String(t || '').toLowerCase());
             const hasWidgetInItems = items.some(item => isWidgetText(item.name));
-            if (isWidgetText(description) || hasWidgetInItems) {
+            const isDrawText = (t) => /easy\s*draw/.test(String(t || '').toLowerCase());
+            const hasDrawInItems = items.some(item => isDrawText(item.name));
+            if (isDrawText(description) || hasDrawInItems) {
+                pluginToGenerate = 'Easy Draw';
+            } else if (isWidgetText(description) || hasWidgetInItems) {
                 pluginToGenerate = 'OFFSZN Widget';
             } else if (isCleanText(description) || hasCleanInItems) {
                 pluginToGenerate = 'Easy Clean';
@@ -2579,7 +2595,7 @@ export const handlePayPalWebhook = async (req, res) => {
                 matchedUserId = matchedUser.id;
             }
 
-            const productId = pluginToGenerate === 'OFFSZN Widget' ? firstProductIdOf('offszn-widget') : pluginToGenerate === 'Cassette' ? 5002 : (pluginToGenerate === 'Omni Plugin' ? 5001 : (pluginToGenerate === 'Easy Pitch' ? 5000 : (pluginToGenerate === 'Easy Master' ? 900 : (pluginToGenerate === 'Vocal Preset' ? 905 : 899))));
+            const productId = pluginToGenerate === 'Easy Draw' ? firstProductIdOf('easy-draw') : pluginToGenerate === 'OFFSZN Widget' ? firstProductIdOf('offszn-widget') : pluginToGenerate === 'Cassette' ? 5002 : (pluginToGenerate === 'Omni Plugin' ? 5001 : (pluginToGenerate === 'Easy Pitch' ? 5000 : (pluginToGenerate === 'Easy Master' ? 900 : (pluginToGenerate === 'Vocal Preset' ? 905 : 899))));
 
             // Create Order Record to prevent double-processing and show in "Mis Compras"
             let { data: newOrder, error: orderError } = await supabase

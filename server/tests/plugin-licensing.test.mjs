@@ -12,6 +12,7 @@ process.env.OFFSZN_VARIABLE_PANEL = 'clave-de-prueba';
 process.env.OMNI_PRODUCT_IDS = '';               // Omni aún sin producto en la tienda
 process.env.REEL_PRODUCT_IDS = '7788';             // DAW TO REEL: id de producto de prueba
 process.env.WIDGET_PRODUCT_IDS = '7777';         // OFFSZN Widget: id de producto de prueba
+process.env.DRAW_PRODUCT_IDS = '7778';           // EASY DRAW: id de producto de prueba
 
 // ── Supabase en memoria (solo lo que usa PluginLicensingController) ───────────────────────────────────────────────
 function makeFakeSupabase() {
@@ -340,6 +341,55 @@ test('OFFSZN Widget: prefijo WIDGET, prueba de 3 días, firma v2 y exclusiva (no
     assert.equal(t.code, 200, JSON.stringify(t.body));
     assert.match(t.body.serial_key, /^WIDGET-TRIAL-[A-F0-9]{8}-[A-F0-9]{8}$/);
     const ta = await call(C.activateSerial, { serial_key: t.body.serial_key, hwid: hwidT, plugin_name: 'OFFSZN Widget', nonce: 'n-trial' });
+    assert.equal(ta.code, 200, JSON.stringify(ta.body));
+    assert.equal(ta.body.license_type, 'trial');
+    assert.ok(verifyV2(ta, { serial: t.body.serial_key, hwid: hwidT, nonce: 'n-trial' }));
+});
+
+// ── EASY DRAW ───────────────────────────────────────────────────────────────────────────────────────────────────
+test('EASY DRAW: prefijo DRAW, prueba de 3 días, firma v2 y exclusiva (no sirve en otros plugins ni al revés)', async () => {
+    const R = await import('../src/shared/config/pluginRegistry.js');
+    assert.equal(R.prefixForName('EASY DRAW'), 'DRAW');          // el nombre exacto que manda el plugin
+    assert.equal(R.prefixForName('Easy Draw'), 'DRAW');
+    assert.equal(R.prefixForName('easydraw'), 'DRAW');
+    assert.equal(R.findPluginBySerial('DRAW-FULL-AB12CD34-EF56AB78').id, 'easy-draw');
+    assert.equal(R.extractSerial('Easy Draw: draw-trial-ab12cd34-ef56ab78'), 'DRAW-TRIAL-AB12CD34-EF56AB78');
+    // «draw» suelto en otro nombre no se confunde con EASY DRAW, y los demás siguen siendo los suyos
+    assert.notEqual(R.findPluginByName('Withdraw tool')?.id, 'easy-draw');
+    assert.equal(R.findPluginByName('Easy Pitch').id, 'easy-pitch');
+    assert.equal(R.findPluginByName('Easy Mix').id, 'easy-mix');
+    assert.equal(R.findPluginByName('EASY DRAW').id, 'easy-draw');
+
+    // compra: el checkout reconoce el producto por ID (DRAW_PRODUCT_IDS) o por nombre
+    assert.equal(R.isProductOfPlugin('easy-draw', { id: 7778, name: 'lo-que-sea' }), true);
+    assert.equal(R.isProductOfPlugin('easy-draw', { name: 'EASY DRAW (Windows)' }), true);
+    assert.equal(R.isProductOfPlugin('easy-draw', { id: 899, name: 'Easy Mix' }), false);
+    assert.equal(R.isProductOfPlugin('easy-draw', { id: 5000, name: 'Easy Pitch' }), false);
+    assert.equal(R.firstProductIdOf('easy-draw'), 7778);
+
+    // clave completa (la que se emite al comprar o desde el panel)
+    const key = await newKey('Easy Draw');
+    assert.match(key, /^DRAW-FULL-[A-F0-9]{8}-[A-F0-9]{8}$/);
+    const hwid = HW('PC-WILLIE', DEV_A), nonce = 'n-draw';
+    const ok = await call(C.activateSerial, { serial_key: key, hwid, plugin_name: 'EASY DRAW', nonce });
+    assert.equal(ok.code, 200, JSON.stringify(ok.body));
+    assert.ok(verifyV2(ok, { serial: key, hwid, nonce }));
+    const v = await call(C.validateLicense, { serial_key: key, hwid, plugin_name: 'EASY DRAW', nonce: 'n-draw-2' });
+    assert.equal(v.code, 200, JSON.stringify(v.body));
+    for (const other of ['Easy Clean', 'Easy Pitch', 'EASY MIX', 'Omni Plugin', 'GHOST', 'Cassette', 'OFFSZN Widget']) {
+        const r = await call(C.activateSerial, { serial_key: key, hwid, plugin_name: other });
+        assert.equal(r.code, 403, `DRAW no debe activarse en ${other}`); assert.equal(r.body.code, 'wrong_product');
+    }
+    const pitch = await newKey('Easy Pitch');
+    const x = await call(C.activateSerial, { serial_key: pitch, hwid, plugin_name: 'EASY DRAW' });
+    assert.equal(x.code, 403); assert.equal(x.body.code, 'wrong_product');
+
+    // prueba gratis: una por equipo, clave DRAW-TRIAL, arranca al activar
+    const hwidT = HW('PC-NUEVO', 'd1b2c3d4e5f60718');
+    const t = await call(C.requestTrial, { hwid: hwidT, device_name: 'PC-NUEVO', plugin_name: 'EASY DRAW' });
+    assert.equal(t.code, 200, JSON.stringify(t.body));
+    assert.match(t.body.serial_key, /^DRAW-TRIAL-[A-F0-9]{8}-[A-F0-9]{8}$/);
+    const ta = await call(C.activateSerial, { serial_key: t.body.serial_key, hwid: hwidT, plugin_name: 'EASY DRAW', nonce: 'n-trial' });
     assert.equal(ta.code, 200, JSON.stringify(ta.body));
     assert.equal(ta.body.license_type, 'trial');
     assert.ok(verifyV2(ta, { serial: t.body.serial_key, hwid: hwidT, nonce: 'n-trial' }));
