@@ -320,7 +320,10 @@
             ${row('Dinero del mes total', pen(c.total), `${pen(x.available)} para depositar + ${pen(x.sentPen + x.wdPen)} que ya pasaron al banco`, 'is-total')}</div>`, 'mt16');
     };
     const dayLabel = (iso) => { const [, m, dd] = new Date(new Date(iso).getTime() - 5 * 3600000).toISOString().slice(0, 10).split('-').map(Number); return `${dd} de ${MONTHS[m - 1]}`; };
-    const goalNote = (d) => `<span class="muted small">Ventas netas, <b>después de todas las comisiones</b> (la de PayPal y el costo del retiro)${d.goal.stubDays ? `, contadas <b>desde el ${dayLabel(d.goal.from)}</b>` : ''}. ${d.goal.sentToBankPen ? `Incluye <b>${pen(d.goal.sentToBankPen)}</b> que ya pasaron a tu banco este mes. ` : ''}No cuenta el saldo del banco ni el de Yape.</span>`;
+    // Estimado de lo que valdrán los pesos argentinos por cobrar (≈ S/ 47,5 por cada $ 25.000, como en noviembre). Solo se muestra aparte: no suma al total real.
+    const ARS_PEN_EST = 0.0019;
+    const arsEstPen = (d) => Math.round(((d.summary && d.summary.pendingArs && d.summary.pendingArs.pesos) || 0) * ARS_PEN_EST);
+    const goalNote = (d) => `<span class="muted small">Ventas netas, <b>después de todas las comisiones</b> (la de PayPal y el costo del retiro)${d.goal.stubDays ? `, contadas <b>desde el ${dayLabel(d.goal.from)}</b>` : ''}. ${d.goal.sentToBankPen ? `Incluye <b>${pen(d.goal.sentToBankPen)}</b> que ya pasaron a tu banco este mes. ` : ''}No cuenta el saldo del banco ni el de Yape.${arsEstPen(d) ? ` Con los pesos argentinos por cobrar (≈ <b>${pen(arsEstPen(d))}</b>, estimado) serían ≈ <b>${pen(d.goal.salesNetPen + arsEstPen(d))}</b>.` : ''}</span>`;
 
     // ─── Inicio: el panel único con las tarjetas y los gráficos ────────────────────────────────────────────────
     const ACTIONS = [['ventas', 'bag', 'Venta manual', 'Anotar una venta (Yape, Binance…)'], ['finanzas-retiro', 'send', 'Retiro de PayPal', 'Simular o registrar'], ['finanzas-envio', 'wallet', 'Envío al banco', 'De Yape al banco'], ['finanzas-gastos', 'cart', 'Anotar gasto', 'Gaseosa, comida…']];
@@ -337,7 +340,7 @@
                 <div class="kpis" style="margin-top:18px">
                     ${hasYape
                         ? `<div class="card kpi fx-hero"><div class="kpi__top"><span>💰 Dinero para depositar</span>${icon('bag')}</div><div class="kpi__value">${pen(available)}</div><div class="kpi__foot">Ya con todas las comisiones: Yape ${pen(yapeNow)} (Binance incluido) + PayPal cambiado a soles ${pen(pp.nowPen)} (con el −${usd(pp.nowCostUsd)} del retiro).</div></div>
-                           <div class="card kpi"><div class="kpi__top"><span>Dinero del mes total</span>${icon('trend')}</div><div class="kpi__value">${pen(monthTotal)}</div><div class="kpi__foot">${pen(available)} para depositar + ${pen(sentPen)} enviados al banco${wdPen ? ` + ${pen(wdPen)} de PayPal directo al banco` : ''}.</div></div>`
+                           <div class="card kpi"><div class="kpi__top"><span>Dinero del mes total</span>${icon('trend')}</div><div class="kpi__value">${pen(monthTotal)}</div><div class="kpi__foot">${pen(available)} para depositar + ${pen(sentPen)} enviados al banco${wdPen ? ` + ${pen(wdPen)} de PayPal directo al banco` : ''}.${arsEstPen(d) ? ` Con los pesos argentinos por cobrar (≈ ${pen(arsEstPen(d))}, estimado): <b>≈ ${pen(monthTotal + arsEstPen(d))}</b>.` : ''}</div></div>`
                         : `<div class="card kpi fx-hero"><div class="kpi__top"><span>PayPal si retiras hoy</span>${icon('bag')}</div><div class="kpi__value">${pen(pp.nowPen)}</div><div class="kpi__foot">Anota tu saldo de Yape en "Banco y Yape" para ver el total.</div></div>`}
                 </div>
                 <h2 class="fx-sec">¿Dónde está tu dinero?</h2>
