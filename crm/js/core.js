@@ -47,6 +47,7 @@
         shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
         ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
         alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
         check: '<path d="M20 6 9 17l-5-5"/>',
         phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
         cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
@@ -77,7 +78,7 @@
     C.NAV = [
         ['Inicio', [['dashboard', 'Resumen', 'home'], ['tareas', 'Tareas', 'tasks']]],
         ['Acciones', [['ventas', 'Venta manual', 'bag'], ['finanzas-retiro', 'Retiro de PayPal', 'send'], ['finanzas-envio', 'Envío al banco', 'wallet'], ['finanzas-gastos', 'Anotar gasto', 'cart'], ['/owner/licencias.html', 'Despacho de licencia', 'send'], ['/owner/pagos-manuales.html', 'Pagos manuales (clics)', 'hand']]],
-        ['Dinero', [['finanzas-movimientos', 'Movimientos', 'activity'], ['finanzas-ventas', 'Ventas', 'trend'], ['finanzas-metas', 'Metas', 'chart'], ['finanzas-banco', 'Banco y Yape', 'bag'], ['finanzas-paypal', 'PayPal', 'wallet']]],
+        ['Dinero', [['pendientes', 'Pagos pendientes', 'clock'], ['finanzas-movimientos', 'Movimientos', 'activity'], ['finanzas-ventas', 'Ventas', 'trend'], ['finanzas-metas', 'Metas', 'chart'], ['finanzas-banco', 'Banco y Yape', 'bag'], ['finanzas-paypal', 'PayPal', 'wallet']]],
         ['Clientes', [['contactos', 'Contactos', 'users'], ['oportunidades', 'Oportunidades', 'kanban'], ['analitica', 'Analítica de clientes', 'filter']]],
         ['Marketing', [['automatizaciones', 'Emails automáticos', 'mail'], ['experimentos', 'Pruebas A/B', 'flask']]],
         ['Sistema', [['productos', 'Productos y precios', 'tag'], ['historial', 'Histórico de plugins', 'history'], ['pruebas', 'Prueba de ventas', 'check'], ['sistema', 'Estado del sistema', 'shield']]]
@@ -93,6 +94,13 @@
             const el = $('[data-count="tareas"]');
             if (el) { el.textContent = late; el.hidden = !late; }
         } catch (_) { /* sin contador */ }
+        try { C.pendingBadge((await C.api('/admin/pending-payments')).pending); } catch (_) { /* sin contador */ }
+    };
+    // Contador rojo de cobros que ya tocan junto a "Pagos pendientes"
+    C.pendingBadge = (list) => {
+        const due = list.filter((r) => new Date(r.due_at) <= Date.now()).length;
+        const el = $('[data-count="pendientes"]');
+        if (el) { el.textContent = due; el.hidden = !due; }
     };
 
     // ── Tema ─────────────────────────────────────────────────────────────────

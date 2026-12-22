@@ -131,7 +131,7 @@ async function emailBuyer({ to, n, serial, kind }) {
 }
 
 // Manda el correo de la clave al comprador. Si falla, lo intenta una vez más; si sigue fallando devuelve el motivo para avisarle a Willie.
-async function deliverKeyEmail(args) {
+export async function deliverKeyEmail(args) {
     let last = null;
     for (let attempt = 1; attempt <= 2; attempt += 1) {
         try { await emailBuyer(args); return { ok: true, attempts: attempt }; } catch (e) { last = e; console.warn(`[STAR sub] correo comprador (intento ${attempt}):`, e.message); if (attempt === 1) await new Promise((r) => setTimeout(r, 1500)); }
