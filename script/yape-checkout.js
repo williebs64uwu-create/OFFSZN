@@ -1056,8 +1056,12 @@
                 if (data.downloads) {
                     if (data.downloads.win) document.getElementById('yape-download-win').href = data.downloads.win;
                     if (data.downloads.mac) document.getElementById('yape-download-mac').href = data.downloads.mac;
+                    if (data.downloads.macLabel) document.getElementById('yape-download-mac').innerText = data.downloads.macLabel;
                 }
             }
+
+            // Compra completa: la página puede mostrar algo después (ej. STAR CHAIN)
+            if (typeof window.POST_SALE_UPSELL === 'function') window.POST_SALE_UPSELL(successView);
 
             // Track Meta Pixel Purchase
             if (window.MetaPixel && typeof window.MetaPixel.trackPurchase === 'function') {

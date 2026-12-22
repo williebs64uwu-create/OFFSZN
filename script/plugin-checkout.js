@@ -19,6 +19,7 @@ class PluginDirectCheckout {
         const isOmni = this.productId === 5001 || window.PLUGIN_NAME === 'Omni Plugin' || window.PLUGIN_NAME === 'Omni' || window.PLUGIN_NAME === 'OMNI';
         const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
         const isStar = this.productId === 5003 || window.PLUGIN_NAME === 'STAR CHAIN';
+        const isDraw = this.productId === 5005 || window.PLUGIN_NAME === 'EASY DRAW';
         const isWidget = window.PLUGIN_NAME === 'OFFSZN Widget';
 
         if (isWidget) {
@@ -27,6 +28,14 @@ class PluginDirectCheckout {
                 name: 'OFFSZN Widget',
                 win: window.WIDGET_DOWNLOAD_URL || '/mis-compras',
                 mac: ''
+            };
+        } else if (isDraw) {
+            // Los mismos links de server/src/shared/config/easyDrawDelivery.js
+            this.downloads = {
+                name: 'EASY DRAW',
+                win: 'https://drive.google.com/file/d/1PMKKbWwFEs_iYaUi0KvckU_5fRmoa-C0/view?usp=sharing',
+                mac: 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing',
+                macLabel: 'macOS (.pkg)'
             };
         } else if (isStar) {
             // Windows y macOS: archivos en Drive (los mismos links de server/src/shared/config/starDelivery.js).
@@ -215,12 +224,12 @@ class PluginDirectCheckout {
                     if (window.MetaPixel) {
                         const isOmni = this.productId === 5001 || window.PLUGIN_NAME === 'Omni Plugin' || window.PLUGIN_NAME === 'Omni' || window.PLUGIN_NAME === 'OMNI';
                         const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
-                        const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : 'easy_mix'))))))));
+                        const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
                         window.MetaPixel.trackInitiateCheckout({
                             content_ids: [pluginCode],
                             content_name: isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : this.downloads.name,
                             content_type: 'product',
-                            value: window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : 10),
+                            value: window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? 27 : 10)),
                             currency: 'USD',
                             event_id: `initiate_checkout_${data.id}`
                         });
@@ -297,8 +306,8 @@ class PluginDirectCheckout {
                         if (window.MetaPixel) {
                             const isOmni = this.productId === 5001 || window.PLUGIN_NAME === 'Omni Plugin' || window.PLUGIN_NAME === 'Omni' || window.PLUGIN_NAME === 'OMNI';
                             const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
-                            const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : 'easy_mix'))))))));
-                            const paidAmount = result.total_price || result.amount || window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : 10);
+                            const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
+                            const paidAmount = result.total_price || result.amount || window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? 27 : 10));
                             window.MetaPixel.trackPurchase({
                                 content_ids: [pluginCode],
                                 content_name: isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : this.downloads.name,
@@ -311,7 +320,7 @@ class PluginDirectCheckout {
                         }
 
                         // Display the premium success modal with the generated key(s)!
-                        const key = result.generatedLicenseKey || result.serialKey || 'EASY-FULL-XXXX-XXXX';
+                        const key = result.generatedLicenseKey || result.serialKey || ''; // sin clave NO se inventa una: el modal lo avisa
                         this.showSuccessModal(key);
                     } else {
                         this.hideProcessingState();
@@ -679,10 +688,10 @@ class PluginDirectCheckout {
                         ¡Gracias por adquirir <b>${this.downloads.name}</b>! Aquí tienes tu Serial Key FULL para activar ${this.downloads.name === 'OFFSZN Widget' ? 'el widget (click en «Activar», arriba en el widget)' : 'el plugin en tu DAW'}:
                     </p>
 
-                    <div class="plugin-key-container">
+                    ${serialKey ? `<div class="plugin-key-container">
                         <span class="plugin-key-value" id="plugin-serial-key-text">${serialKey}</span>
                         <button class="plugin-copy-btn" id="plugin-copy-key-btn">Copiar</button>
-                    </div>
+                    </div>` : `<p class="plugin-modal-desc">Tu pago se recibió, pero la clave no salió sola. <a href="https://wa.me/51993525005?text=${encodeURIComponent('Hola Willie, pagué ' + this.downloads.name + ' por PayPal y no me salió la clave')}" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700">Escríbele a Willie por WhatsApp</a> y te la envía.</p>`}
 
                     <div class="plugin-download-section">
                         <h3 class="plugin-download-title">Descargar instaladores</h3>
@@ -729,7 +738,7 @@ class PluginDirectCheckout {
             });
         } else {
             const copyBtn = modal.querySelector('#plugin-copy-key-btn');
-            copyBtn.addEventListener('click', () => {
+            if (copyBtn) copyBtn.addEventListener('click', () => {
                 navigator.clipboard.writeText(serialKey).then(() => {
                     copyBtn.innerText = '¡Copiado!';
                     copyBtn.style.background = '#10b981';
@@ -744,6 +753,9 @@ class PluginDirectCheckout {
                 });
             });
         }
+
+        // Compra completa (clave y descargas ya en pantalla): la página puede mostrar algo después, ej. STAR CHAIN
+        if (serialKey && typeof window.POST_SALE_UPSELL === 'function') window.POST_SALE_UPSELL(modal.querySelector('.plugin-modal-card'));
 
         // Activate the modal display
         setTimeout(() => {

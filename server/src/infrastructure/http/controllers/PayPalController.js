@@ -3,6 +3,7 @@ import paypalClient from '../paypalClient.js';
 import { handleStarWebhook } from '../../services/starSubscriptionService.js';
 import { handleWebhook as handleBeatPostWebhook } from '../../services/beatpostService.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
+import { DRAW_NAME, DRAW_PRICE_USD, isDrawProduct, drawPaidInFull, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
 import { recordPayPalCaptures, recordIncome, productLabel } from '../../services/financeService.js';
 import { paypalSaleEventRow } from '../../../shared/store/finance.js';
 import { supabase } from '../../database/connection.js';
@@ -252,6 +253,29 @@ export const getCheckoutMerchants = async (req, res) => {
     }
 };
 
+// ¿La orden de PayPal que se pagó es de este producto? La descripción la escribió el servidor al crear la orden ("STAR CHAIN - OFFSZN").
+// Evita pagar un plugin barato y pedir la clave de otro. Solo dice "no" si PayPal lo confirma: si no responde, no se frena a un cliente real.
+async function paidOrderIsFor(orderID, productName) {
+    try {
+        const details = await getOrderDetails(orderID, await getPayPalAccessToken());
+        const text = (details.purchase_units || []).map((u) => u.description || '').join(' ').toLowerCase();
+        return !text || text.includes(productName.toLowerCase());
+    } catch (e) {
+        console.warn(`[PayPalCapture] No se pudo comprobar el producto de la orden ${orderID}:`, e.message);
+        return true;
+    }
+}
+
+// Correo de entrega de EASY DRAW. Nunca rompe el cobro: la clave ya está creada y también sale en pantalla.
+async function sendDrawDelivery(to, serialKey) {
+    if (!to) return;
+    try {
+        await sendOffsznEmail({ to, ...drawDeliveryEmail({ serialKey }), fromName: 'OFFSZN' });
+    } catch (e) {
+        console.error('[EASY DRAW] No se pudo enviar el correo de entrega:', e.message);
+    }
+}
+
 export const createPayPalOrder = async (req, res) => {
     try {
         // Auth header presente: verificado internamente
@@ -271,6 +295,8 @@ export const createPayPalOrder = async (req, res) => {
                 productObj = { id: 903, name: 'Coca-Cola', price_basic: 15, producer_id: '8d2c03bf-2910-4af9-b75d-d6d9d3509bc2' };
             } else if (String(directProductId) === '5000') {
                 productObj = { id: 5000, name: 'Easy Pitch', price_basic: 5, producer_id: null };
+            } else if (isDrawProduct(directProductId)) {
+                productObj = { id: Number(directProductId), name: DRAW_NAME, price_basic: DRAW_PRICE_USD, producer_id: null }; // compra directa como STAR CHAIN (no Polar)
             } else if (String(directProductId) === '5001' || String(directProductId).toLowerCase().includes('omni')) {
                 productObj = { id: 5001, name: 'Omni Plugin', price_basic: 17, producer_id: null };
             } else if (String(directProductId) === '5003' || String(directProductId).toLowerCase().includes('star')) {
@@ -304,7 +330,7 @@ export const createPayPalOrder = async (req, res) => {
 
             let variantPrice = productObj.price_basic || 10;
             const requestedCustomPrice = parseFloat(req.body.customPrice || req.body.abPrice);
-            if (requestedCustomPrice && [5, 8, 9, 10, 15, 17, 20, 25].includes(requestedCustomPrice)) {
+            if (requestedCustomPrice && !isDrawProduct(productObj.id) && [5, 8, 9, 10, 15, 17, 20, 25].includes(requestedCustomPrice)) {
                 variantPrice = requestedCustomPrice;
             }
 
@@ -397,7 +423,7 @@ export const createPayPalOrder = async (req, res) => {
         const missingPaymentProducers = [];
         cartItems.forEach(item => {
             const prodId = String(item.product?.id || '');
-            if (OFFSZN_PLUGIN_IDS.has(prodId)) return; // Skip OFFSZN plugins — handled internally
+            if (OFFSZN_PLUGIN_IDS.has(prodId) || isDrawProduct(prodId)) return; // Skip OFFSZN plugins — handled internally
             const p = producerMap.get(item.product.producer_id);
             if (!p || !p.email || !p.email.includes('@')) {
                 missingPaymentProducers.push({
@@ -493,6 +519,14 @@ export const createPayPalOrder = async (req, res) => {
                 subtotal += 49;
                 verifiedCartItems.push({ ...item, variant_price: 49 });
                 console.log('[PayPalOrder] Plugin 5003 (STAR CHAIN): customer pays $49 | 100% OFFSZN');
+                return;
+            }
+
+            // EASY DRAW (ID 5005): 100% OFFSZN, licencia de por vida a 27 US$ fijos. El precio lo fija el servidor, nunca el cliente.
+            if (isDrawProduct(prodIdToFind)) {
+                subtotal += DRAW_PRICE_USD;
+                verifiedCartItems.push({ ...item, variant_price: DRAW_PRICE_USD });
+                console.log(`[PayPalOrder] EASY DRAW: customer pays $${DRAW_PRICE_USD} | 100% OFFSZN`);
                 return;
             }
 
@@ -604,7 +638,8 @@ export const createPayPalOrder = async (req, res) => {
             });
         });
 
-        const couponCode = req.body.couponCode || '';
+        // EASY DRAW no lleva cupones: ya está en oferta (27 en vez de 40)
+        const couponCode = isDrawProduct(directProductId) ? '' : (req.body.couponCode || '');
         let totalDiscount = 0;
         let appliedCoupon = null;
 
@@ -717,7 +752,7 @@ export const createPayPalOrder = async (req, res) => {
             // OFFSZN Plugins (899-905): producer_id is null — assign directly to OFFSZN merchant ID.
             // Coca-Cola (903) split was already resolved above (subtotal=partnerShare, serviceFee=offsznShare).
             // For 899/900/901/902/905 the full variant_price goes to OFFSZN.
-            if (OFFSZN_PLUGIN_IDS_SET.has(prodIdStr)) {
+            if (OFFSZN_PLUGIN_IDS_SET.has(prodIdStr) || isDrawProduct(prodIdStr)) {
                 const itemNet = (parseFloat(item.variant_price) || 0) * globalDiscountFactor;
                 const current = payeeGroups.get(MAIN_MERCHANT_ID) || { amount: 0, type: 'id', nickname: 'OFFSZN' };
                 current.amount += itemNet;
@@ -820,6 +855,7 @@ export const createPayPalOrder = async (req, res) => {
             if (idStr === '900' || (item.product?.name || '').toLowerCase().includes('easy master')) return 'easy_master';
             if (idStr === '902' || (item.product?.name || '').toLowerCase().includes('inka kola')) return 'inka_kola';
             if (idStr === '903' || (item.product?.name || '').toLowerCase().includes('coca')) return 'coca_cola';
+            if (isDrawProduct(idStr)) return 'easy_draw';
             if (idStr === '5003' || (item.product?.name || '').toLowerCase().includes('star chain')) return 'star_chain';
             if (idStr === '5002' || (item.product?.name || '').toLowerCase().includes('cassette')) return 'cassette';
             if (idStr === '5001' || (item.product?.name || '').toLowerCase().includes('omni')) return 'omni';
@@ -886,6 +922,8 @@ export const capturePayPalOrder = async (req, res) => {
                 // Intercept special plugin IDs first
                 if (String(directProductId) === '903') {
                     productObj = { id: 903, name: 'Coca-Cola', price_basic: 15, producer_id: '8d2c03bf-2910-4af9-b75d-d6d9d3509bc2' };
+                } else if (isDrawProduct(directProductId)) {
+                    productObj = { id: Number(directProductId), name: DRAW_NAME, price_basic: DRAW_PRICE_USD, producer_id: null }; // compra directa como STAR CHAIN (no Polar)
                 } else if (String(directProductId) === '5001' || String(directProductId).toLowerCase().includes('omni')) {
                     productObj = { id: 5001, name: 'Omni Plugin', price_basic: 17, producer_id: null };
                 } else if (String(directProductId) === '5003' || String(directProductId).toLowerCase().includes('star')) {
@@ -921,7 +959,7 @@ export const capturePayPalOrder = async (req, res) => {
                 } else {
                     let variantPrice = productObj.price_basic || 10;
                     const requestedCustomPrice = parseFloat(req.body.customPrice || req.body.abPrice);
-                    if (requestedCustomPrice && [5, 8, 9, 10, 15, 17, 20, 25].includes(requestedCustomPrice)) {
+                    if (requestedCustomPrice && !isDrawProduct(productObj.id) && [5, 8, 9, 10, 15, 17, 20, 25].includes(requestedCustomPrice)) {
                         variantPrice = requestedCustomPrice;
                     }
 
@@ -1293,21 +1331,35 @@ export const capturePayPalOrder = async (req, res) => {
                 
                 if (isCoke || isEasyMix || isEasyMaster || isInkaKola || isVocalPreset || isEasyPitch || isOmni || isCassette || isEasyLevel || isEasyDeeser || isEasyClean || isWidget || isStar || isRack || isEasyDraw) {
                     try {
-                        const pluginName = isEasyDraw ? 'Easy Draw' : isRack ? 'PRESET RACK' : isStar ? 'STAR CHAIN' : isWidget ? 'OFFSZN Widget' : isCassette ? 'Cassette' : (isEasyClean ? 'Easy Clean' : isEasyDeeser ? 'Easy Deeser' : isEasyLevel ? 'Easy Level' : isOmni ? 'Omni Plugin' : (isEasyPitch ? 'Easy Pitch' : isVocalPreset ? 'Vocal Preset' : (isCoke ? 'Coca-Cola' : (isInkaKola ? 'INKA KOLA' : (isEasyMaster ? 'Easy Master' : 'Easy Mix')))));
+                        const pluginName = isEasyDraw ? DRAW_NAME : isRack ? 'PRESET RACK' : isStar ? 'STAR CHAIN' : isWidget ? 'OFFSZN Widget' : isCassette ? 'Cassette' : (isEasyClean ? 'Easy Clean' : isEasyDeeser ? 'Easy Deeser' : isEasyLevel ? 'Easy Level' : isOmni ? 'Omni Plugin' : (isEasyPitch ? 'Easy Pitch' : isVocalPreset ? 'Vocal Preset' : (isCoke ? 'Coca-Cola' : (isInkaKola ? 'INKA KOLA' : (isEasyMaster ? 'Easy Master' : 'Easy Mix')))));
                         const isSubscription = (item.license_name && item.license_name.toLowerCase().includes('sub')) || 
                                                (item.product?.product_type && item.product.product_type === 'subscription');
                         const licenseType = isSubscription ? 'subscription' : 'lifetime';
+
+                        // EASY DRAW: al capturar, el producto lo dice el navegador. Sin el pago completo no sale la clave.
+                        if (isEasyDraw && !drawPaidInFull(totalPaid)) {
+                            console.error(`[PayPalCapture] EASY DRAW sin clave: se cobraron ${totalPaid} de ${DRAW_PRICE_USD} USD (orden ${orderID})`);
+                            continue;
+                        }
+                        // Compra directa de STAR CHAIN o EASY DRAW: la orden pagada tiene que ser de ese mismo producto.
+                        if (directProductId && (isStar || isEasyDraw) && !(await paidOrderIsFor(orderID, prodName))) {
+                            console.error(`[PayPalCapture] Sin clave: la orden ${orderID} no es de ${prodName}`);
+                            continue;
+                        }
                         
                         console.log(`[PayPalCapture] ${pluginName} detected! Generating ${licenseType} license for user ${userId || 'guest'} (${payerEmail})`);
                         const licResult = await generatePluginLicense({
                             licenseType,
                             userEmail: payerEmail,
                             userId: userId,
-                            pluginName: pluginName
+                            pluginName: pluginName,
+                            notify: !isEasyDraw
                         });
                         
                         if (licResult && licResult.serialKey) {
                             keysGenerated.push({ plugin: pluginName, key: licResult.serialKey, isBonus: false });
+                            // EASY DRAW: un solo correo (clave + instaladores), enviado ANTES de responder para que Vercel no lo corte.
+                            if (isEasyDraw) await sendDrawDelivery(payerEmail, licResult.serialKey);
                         }
 
                         // --- 2x1 PROMO: ÚNICAMENTE si es compra explícita de Promo 2x1 ---
@@ -1484,13 +1536,7 @@ export const capturePayPalOrder = async (req, res) => {
 
                         let downloadLinks = null;
                         if (isPlugin) {
-                            if (isEasyDraw) {
-                                // Instalador de EASY DRAW (solo Windows): EASYDRAW_DOWNLOAD_URL en Vercel; si falta, "Mis compras"
-                                downloadLinks = {
-                                    win: process.env.EASYDRAW_DOWNLOAD_URL || 'https://offszn.lat/mis-compras',
-                                    mac: null
-                                };
-                            } else if (isRack) {
+                            if (isRack) {
                                 // Instalador de PRESET RACK (solo Windows): RACK_DOWNLOAD_URL en Vercel; si falta, "Mis compras"
                                 downloadLinks = {
                                     win: process.env.RACK_DOWNLOAD_URL || 'https://offszn.lat/mis-compras',
@@ -1576,7 +1622,8 @@ export const capturePayPalOrder = async (req, res) => {
                             </div>
                         `;
                         // A. Notify Client (Receipt) — includes serial key for plugin purchases
-                        try {
+                        // (EASY DRAW ya recibió su propio correo al crearse la clave: sendDrawDelivery)
+                        if (!isEasyDraw) try {
                             await sendOffsznEmail({
                                 to: userEmail,
                                 subject: isPlugin 
@@ -1750,6 +1797,7 @@ export const capturePayPalOrder = async (req, res) => {
                         if (idStr === '900' || (item.product?.name || '').toLowerCase().includes('easy master')) return 'easy_master';
                         if (idStr === '902' || (item.product?.name || '').toLowerCase().includes('inka kola')) return 'inka_kola';
                         if (idStr === '903' || (item.product?.name || '').toLowerCase().includes('coca')) return 'coca_cola';
+                        if (isDrawProduct(idStr)) return 'easy_draw';
                         if (idStr === '5003' || (item.product?.name || '').toLowerCase().includes('star chain')) return 'star_chain';
             if (idStr === '5002' || (item.product?.name || '').toLowerCase().includes('cassette')) return 'cassette';
                         if (idStr === '5001' || (item.product?.name || '').toLowerCase().includes('omni')) return 'omni';
@@ -2494,7 +2542,7 @@ export const handlePayPalWebhook = async (req, res) => {
                         const isDrawText = (t) => /easy\s*draw/.test(String(t || '').toLowerCase());
                         const hasDrawInItems = items.some(item => isDrawText(item.name));
                         if (isDrawText(description) || hasDrawInItems) {
-                            pluginToGenerate = 'Easy Draw';
+                            return; // EASY DRAW lo entrega la captura (o el aviso de la orden, abajo): nunca una segunda clave
                         } else if (description.toLowerCase().includes('easy pitch') || description.toLowerCase().includes('easypitch') || hasPitchInItems) {
                             pluginToGenerate = 'Easy Pitch';
                         } else if (description.toLowerCase().includes('easy master') || description.toLowerCase().includes('easymaster') || hasEasyMasterInItems) {
@@ -2551,6 +2599,15 @@ export const handlePayPalWebhook = async (req, res) => {
             const isDrawText = (t) => /easy\s*draw/.test(String(t || '').toLowerCase());
             const hasDrawInItems = items.some(item => isDrawText(item.name));
             if (isDrawText(description) || hasDrawInItems) {
+                // "APPROVED" solo dice que el cliente aceptó: la clave la entrega la captura. Aquí, únicamente si PayPal ya cobró.
+                if (orderDetails.status !== 'COMPLETED' || !drawPaidInFull(amountPaid)) {
+                    console.log(`[PayPalWebhook] EASY DRAW ${transactionId}: ${orderDetails.status}, ${amountPaid} USD. Lo entrega la captura.`);
+                    return;
+                }
+                // El aviso puede llegar a la vez que la captura: se espera y se mira otra vez para no dar dos claves.
+                await new Promise((ok) => setTimeout(ok, Number(process.env.PAYPAL_WEBHOOK_WAIT_MS ?? 4000)));
+                const { data: delivered } = await supabase.from('orders').select('id').eq('transaction_id', transactionId).maybeSingle();
+                if (delivered) return;
                 pluginToGenerate = 'Easy Draw';
             } else if (isWidgetText(description) || hasWidgetInItems) {
                 pluginToGenerate = 'OFFSZN Widget';
@@ -2642,8 +2699,10 @@ export const handlePayPalWebhook = async (req, res) => {
                 licenseType: 'lifetime',
                 userEmail: payerEmail,
                 userId: matchedUserId,
-                pluginName: pluginToGenerate
+                pluginName: pluginToGenerate === 'Easy Draw' ? DRAW_NAME : pluginToGenerate,
+                notify: pluginToGenerate !== 'Easy Draw'
             });
+            if (pluginToGenerate === 'Easy Draw') await sendDrawDelivery(payerEmail, result.serialKey);
 
             console.log(`[PayPalWebhook] Successfully processed! Generated license ${result.serialKey} for ${payerEmail}`);
         } else {

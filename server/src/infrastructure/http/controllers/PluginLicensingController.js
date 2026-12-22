@@ -372,7 +372,8 @@ export const requestTrial = async (req, res) => {
 
 // ─── Helper: Generate plugin license after purchase ────────────────────────────
 // Called internally from PayPalController after a successful plugin purchase.
-export async function generatePluginLicense({ licenseType, userEmail, userId, pluginName = 'Easy Mix' }) {
+// notify: false cuando quien llama manda su propio correo de entrega con la clave (EASY DRAW).
+export async function generatePluginLicense({ licenseType, userEmail, userId, pluginName = 'Easy Mix', notify = true }) {
     const basePrefix = prefixForName(pluginName);
     const prefix = licenseType === 'subscription' ? `${basePrefix}-SUB` : `${basePrefix}-FULL`;
     const serialKey = `${prefix}-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
@@ -401,7 +402,7 @@ export async function generatePluginLicense({ licenseType, userEmail, userId, pl
     if (error) throw error;
 
     // Send email with serial key
-    await sendActivationEmail({
+    if (notify) await sendActivationEmail({
         to: userEmail,
         serialKey,
         licenseType: licenseType === 'subscription' ? 'subscription' : 'lifetime',
@@ -726,7 +727,8 @@ export const adminResetLicense = async (req, res) => {
 export const adminDeleteLicense = async (req, res) => {
     try {
         const { admin_key, serial_key } = req.body;
-        if (!isAdminKey(admin_key)) return res.status(403).json({ error: 'Unauthorized' });
+
+        if (!isAdminKey(admin_key)) return res.status(403).json({ error: 'Unauthorized' });
         if (!serial_key) return res.status(400).json({ error: 'Falta serial_key' });
 
         const { data: lic } = await supabase.from('plugin_licenses').select('id').eq('serial_key', serial_key).single();
@@ -746,7 +748,8 @@ export const adminDeleteLicense = async (req, res) => {
 // Admin-only: Returns real-time A/B Testing sales & revenue stats ($5 vs $10)
 export const adminGetABStats = async (req, res) => {
     try {
-        const adminKey = req.query.admin_key || req.headers['x-admin-key'];        if (!isAdminKey(adminKey)) return res.status(403).json({ error: 'Unauthorized' });
+        const adminKey = req.query.admin_key || req.headers['x-admin-key'];
+        if (!isAdminKey(adminKey)) return res.status(403).json({ error: 'Unauthorized' });
 
         const { data: orderItems, error: itemsErr } = await supabase
             .from('order_items')
@@ -1850,7 +1853,8 @@ export const adminGetAnalyticsFull = async (req, res) => {
 export const adminGetTelemetryEvents = async (req, res) => {
     try {
         const pin = req.query.admin_key || req.query.pin || req.headers['x-admin-key'];
-        if (!isAdminKey(pin)) {
+
+        if (!isAdminKey(pin)) {
             return res.status(403).json({ error: 'Unauthorized: Clave de administrador inválida.' });
         }
 

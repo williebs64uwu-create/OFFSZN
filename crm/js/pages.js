@@ -255,7 +255,7 @@
     // Venta manual: por defecto SOLO REGISTRA en Finanzas (no entrega nada ni envía correos). La entrega con correo es otra pestaña.
     const SERVICES = ['MIX Y MASTER', 'MEZCLA, MIX, MASTER', 'BEAT REMAKE', 'PRESET PERSONALIZADO'];
     const USDT_RATE = 3.3; // soles por USDT, aproximado (lo que llegue de verdad lo puedes corregir)
-    const PLUGINS = ['STAR CHAIN', 'Easy Mix', 'Easy Master', 'Omni', 'Vocal Preset', 'Easy Pitch', 'Coca-Cola', 'Inka Kola', 'Easy Level', 'Easy Deeser', 'Easy Clean', 'Ghost', 'Cassette', 'Orb'];
+    const PLUGINS = ['STAR CHAIN', 'EASY DRAW', 'Easy Mix', 'Easy Master', 'Omni', 'Vocal Preset', 'Easy Pitch', 'Coca-Cola', 'Inka Kola', 'Easy Level', 'Easy Deeser', 'Easy Clean', 'Ghost', 'Cassette', 'Orb'];
     const METHODS = [['yape', 'Yape'], ['paypal', 'PayPal'], ['mercadopago', 'Mercado Pago'], ['mp_argentina', 'Mercado Pago → Yape (Argentina)'], ['binance', 'Binance (USDT)'], ['transferencia', 'Transferencia'], ['otro', 'Otro']];
     const DEFAULT_METHOD = { PEN: 'yape', USD: 'paypal', ARS: 'mp_argentina' };
     const whenIso = (v, custom) => {

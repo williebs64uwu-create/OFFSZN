@@ -11,6 +11,7 @@
 import { supabase } from '../../database/connection.js';
 import { generatePluginLicense } from './PluginLicensingController.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
+import { DRAW_NAME, DRAW_DOWNLOADS, isDrawProduct, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
 import { PLUGINS } from '../../../shared/config/pluginRegistry.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
 import MetaCapiService from '../../services/MetaCapiService.js';
@@ -110,6 +111,11 @@ for (const id of WIDGET_PLUGIN?.productIds || []) {
             mac: '#'
         }
     };
+}
+
+// EASY DRAW (5005): igual que el widget, se registra con los IDs del registro central.
+for (const id of PLUGINS.find((p) => p.id === 'easy-draw')?.productIds || []) {
+    PLUGIN_INFO_MAP[String(id)] = { name: DRAW_NAME, downloads: DRAW_DOWNLOADS };
 }
 
 /**
@@ -335,9 +341,15 @@ export const chargeYape = async (req, res) => {
                     licenseType: 'lifetime',
                     userEmail: email,
                     userId: null,
-                    pluginName: primaryPluginToGen
+                    pluginName: primaryPluginToGen,
+                    notify: !isDrawProduct(strProdId)
                 });
                 serialKey = licResult?.serialKey;
+                // EASY DRAW: un solo correo con la clave y los dos instaladores. Si falla, la clave igual sale en pantalla.
+                if (serialKey && isDrawProduct(strProdId)) {
+                    await sendOffsznEmail({ to: email, ...drawDeliveryEmail({ serialKey }), fromName: 'OFFSZN' })
+                        .catch((e) => console.error('[YapeCharge] Correo de EASY DRAW no enviado:', e.message));
+                }
                 console.log(`[YapeCharge] Generated Lifetime License for ${primaryPluginToGen}: ${serialKey}`);
 
                 // --- 2x1 PROMO: Únicamente si es compra explícita de Promo 2x1 ---
