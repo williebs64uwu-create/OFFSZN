@@ -1,10 +1,11 @@
 // ─── Pagos pendientes del CRM: cuotas de STAR CHAIN que Willie cobra a mano (Yape, Binance, Mercado Pago, Payhip) ────
 // Las suscripciones de PayPal NO van aquí: esas se cobran solas (starSubscriptionService).
 import { supabase } from '../database/connection.js';
+import { sendOffsznEmail } from '../../shared/utils/mailer.js';
 import { getSettings, recordManualIncome } from './financeService.js';
 import { issueLicense, deliverKeyEmail } from './starSubscriptionService.js';
 import { subExpiry, STAR_PRODUCT_ID } from '../../shared/store/starPlan.js';
-import { PAY_METHODS, remaining, priceFor, bookingFor, approxPen, messageForCustomer } from '../../shared/store/pendingPayments.js';
+import { PAY_METHODS, remaining, priceFor, bookingFor, approxPen, messageForCustomer, reminderEmail } from '../../shared/store/pendingPayments.js';
 
 const ARS_RATE_DEFAULT = 0.0019; // soles por peso, solo si todavía no hay pesos ya cobrados para medirlo
 const bad = (message, status = 400) => Object.assign(new Error(message), { status });
@@ -104,8 +105,37 @@ export async function markPaid(id, { installments, method, amount, sendKey }) {
     let serial = null; let mail = { ok: false, skipped: true };
     try {
         serial = await issueLicense({ kind, userId: null });
-        await supabase.from('pending_payments').update({ license_key: serial, notified_at: null, ...(full ? {} : { due_at: subExpiry() }) }).eq('id', row.id);
+        await supabase.from('pending_payments').update({ license_key: serial, notified_at: null, remind_at: null, ...(full ? {} : { due_at: subExpiry() }) }).eq('id', row.id);
         if (sendKey && validEmail(row.email)) mail = await deliverKeyEmail({ to: row.email, n: after, serial, kind });
     } catch (e) { console.error('[Pendientes] clave:', e.message); }
     return { serial, kind, mail, linked: Boolean(linked), email: row.email };
+}
+
+// Correo de cobro con todas las opciones de pago. "previous" es el último envío que vio quien lo pide: evita mandarlo dos veces a la vez.
+export async function sendReminder(id, previous = null) {
+    const { data: row, error } = await supabase.from('pending_payments').select('*').eq('id', String(id)).maybeSingle();
+    if (error) throw error;
+    if (!row || row.status !== 'pending') throw bad('Ese pago ya no está pendiente.', 409);
+    if (!validEmail(row.email)) throw bad('Este cliente no tiene correo: escríbele por WhatsApp.');
+    if ((row.notified_at || null) !== (previous || null)) throw bad('Ese correo ya se envió. Actualiza la página.', 409);
+    let claim = supabase.from('pending_payments').update({ notified_at: now(), updated_at: now() }).eq('id', row.id).eq('status', 'pending');
+    claim = await (row.notified_at ? claim.eq('notified_at', row.notified_at) : claim.is('notified_at', null)).select('id');
+    if (claim.error) throw claim.error;
+    if (!claim.data?.length) throw bad('Ese correo ya se envió.', 409);
+    try {
+        await sendOffsznEmail({ to: row.email, ...reminderEmail(row), fromName: 'Willie Inspired', type: 'transactional' });
+    } catch (e) {
+        await supabase.from('pending_payments').update({ notified_at: row.notified_at ?? null }).eq('id', row.id);
+        throw bad(`No se pudo enviar: ${e.message}`, 502);
+    }
+    return { email: row.email };
+}
+
+// Repaso automático: envía los correos programados (remind_at) que ya tocan. Si uno falla, lo reintenta durante 24 horas.
+export async function sendDueReminders() {
+    const { data, error } = await supabase.from('pending_payments').select('id').eq('status', 'pending').is('notified_at', null).lte('remind_at', now()).gte('remind_at', new Date(Date.now() - 86400000).toISOString());
+    if (error) throw error;
+    let sent = 0;
+    for (const r of data || []) { try { await sendReminder(r.id); sent++; } catch (e) { console.error('[Pendientes] aviso:', e.message); } }
+    return sent;
 }

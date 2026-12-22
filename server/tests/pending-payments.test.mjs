@@ -13,6 +13,8 @@ class Query {
     insert(r) { this.op = 'insert'; this.rows = [].concat(r); return this; }
     update(p) { this.op = 'update'; this.p = p; return this; }
     eq(c, v) { this.f.push((r) => r[c] === v); return this; }
+    is(c, v) { this.f.push((r) => (r[c] ?? null) === v); return this; }
+    lte(c, v) { this.f.push((r) => r[c] != null && String(r[c]) <= String(v)); return this; }
     gte(c, v) { this.f.push((r) => String(r[c]) >= String(v)); return this; }
     run() {
         if (this.op === 'insert') { const out = this.rows.map((r) => ({ id: `id${T(this.t).length + 1}`, ...r })); T(this.t).push(...out); return { data: out, error: null }; }
@@ -34,11 +36,13 @@ mock.module('../src/infrastructure/services/starSubscriptionService.js', { named
     issueLicense: async ({ kind }) => { if (keyFails) throw new Error('sin base'); return kind === 'full' ? 'STAR-FULL-X' : 'STAR-SUB-X'; },
     deliverKeyEmail: async (m) => { mails.push(m); return { ok: true }; }
 } });
+const sent = []; let mailFails = false;
+mock.module('../src/shared/utils/mailer.js', { namedExports: { sendOffsznEmail: async (m) => { if (mailFails) throw new Error('Brevo caído'); sent.push(m); } } });
 const svc = await import('../src/infrastructure/services/pendingPaymentsService.js');
 
 const reset = (extra = {}) => {
     for (const k of Object.keys(tables)) delete tables[k];
-    booked.length = 0; mails.length = 0; bookFails = false; keyFails = false;
+    booked.length = 0; sent.length = 0; mailFails = false; mails.length = 0; bookFails = false; keyFails = false;
     T('pending_payments').push({ id: 'p1', email: 'a@b.com', name: null, whatsapp: null, method: 'yape', paid_installments: 1, total_installments: 3, status: 'pending', due_at: '2026-12-23T17:00:00Z', license_key: 'STAR-SUB-OLD', ...extra });
 };
 const row = () => T('pending_payments')[0];
@@ -97,4 +101,32 @@ test('la lista calcula lo que falta y su valor en soles', async () => {
     const { pending } = await svc.listPending();
     assert.deepEqual(pending.map((r) => [r.id, r.price.currency, r.price.amount, r.approxPen]), [['p1', 'PEN', 110, 110], ['p2', 'ARS', 50000, 100], ['p3', 'USD', 32.66, 109.41]]);
     assert.match(pending[0].message, /Yape: S\/ 110 aprox/);
+});
+
+test('correo de cobro: todas las opciones, con el correo y el medio en cada enlace de WhatsApp', async () => {
+    reset({ due_at: new Date().toISOString() });
+    await svc.sendReminder('p1');
+    const { to, subject, html } = sent[0];
+    assert.deepEqual([to, subject], ['a@b.com', 'STAR CHAIN · Tu clave vence hoy']);
+    const texts = [...html.matchAll(/wa\.me\/51993525005\?text=([^"]+)/g)].map((m) => decodeURIComponent(m[1]));
+    assert.deepEqual(texts, [
+        'Hola Willie, soy a@b.com. Quiero pagar las 2 cuotas de STAR CHAIN por Yape.', 'Hola Willie, soy a@b.com. Ya pagué las 2 cuotas de STAR CHAIN por PayPal.',
+        'Hola Willie, soy a@b.com. Quiero pagar las 2 cuotas de STAR CHAIN por Binance.', 'Hola Willie, soy a@b.com. Quiero pagar las 2 cuotas de STAR CHAIN por Mercado Pago.']);
+    assert.match(html, /ncp\/payment\/H5DC4XHDK8H58/);
+    await assert.rejects(svc.sendReminder('p1'), /ya se envió/);
+    await svc.sendReminder('p1', row().notified_at);
+    assert.equal(sent.length, 2);
+});
+
+test('programados: solo salen los que tocan, una vez; si falla se reintenta', async () => {
+    const past = new Date(Date.now() - 60000).toISOString();
+    reset({ remind_at: past });
+    T('pending_payments').push({ ...row(), id: 'p2', remind_at: null }, { ...row(), id: 'p3', remind_at: new Date(Date.now() + 9e6).toISOString() }, { ...row(), id: 'p4', status: 'paid' });
+    mailFails = true;
+    assert.equal(await svc.sendDueReminders(), 0);
+    assert.equal(row().notified_at, null);
+    mailFails = false;
+    assert.equal(await svc.sendDueReminders(), 1);
+    assert.equal(await svc.sendDueReminders(), 0);
+    assert.equal(sent.length, 1);
 });
