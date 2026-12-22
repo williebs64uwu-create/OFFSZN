@@ -9,7 +9,7 @@ import {
 import * as crm from '../controllers/CrmController.js';
 import { createPlanAdmin, starPlanStatus, starReconcileCron } from '../controllers/StarSubscriptionController.js';
 import { financeMonth, financeAddExpense, financeDeleteExpense, financeSaveBank, financeSaveYape, financeEditIncome, financeSaveWithdrawRate, financeAddTransfer, financeDeleteTransfer, financeAddWithdrawal, financeDeleteWithdrawal, financeWeeklyCron, financeWeeklyPreview, financeWeeklySend, financeVerify, paypalWebhookSetup, financeSettleArs, financeAddIncome } from '../controllers/FinanceController.js';
-import { pendingList, pendingAdd, pendingPaid, pendingCancel } from '../controllers/PendingPaymentsController.js';
+import { pendingList, pendingAdd, pendingPaid, pendingRemind, pendingCancel } from '../controllers/PendingPaymentsController.js';
 import { runAutomations } from '../../services/crmService.js';
 
 const router = express.Router();
@@ -72,6 +72,7 @@ router.post('/admin/finance/settle-ars', adminAuth, financeSettleArs);
 router.get('/admin/pending-payments', adminAuth, pendingList);
 router.post('/admin/pending-payments', adminAuth, pendingAdd);
 router.post('/admin/pending-payments/:id/paid', adminAuth, pendingPaid);
+router.post('/admin/pending-payments/:id/remind', adminAuth, pendingRemind);
 router.delete('/admin/pending-payments/:id', adminAuth, pendingCancel);
 router.post('/admin/paypal-webhook-setup', adminAuth, paypalWebhookSetup);
 router.get('/admin/overview', adminAuth, crm.overview);

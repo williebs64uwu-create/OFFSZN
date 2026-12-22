@@ -31,7 +31,8 @@
         <td data-l="Antes pagó por">${tag(r.method)}</td>
         <td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">
             <button class="btn btn--brand btn--sm" data-paid="${esc(r.id)}">${icon('check')} Ya pagó</button>
-            ${r.whatsapp ? `<a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://wa.me/${esc(r.whatsapp)}?text=${encodeURIComponent(r.message)}">${icon('phone')} WhatsApp</a>` : `<button class="btn btn--outline btn--sm" data-copy="${esc(r.id)}">Copiar mensaje</button>`}
+            ${r.email ? `<button class="btn btn--outline btn--sm" data-remind="${esc(r.id)}">${icon('send')} Enviar correo</button>` : ''}
+            ${r.whatsapp ? `<a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://wa.me/${esc(r.whatsapp)}?text=${encodeURIComponent(r.message)}">${icon('phone')} WhatsApp</a>` : ''}
             <button class="btn btn--ghost btn--sm" data-cancel-pending="${esc(r.id)}">Quitar</button></div></td></tr>`;
 
     // Panel "Ya pagó": cuántas cuotas, por dónde y cuánto. El monto se llena solo y se puede corregir.
@@ -115,10 +116,15 @@
                 ${d.paid.length ? `<div style="margin-top:16px">${card({ title: 'Ya completaron', desc: people(d.paid), body: `<div class="table-wrap pend-table"><table><thead><tr><th>Cliente</th><th>Pagó el</th><th>Medio</th><th>Clave</th></tr></thead><tbody>${d.paid.map((r) => `<tr><td>${esc(who(r))}</td><td class="muted">${r.last_paid_at ? day(r.last_paid_at) : '—'}</td><td>${tag(r.last_paid_method || r.method)}</td><td class="mono small">${esc(r.license_key || '—')}</td></tr>`).join('')}</tbody></table></div>` })}</div>` : ''}`;
             const find = (id) => d.pending.find((r) => r.id === id);
             view.onclick = async (e) => {
-                const paid = e.target.closest('[data-paid]'); const copy = e.target.closest('[data-copy]'); const off = e.target.closest('[data-cancel-pending]');
+                const paid = e.target.closest('[data-paid]'); const off = e.target.closest('[data-cancel-pending]'); const mail = e.target.closest('[data-remind]');
                 if (e.target.closest('#pendAdd')) openAdd(refresh);
                 if (paid) openPaid(find(paid.dataset.paid), refresh);
-                if (copy) { try { await navigator.clipboard.writeText(find(copy.dataset.copy).message); toast('Mensaje copiado'); } catch (_) { toast('No se pudo copiar', 'error'); } }
+                if (mail) {
+                    const r = find(mail.dataset.remind);
+                    if (!await C.dialog({ title: '¿Enviar correo de cobro?', text: `${r.email} recibe cuánto le falta (${money(r.price)}) y todas las opciones de pago.${r.notified_at ? ` Ya se le avisó el ${day(r.notified_at)}.` : ''}`, confirm: 'Enviar' })) return;
+                    mail.disabled = true;
+                    try { await api(`/admin/pending-payments/${r.id}/remind`, { method: 'POST', body: { previous: r.notified_at } }); toast('Correo enviado'); refresh(); } catch (err) { toast(err.message, 'error'); mail.disabled = false; }
+                }
                 if (off) {
                     const r = find(off.dataset.cancelPending);
                     if (!await C.dialog({ title: '¿Quitar de la lista?', text: `${who(r)} deja de salir en pagos pendientes. Su clave y sus ventas no cambian.`, confirm: 'Quitar', danger: true })) return;

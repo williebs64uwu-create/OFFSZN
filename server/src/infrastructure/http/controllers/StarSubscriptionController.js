@@ -1,4 +1,5 @@
 // ─── STAR CHAIN en cuotas: endpoints del checkout y del CRM ──────────────────────────────────────────────────────
+import { sendDueReminders } from '../../services/pendingPaymentsService.js';
 import { getStarPlanId, createStarPlan, confirmStarSubscription, reconcileStarPayments } from '../../services/starSubscriptionService.js';
 import { STAR_INSTALLMENTS, STAR_INSTALLMENT_USD, STAR_PRICE_USD } from '../../../shared/store/starPlan.js';
 
@@ -33,6 +34,7 @@ export const createPlanAdmin = async (req, res) => {
 
 // GET/POST /api/store/cron/star-reconcile (Bearer STORE_CRON_SECRET) → repaso automático: registra los cobros de PayPal que falten
 export const starReconcileCron = async (req, res) => {
+    await sendDueReminders().catch((e) => console.error('[Pendientes] avisos:', e.message)); // correos de cobro programados; nunca frena el repaso
     try { return res.json({ ok: true, ...(await reconcileStarPayments({ hours: Number(req.query?.hours) || 48 })) }); }
     catch (e) { console.error('[STAR reconcile]', e); return res.status(500).json({ ok: false, error: e.message }); }
 };
