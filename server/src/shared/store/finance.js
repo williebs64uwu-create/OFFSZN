@@ -19,7 +19,7 @@ export const PAYPAL_WITHDRAW_DEFAULT = { threshold: 200, fee: 4, rate: 3.3, prov
 // Servicios que das a mano (mezcla, master, beats...). Se reconocen por el nombre del producto.
 export const SERVICES = ['MIX Y MASTER', 'MEZCLA, MIX, MASTER', 'BEAT REMAKE', 'PRESET PERSONALIZADO'];
 const SERVICE_RE = /mezcla|\bmaster\b|beat remake|preset personalizado/i;
-const PLUGIN_RE = /easy (mix|master|pitch|level|deeser|clean)|promo 2\s*[x×]\s*1|star chain|cassette|coca|inka|omni|widget|ghost|\borb\b|plugin/i;
+const PLUGIN_RE = /easy (mix|master|pitch|level|deeser|clean|draw)|promo 2\s*[x×]\s*1|star chain|cassette|coca|inka|omni|widget|ghost|\borb\b|plugin/i;
 export function kindOf(row) {
     const p = String(row?.product || '');
     if (PLUGIN_RE.test(p)) return 'Plugin';          // primero los plugins: "Easy Master" no es el servicio "master"

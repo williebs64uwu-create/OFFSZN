@@ -1,0 +1,181 @@
+// EASY DRAW de punta a punta con el código real (PayPal, Yape, licencias): solo se simulan PayPal, Mercado Pago, la base y Brevo.
+//   node --test --test-force-exit --experimental-test-module-mocks tests/easy-draw.test.mjs
+import test, { mock, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+
+// ── Base en memoria (lo justo que usan estos flujos)
+let db, seq;
+const reset = () => { seq = 1; db = { products: [{ id: 5005, name: 'EASY DRAW', price_basic: 27, status: 'approved', producer_id: null, sales_count: 0 }], coupons: [{ code: 'TODO', applies_to: 'all', discount_percent: 50 }] }; };
+const from = (t) => {
+    const rows = (db[t] ||= []); const f = []; let op = 'select', payload, one = false;
+    const q = new Proxy({}, { get(_, k) {
+        if (k === 'then') {
+            let data;
+            if (op === 'insert') { data = [].concat(payload).map((r) => ({ id: seq++, ...r })); rows.push(...data); }
+            else { data = rows.filter((r) => f.every((fn) => fn(r))); if (op === 'update') data.forEach((r) => Object.assign(r, payload)); }
+            const out = one ? { data: data[0] ?? null, error: null } : { data, error: null };
+            return (res, rej) => Promise.resolve(out).then(res, rej);
+        }
+        return (a, b) => {
+            if (k === 'insert' || k === 'update' || k === 'upsert') { op = k === 'update' ? 'update' : 'insert'; payload = a; }
+            else if (k === 'eq') f.push((r) => String(r[a]) === String(b));
+            else if (k === 'in') f.push((r) => b.map(String).includes(String(r[a])));
+            else if (k === 'single' || k === 'maybeSingle') one = true;
+            return q;
+        };
+    } });
+    return q;
+};
+mock.module('../src/infrastructure/database/connection.js', { namedExports: { supabase: { from, rpc: async () => ({ data: null, error: null }) } } });
+
+const mails = [];
+mock.module('../src/shared/utils/mailer.js', { namedExports: { sendOffsznEmail: async (m) => { mails.push(m); } } });
+mock.module('../src/infrastructure/services/MetaCapiService.js', { defaultExport: { sendEvent: async (e) => { capi.push(e); } } });
+const capi = [];
+const ledger = [];
+mock.module('../src/infrastructure/services/financeService.js', { namedExports: {
+    recordMercadoPago: async (p, c) => { ledger.push(c); }, recordPayPalCaptures: async (r, c) => { ledger.push(c); }, recordIncome: async () => {},
+    productLabel: (items) => ({ product: items[0]?.product?.name, productId: items[0]?.product?.id }) } });
+mock.module('../src/infrastructure/services/starSubscriptionService.js', { namedExports: { handleStarWebhook: async () => false, getStarCouponPercent: async () => 0, issueLicense: async () => 'STAR-SUB-T' } });
+mock.module('../src/infrastructure/services/beatpostService.js', { namedExports: { handleWebhook: async () => false } });
+mock.module('../src/infrastructure/services/r2-storage.service.js', { namedExports: { getPresignedDownloadUrl: async () => '' } });
+
+// ── PayPal falso: recuerda la orden que creó el servidor y la cobra
+let pp;
+mock.module('../src/infrastructure/http/paypalClient.js', { defaultExport: { client: () => ({ execute: async (rq) => {
+    if (/capture/.test(rq.path)) {
+        const o = pp[decodeURIComponent(rq.path).match(/orders\/([^/]+)\//)[1]]; o.status = 'COMPLETED';
+        return { result: { id: o.id, status: 'COMPLETED', payer: { email_address: 'cuenta@paypal.com' }, purchase_units: o.units.map((u) => ({ payments: { captures: [{ id: 'C1', amount: u.amount }] } })) } };
+    }
+    const id = 'O' + (Object.keys(pp).length + 1); pp[id] = { id, status: 'APPROVED', units: rq.body.purchase_units };
+    return { result: { id } };
+} }) } });
+process.env.MERCADOPAGO_ACCESS_TOKEN = 'APP_USR-test';
+process.env.PAYPAL_WEBHOOK_WAIT_MS = '10';
+let mpBody;
+globalThis.fetch = async (url, opts) => {
+    const u = String(url);
+    if (u.includes('/oauth2/token')) return { ok: true, json: async () => ({ access_token: 't' }) };
+    const m = u.match(/checkout\/orders\/(\w+)/);
+    if (m) { const o = pp[m[1]]; return { ok: true, json: async () => ({ id: o.id, status: o.status, payer: { email_address: 'cuenta@paypal.com' }, purchase_units: o.units }) }; }
+    if (u.includes('mercadopago')) { mpBody = JSON.parse(opts.body); return { ok: true, json: async () => ({ id: 9, status: 'approved' }) }; }
+    throw new Error('fetch inesperado: ' + u);
+};
+
+const { createPayPalOrder, capturePayPalOrder, handlePayPalWebhook } = await import('../src/infrastructure/http/controllers/PayPalController.js');
+const { chargeYape, quoteYape } = await import('../src/infrastructure/http/controllers/YapeController.js');
+const { activateSerial } = await import('../src/infrastructure/http/controllers/PluginLicensingController.js');
+const { DRAW_WIN_URL, DRAW_MAC_URL } = await import('../src/shared/config/easyDrawDelivery.js');
+
+const call = async (fn, body, extra = {}) => {
+    let status = 200, payload;
+    const res = { status(c) { status = c; return this; }, json(p) { payload = p; return this; } };
+    await fn({ body, headers: {}, cookies: {}, query: {}, ip: '1.1.1.1', ...extra }, res);
+    await new Promise((r) => setTimeout(r, 20));   // avisos que se mandan después de responder
+    return { status, payload };
+};
+const buy = async (create, capture = create) => {
+    const c = await call(createPayPalOrder, create);
+    assert.equal(c.status, 200, JSON.stringify(c.payload));
+    return { id: c.payload.id, charged: pp[c.payload.id].units[0].amount.value, unit: pp[c.payload.id].units[0], ...(await call(capturePayPalOrder, { ...capture, orderID: c.payload.id })) };
+};
+const draw = { directProductId: 5005, pluginName: 'EASY DRAW', customPrice: 27, guestEmail: 'cliente@correo.com' };
+const toBuyer = () => mails.filter((m) => m.to === 'cliente@correo.com');
+beforeEach(() => { reset(); pp = {}; mails.length = 0; ledger.length = 0; capi.length = 0; });
+
+test('PayPal: cobra 27, da UNA clave DRAW-FULL, UN correo con los dos instaladores, y la venta queda anotada', async () => {
+    const r = await buy(draw);
+    assert.equal(r.charged, '27.00');
+    assert.match(r.unit.description, /EASY DRAW/);
+    assert.deepEqual(r.unit.payee, { merchant_id: 'MXV5F6X8JXG4S' });
+    assert.match(r.payload.generatedLicenseKey, /^DRAW-FULL-[0-9A-F]{8}-[0-9A-F]{8}$/);
+    assert.equal(db.plugin_licenses.length, 1);
+    assert.deepEqual([db.plugin_licenses[0].plugin_name, db.plugin_licenses[0].max_devices, db.plugin_licenses[0].expires_at], ['EASY DRAW', 2, null]);
+    assert.equal(toBuyer().length, 1);
+    const m = toBuyer()[0];
+    assert.equal(m.subject, '🔑 Tu licencia EASY DRAW de por vida + instaladores');
+    for (const x of [r.payload.generatedLicenseKey, DRAW_WIN_URL, DRAW_MAC_URL]) assert.ok(m.html.includes(x), x);
+    assert.ok(!/Pro Tools|undefined|null/.test(m.html));
+    assert.deepEqual([ledger.length, ledger[0].product, ledger[0].productId], [1, 'EASY DRAW', 5005]);
+    assert.equal(db.orders.length, 1);
+    assert.equal(db.orders[0].product_id, 5005);
+    assert.ok(mails.some((x) => x.to !== 'cliente@correo.com' && /EASY DRAW/.test(x.subject) && /27\.00/.test(x.subject)), 'aviso de venta a Willie');
+    assert.deepEqual(capi.find((e) => e.eventName === 'Purchase').customData.content_ids, ['easy_draw']);
+});
+
+test('la clave comprada se activa en 2 computadoras, no en 3, y no sirve para otro plugin', async () => {
+    const key = (await buy(draw)).payload.generatedLicenseKey;
+    const act = (hwid, plugin_name = 'EASY DRAW') => call(activateSerial, { serial_key: key, plugin_name, hwid });
+    assert.equal((await act('PC-UNO-11111111')).status, 200);
+    assert.equal((await act('PC-DOS-22222222')).status, 200);
+    assert.equal((await act('PC-TRES-33333333')).payload.code, 'device_limit');
+    assert.equal((await act('PC-UNO-11111111')).status, 200);
+    assert.equal((await act('PC-UNO-11111111', 'STAR CHAIN')).payload.code, 'wrong_product');
+});
+
+test('el precio lo fija el servidor: ni el navegador ni un cupón lo bajan', async () => {
+    assert.equal((await buy({ ...draw, customPrice: 5 })).charged, '27.00');
+    assert.equal((await buy({ ...draw, couponCode: 'TODO' })).charged, '27.00');
+});
+
+test('trampa: pagar un plugin barato y pedir la clave de EASY DRAW o STAR CHAIN no entrega nada', async () => {
+    const cheap = { directProductId: 5000, customPrice: 5, guestEmail: 'cliente@correo.com' };
+    for (const target of [draw, { directProductId: 5003, pluginName: 'STAR CHAIN', guestEmail: 'cliente@correo.com' }]) {
+        const r = await buy(cheap, target);
+        assert.equal(r.charged, '5.00');
+        assert.equal(r.payload.generatedLicenseKey, null);
+    }
+    assert.equal((db.plugin_licenses || []).length, 0);
+    // pagar EASY DRAW (27) y pedir STAR CHAIN (49) tampoco
+    assert.equal((await buy(draw, { directProductId: 5003 })).payload.generatedLicenseKey, null);
+});
+
+test('STAR CHAIN sigue igual: 49 dólares y su clave STAR-FULL', async () => {
+    const r = await buy({ directProductId: 5003, pluginName: 'STAR CHAIN', customPrice: 49, guestEmail: 'cliente@correo.com' });
+    assert.equal(r.charged, '49.00');
+    assert.match(r.payload.generatedLicenseKey, /^STAR-FULL-/);
+});
+
+test('aviso de PayPal: "aprobado" sin cobrar no da clave; si ya se entregó, no la repite; si solo llegó el aviso, entrega una', async () => {
+    const hook = (id) => call(handlePayPalWebhook, { event_type: 'CHECKOUT.ORDER.APPROVED', resource: { id } });
+    const c = await call(createPayPalOrder, draw);
+    await hook(c.payload.id);
+    assert.equal((db.plugin_licenses || []).length, 0);
+    await call(capturePayPalOrder, { ...draw, orderID: c.payload.id });
+    await hook(c.payload.id);
+    assert.equal(db.plugin_licenses.length, 1);
+    // aviso y captura a la vez: una sola clave
+    const c1 = await call(createPayPalOrder, draw);
+    pp[c1.payload.id].status = 'COMPLETED';
+    await Promise.all([hook(c1.payload.id), call(capturePayPalOrder, { ...draw, orderID: c1.payload.id })]);
+    assert.equal(db.plugin_licenses.length, 2);
+    const c2 = await call(createPayPalOrder, draw);
+    pp[c2.payload.id].status = 'COMPLETED';
+    await hook(c2.payload.id);
+    await new Promise((ok) => setTimeout(ok, 40));
+    assert.equal(db.plugin_licenses.length, 3);
+    assert.match(mails.at(-1).subject, /EASY DRAW de por vida/);
+});
+
+test('Yape: muestra y cobra los mismos soles, entrega clave DRAW, los dos instaladores y un correo', async () => {
+    process.env.YAPE_EXCHANGE_RATE_PEN = '3.3';
+    const q = await call(quoteYape, {}, { query: { productId: '5005', price: '27' } });
+    assert.equal(q.payload.pen, 89);
+    const pay = (x) => call(chargeYape, { token: 'tok', email: 'cliente@correo.com', phoneNumber: '999888777', productId: 5005, pluginName: 'EASY DRAW', customPrice: 27, ...x });
+    const r = await pay();
+    assert.equal(mpBody.transaction_amount, 89);
+    assert.match(r.payload.serialKey, /^DRAW-FULL-/);
+    assert.deepEqual([r.payload.downloads.win, r.payload.downloads.mac], [DRAW_WIN_URL, DRAW_MAC_URL]);
+    assert.equal(toBuyer().length, 1);
+    assert.ok(toBuyer()[0].html.includes(r.payload.serialKey));
+    assert.equal(ledger[0].product, 'EASY DRAW');
+    assert.equal((await pay({ customPrice: 5 })).status, 400);
+});
+
+test('los links del modal y del panel son los mismos que manda el correo', async () => {
+    const fs = await import('node:fs');
+    for (const f of ['script/plugin-checkout.js', 'owner/licencias.html']) {
+        const t = fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+        for (const u of [DRAW_WIN_URL, DRAW_MAC_URL]) assert.ok(t.includes(u), f + ' ' + u);
+    }
+});

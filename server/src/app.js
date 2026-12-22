@@ -537,6 +537,11 @@ app.get(['/plugin/omni', '/plugin/omni.html', '/plugins/omni', '/plugins/omni.ht
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/omni.html'));
 });
 
+// Rutas directas para EASY DRAW
+app.get(['/plugin/easy-draw', '/plugin/easy-draw.html', '/plugins/easy-draw', '/plugins/easy-draw.html'], (req, res) => {
+    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw.html'));
+});
+
 // Rutas directas para STAR CHAIN (by godmixing & OFFSZN)
 app.get(['/plugin/star-chain', '/plugin/star-chain.html', '/plugins/star-chain', '/plugins/star-chain.html'], (req, res) => {
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/star-chain.html'));
@@ -1131,6 +1136,7 @@ app.get('/sitemap.xml', async (req, res) => {
             { loc: 'https://offszn.lat/plugins/inka-kola.html', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/easy-pitch.html', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/omni.html', priority: '0.9', changefreq: 'weekly' },
+            { loc: 'https://offszn.lat/plugins/easy-draw', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/star-chain.html', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/offszn-recorder.html', priority: '0.8', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/x-flow-analyzer.html', priority: '0.8', changefreq: 'weekly' },

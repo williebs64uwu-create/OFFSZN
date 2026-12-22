@@ -47,9 +47,9 @@ export const PLUGINS = [
     // El plugin manda plugin_name = 'DAW TO REEL' en /request-trial, /activate y /validate. Palabras clave específicas a propósito («recorder» suelto no).
     { id: 'daw-to-reel', prefix: 'REEL', displayName: 'DAW TO REEL', names: ['daw to reel', 'dawtoreel', 'offszn daw to reel'], keywords: ['daw to reel', 'dawtoreel'], productIds: idsFromEnv('REEL_PRODUCT_IDS'), trialDays: 3, exclusive: true },
     { id: 'offszn-widget', prefix: 'WIDGET', displayName: 'OFFSZN Widget', names: ['offszn widget', 'widget'], keywords: ['widget'], productIds: idsFromEnv('WIDGET_PRODUCT_IDS').length ? idsFromEnv('WIDGET_PRODUCT_IDS') : [5004], trialDays: 3, exclusive: true },
-    // EASY DRAW (se dibujan efectos sobre la voz: THROW, REVERSE, STUTTER, TAPE, DEMON, DOUBLER, PHONE, DELAY, REVERB; solo Windows por ahora): IDs de tienda con DRAW_PRODUCT_IDS (coma-separados) cuando exista en `products`.
+    // EASY DRAW (se dibujan efectos sobre la voz: THROW, REVERSE, STUTTER, TAPE, DEMON, DOUBLER, PHONE, DELAY, REVERB; Windows y Mac): producto 5005 de la tienda; DRAW_PRODUCT_IDS (coma-separados) manda si existe.
     // El plugin manda plugin_name = 'EASY DRAW'. Palabras clave específicas a propósito: «draw» suelto coincidiría con «withdraw», «drawing», etc.
-    { id: 'easy-draw', prefix: 'DRAW', displayName: 'Easy Draw', names: ['easy draw', 'easydraw'], keywords: ['easy draw', 'easydraw'], productIds: idsFromEnv('DRAW_PRODUCT_IDS'), trialDays: 3, exclusive: true },
+    { id: 'easy-draw', prefix: 'DRAW', displayName: 'Easy Draw', names: ['easy draw', 'easydraw'], keywords: ['easy draw', 'easydraw'], productIds: idsFromEnv('DRAW_PRODUCT_IDS').length ? idsFromEnv('DRAW_PRODUCT_IDS') : [5005], trialDays: 3, exclusive: true },
     // ISLA (isla de Windows para productores: descargar, convertir, grabar): IDs de tienda con ISLA_PRODUCT_IDS cuando exista en `products`.
     // La app manda plugin_name = 'ISLA'. Palabra clave específica a propósito: «isla» suelto coincidiría con «aislar» u otros productos.
     // fullOnly: solo licencia FULL; ni la app ni el panel pueden sacar una prueba.

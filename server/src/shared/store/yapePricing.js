@@ -26,6 +26,7 @@ export const YAPE_PRICES = {
     '5000': [5, 10],
     '5001': [9, 15, 17, 25],
     '5002': [8],
+    '5005': [27],   // EASY DRAW: precio único
     cassette: [8]
 };
 export const PROMO_2X1_PRICES = [17, 25];
