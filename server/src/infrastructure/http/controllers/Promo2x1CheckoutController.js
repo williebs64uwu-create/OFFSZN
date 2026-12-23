@@ -6,8 +6,9 @@
  * GUARANTEES:
  * 1. Both Easy Mix and Easy Master lifetime licenses are ALWAYS generated automatically.
  * 2. Dedicated single-payee PayPal flow with no multi-merchant conflicts.
- * 3. Premium 2x1 email receipt with both serial keys and all installer links.
- * 4. Meta Pixel / CAPI purchase tracking deduplicated.
+ * 3. One delivery email with both serial keys and all installer links (shared/config/promo2x1Delivery.js).
+ * 4. El precio lo fija el servidor y la orden pagada tiene que ser del 2x1.
+ * 5. Meta Pixel / CAPI purchase tracking deduplicated.
  */
 
 import { recordPayPalCaptures } from '../../services/financeService.js';
@@ -17,20 +18,10 @@ import { supabase } from '../../database/connection.js';
 import { generatePluginLicense } from './PluginLicensingController.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
 import MetaCapiService from '../../services/MetaCapiService.js';
+import { PROMO_MIX, PROMO_MASTER, PROMO_PITCH, promoIsOver, promoPurchaseUnit, promoTotal, promoLabel, wantsPitch, orderHasPitch, isPromoOrder, promoOrderItems, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 
 const MAIN_MERCHANT_ID = 'MXV5F6X8JXG4S';
 const WILLIE_ADMIN_EMAIL = 'willie2008garay@gmail.com';
-
-const DOWNLOAD_LINKS = {
-    easyMix: {
-        win: 'https://drive.google.com/file/d/1FXEF4CsSlClVKTZ8lzfq7027-4Pa-Jh1/view?usp=sharing',
-        mac: 'https://drive.google.com/file/d/1Wd_NgGsuc_FG6kjQOTjnF0qIodnK-iO4/view?usp=sharing'
-    },
-    easyMaster: {
-        win: 'https://drive.google.com/file/d/1JF4oDN_beOOxnOO5ca3TLGDCEQyOeWjh/view?usp=sharing',
-        mac: 'https://drive.google.com/file/d/14Lc6-vOtEYgw7IbQcpBe7h2kIiGTrP6Q/view?usp=sharing'
-    }
-};
 
 /**
  * POST /api/orders/promo-2x1/create
@@ -39,24 +30,15 @@ const DOWNLOAD_LINKS = {
 export const createPromo2x1Order = async (req, res) => {
     try {
         const userId = req.user?.userId;
-        const customPrice = parseFloat(req.body.customPrice || req.body.abPrice) || 10;
-        const validPrice = [5, 10, 15, 17, 20, 25].includes(customPrice) ? customPrice : 10;
+        if (promoIsOver()) return res.status(410).json({ error: 'El 2x1 terminó el 31 de diciembre.' });
+        const withPitch = wantsPitch(req.body);
+        const validPrice = promoTotal(withPitch); // 17, o 22 con Easy Pitch: ningún otro precio existe
 
         const request = new paypal.orders.OrdersCreateRequest();
         request.prefer('return=representation');
         request.requestBody({
             intent: 'CAPTURE',
-            purchase_units: [{
-                reference_id: 'promo_2x1_bundle',
-                description: 'Promo 2x1 (Easy Mix + Easy Master VST) — Lifetime Licenses',
-                amount: {
-                    currency_code: 'USD',
-                    value: validPrice.toFixed(2)
-                },
-                payee: {
-                    merchant_id: MAIN_MERCHANT_ID
-                }
-            }],
+            purchase_units: [promoPurchaseUnit(MAIN_MERCHANT_ID, withPitch)],
             application_context: {
                 brand_name: 'OFFSZN',
                 shipping_preference: 'NO_SHIPPING',
@@ -121,12 +103,20 @@ export const capturePromo2x1Order = async (req, res) => {
     try {
         const userId = req.user?.userId;
         const orderID = req.body.orderID;
-        const customPrice = parseFloat(req.body.customPrice || req.body.abPrice) || 10;
-        const validPrice = [5, 10, 15, 17, 20, 25].includes(customPrice) ? customPrice : 10;
 
         if (!orderID) {
             return res.status(400).json({ error: 'Falta orderID' });
         }
+
+        // 0. Antes de cobrar: la orden tiene que ser del 2x1 y por el precio completo. Si no lo es, no se cobra ni se entrega nada.
+        const { result: pending } = await paypalClient.client().execute(new paypal.orders.OrdersGetRequest(orderID));
+        if (!isPromoOrder(pending)) {
+            console.error(`[Promo2x1Checkout] La orden ${orderID} no es del 2x1: no se cobra`);
+            return res.status(400).json({ error: 'Esta orden no es del 2x1. Recarga la página e inténtalo de nuevo.' });
+        }
+
+        const withPitch = orderHasPitch(pending); // lo dice la orden pagada, no el navegador
+        const validPrice = promoTotal(withPitch);
 
         // 1. Capture PayPal Payment
         const request = new paypal.orders.OrdersCaptureRequest(orderID);
@@ -135,7 +125,7 @@ export const capturePromo2x1Order = async (req, res) => {
         const response = await paypalClient.client().execute(request);
         const captureStatus = response.result.status;
 
-        if (captureStatus !== 'COMPLETED' && captureStatus !== 'APPROVED') {
+        if (captureStatus !== 'COMPLETED') {
             console.error(`[Promo2x1Checkout] Capture not completed: ${captureStatus}`);
             return res.status(400).json({ error: 'El pago no se completó', status: captureStatus });
         }
@@ -147,44 +137,9 @@ export const capturePromo2x1Order = async (req, res) => {
         console.log(`[Promo2x1Checkout] ✅ Payment captured: $${capturedAmount} from ${payerEmail} (${payerName})`);
 
         // Libro de finanzas: bruto, comisión y neto reales que informa PayPal. Nunca rompe el cobro.
-        await recordPayPalCaptures(response.result, { email: payerEmail, product: 'Promo 2x1 (Easy Mix + Easy Master)', productId: 899 });
+        await recordPayPalCaptures(response.result, { email: payerEmail, product: promoLabel(withPitch), productId: 899 });
 
-        // 2. ALWAYS Generate BOTH Licenses (Easy Mix + Easy Master Lifetime)
-        let mixKey = null;
-        let masterKey = null;
-
-        try {
-            // License 1: Easy Mix
-            const mixResult = await generatePluginLicense({
-                licenseType: 'lifetime',
-                userEmail: payerEmail,
-                userId: userId || null,
-                pluginName: 'Easy Mix'
-            });
-            mixKey = mixResult?.serialKey;
-            console.log(`[Promo2x1Checkout] 🔑 Generated Easy Mix: ${mixKey}`);
-
-            // License 2: Easy Master (Bonus 2x1)
-            const masterResult = await generatePluginLicense({
-                licenseType: 'lifetime',
-                userEmail: payerEmail,
-                userId: userId || null,
-                pluginName: 'Easy Master'
-            });
-            masterKey = masterResult?.serialKey;
-            console.log(`[Promo2x1Checkout] 🎁 Generated Easy Master: ${masterKey}`);
-        } catch (licErr) {
-            console.error('[Promo2x1Checkout] License generation error:', licErr);
-        }
-
-        const keysGenerated = [
-            { plugin: 'Easy Mix', key: mixKey || 'EASY-FULL-GEN-ERROR' },
-            { plugin: 'Easy Master (REGALO)', key: masterKey || 'MASTER-FULL-GEN-ERROR' }
-        ];
-
-        const combinedKeyString = `Easy Mix: ${mixKey || ''} | Easy Master (REGALO): ${masterKey || ''}`;
-
-        // 3. Log the sale in orders & order_items
+        // 2. Log the sale first: así el aviso de PayPal sabe que ya se está entregando y no da claves de más
         let orderId = null;
         try {
             const { data: orderData, error: orderErr } = await supabase.from('orders').insert({
@@ -202,15 +157,22 @@ export const capturePromo2x1Order = async (req, res) => {
             } else {
                 orderId = orderData?.id;
                 if (orderId) {
-                    await supabase.from('order_items').insert([
-                        { order_id: orderId, product_id: 899, price_at_purchase: capturedAmount, quantity: 1, license_name: 'lifetime' },
-                        { order_id: orderId, product_id: 900, price_at_purchase: 0, quantity: 1, license_name: 'lifetime_bonus_2x1' }
-                    ]);
+                    await supabase.from('order_items').insert(promoOrderItems(orderId, capturedAmount, withPitch));
                 }
             }
         } catch (dbErr) {
             console.error('[Promo2x1Checkout] DB insert error:', dbErr);
         }
+
+        // 3. ALWAYS Generate BOTH Licenses (Easy Mix + Easy Master Lifetime)
+        const keys = await issuePromoKeys(generatePluginLicense, { email: payerEmail, userId, withPitch });
+        const { mixKey, masterKey, pitchKey, complete } = keys;
+        if (!complete) console.error(`[Promo2x1Checkout] 🚨 Orden ${orderID}: faltan claves (mix=${Boolean(mixKey)}, master=${Boolean(masterKey)}, pitch=${withPitch ? Boolean(pitchKey) : 'no pidió'})`);
+        const combinedKeyString = `Easy Mix: ${mixKey || 'PENDIENTE'} | Easy Master (REGALO): ${masterKey || 'PENDIENTE'}` + (withPitch ? ` | Easy Pitch: ${pitchKey || 'PENDIENTE'}` : '');
+
+        // Un solo correo con las dos claves, ANTES de responder para que Vercel no lo corte. Nunca rompe el cobro: también salen en pantalla.
+        if (payerEmail) await sendOffsznEmail({ to: payerEmail, ...promoDeliveryEmail(keys), fromName: 'OFFSZN' })
+            .catch((e) => console.error('[Promo2x1Checkout] Correo de entrega no enviado:', e.message));
 
         // 4. Track A/B conversion
         try {
@@ -228,72 +190,9 @@ export const capturePromo2x1Order = async (req, res) => {
             });
         } catch (e) { /* non-critical */ }
 
-        // 5. Send Emails (Non-blocking)
+        // 5. Aviso de venta a Willie (Non-blocking)
         (async () => {
             try {
-                if (payerEmail) {
-                    const buyerHtml = `
-                        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0a0a0a; color: #ffffff; padding: 32px; border-radius: 20px; border: 1px solid #222;">
-                            <div style="text-align: center; margin-bottom: 24px;">
-                                <span style="background: linear-gradient(90deg, #ff9f0a, #d97706); color: #000; font-weight: 900; font-size: 0.75rem; padding: 6px 14px; border-radius: 100px; text-transform: uppercase; letter-spacing: 1px;">Oferta Especial 2x1</span>
-                                <h1 style="color: #ffffff; font-size: 1.8rem; margin: 16px 0 6px; font-weight: 900;">¡Tu Promo 2x1 está lista! 🎁</h1>
-                                <p style="color: #a1a1aa; font-size: 0.95rem; margin: 0;">Hola <strong>${payerName}</strong>, procesamos tu pago correctamente.</p>
-                            </div>
-
-                            <!-- KEYS SECTION -->
-                            <div style="background: #121212; border: 2px dashed #ff9f0a; border-radius: 16px; padding: 20px; margin: 24px 0;">
-                                <p style="color: #ff9f0a; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 16px; font-weight: 800; text-align: center;">🔑 Tus Claves de Activación Vitalicias</p>
-                                
-                                <div style="margin-bottom: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;">
-                                    <div style="font-size: 0.75rem; color: #a1a1aa; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">1. Easy Mix VST:</div>
-                                    <div style="font-family: monospace; font-size: 1.25rem; font-weight: 800; color: #ffffff; letter-spacing: 1px; word-break: break-all;">${mixKey || 'Ver en tu cuenta'}</div>
-                                </div>
-
-                                <div style="background: rgba(255,159,10,0.05); border: 1px solid rgba(255,159,10,0.25); border-radius: 10px; padding: 14px;">
-                                    <div style="font-size: 0.75rem; color: #ff9f0a; font-weight: 800; text-transform: uppercase; margin-bottom: 4px;">2. Easy Master VST (REGALO):</div>
-                                    <div style="font-family: monospace; font-size: 1.25rem; font-weight: 800; color: #ffffff; letter-spacing: 1px; word-break: break-all;">${masterKey || 'Ver en tu cuenta'}</div>
-                                </div>
-
-                                <p style="color: #71717a; font-size: 0.75rem; margin: 14px 0 0; text-align: center;">Copia y pega cada clave correspondiente en tu plugin para activarlo.</p>
-                            </div>
-
-                            <!-- DOWNLOADS SECTION -->
-                            <div style="margin: 28px 0;">
-                                <h3 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1.5px; color: #a1a1aa; margin: 0 0 16px;">📥 Descargar Instaladores</h3>
-
-                                <!-- Easy Mix Downloads -->
-                                <div style="margin-bottom: 16px; padding: 14px; background: #141414; border-radius: 12px;">
-                                    <p style="margin: 0 0 8px; font-weight: 700; font-size: 0.9rem; color: #fff;">Easy Mix VST:</p>
-                                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                        <a href="${DOWNLOAD_LINKS.easyMix.win}" style="background: #222; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1px solid #333;">🪟 Windows (.exe)</a>
-                                        <a href="${DOWNLOAD_LINKS.easyMix.mac}" style="background: #222; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1px solid #333;">🍎 macOS (.dmg)</a>
-                                    </div>
-                                </div>
-
-                                <!-- Easy Master Downloads -->
-                                <div style="padding: 14px; background: #141414; border-radius: 12px;">
-                                    <p style="margin: 0 0 8px; font-weight: 700; font-size: 0.9rem; color: #ff9f0a;">Easy Master VST (Regalo):</p>
-                                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                        <a href="${DOWNLOAD_LINKS.easyMaster.win}" style="background: #222; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1px solid #333;">🪟 Windows (.exe)</a>
-                                        <a href="${DOWNLOAD_LINKS.easyMaster.mac}" style="background: #222; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1px solid #333;">🍎 macOS (.dmg)</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <hr style="border: 0; border-top: 1px solid #222; margin: 24px 0;">
-                            <p style="font-size: 0.75rem; color: #555; text-align: center; margin: 0;">OFFSZN • Sonido de Grandes Ligas • Soporte por WhatsApp</p>
-                        </div>
-                    `;
-
-                    await sendOffsznEmail({
-                        to: payerEmail,
-                        subject: '🎁 Tus Claves de Activación (Promo 2x1: Easy Mix + Easy Master) — OFFSZN',
-                        html: buyerHtml,
-                        fromName: 'OFFSZN'
-                    });
-                    console.log(`[Promo2x1Checkout] Buyer email sent successfully to ${payerEmail}`);
-                }
-
                 // Notify Admin (Willie)
                 const incomingAffiliate = (req.body.affiliate || '').toString().trim().toLowerCase();
                 let affiliateInfo = null;
@@ -323,9 +222,10 @@ export const capturePromo2x1Order = async (req, res) => {
                     </div>
                 ` : '';
 
-                const promoSubject = affiliateInfo 
+                const alerta = complete ? '' : '🚨 FALTA UNA CLAVE, mándala a mano · ';
+                const promoSubject = alerta + (affiliateInfo 
                     ? `🔥 Venta Promo 2x1! [REFERIDO: ${affiliateInfo.name}] — $${capturedAmount.toFixed(2)} USD`
-                    : `🔥 Venta Promo 2x1: $${capturedAmount.toFixed(2)} USD (${payerEmail})`;
+                    : `🔥 Venta Promo 2x1: $${capturedAmount.toFixed(2)} USD (${payerEmail})`);
 
                 await sendOffsznEmail({
                     to: WILLIE_ADMIN_EMAIL,
@@ -336,8 +236,9 @@ export const capturePromo2x1Order = async (req, res) => {
                             ${referralBanner}
                             <p><b>Cliente:</b> ${payerName} (${payerEmail})</p>
                             <p><b>Total Cobrado:</b> $${capturedAmount.toFixed(2)} USD</p>
-                            <p><b>Easy Mix Key (Oficial FULL):</b> <code>${mixKey}</code></p>
-                            <p><b>Easy Master Key (Oficial FULL):</b> <code>${masterKey}</code></p>
+                            <p><b>Easy Mix Key (Oficial FULL):</b> <code>${mixKey || 'NO SE CREÓ'}</code></p>
+                            <p><b>Easy Master Key (Oficial FULL):</b> <code>${masterKey || 'NO SE CREÓ'}</code></p>
+                            ${withPitch ? `<p><b>Easy Pitch Key (extra):</b> <code>${pitchKey || 'NO SE CREÓ'}</code></p>` : ''}
                             <p><b>PayPal Order ID:</b> <code>${orderID}</code></p>
                         </div>
                     `,
@@ -396,12 +297,14 @@ export const capturePromo2x1Order = async (req, res) => {
             generatedLicenseKey: combinedKeyString,
             serialKey: mixKey,
             bonusSerialKey: masterKey,
-            keys: keysGenerated,
+            extraSerialKey: pitchKey,
+            keys: [{ plugin: 'Easy Mix', key: mixKey }, { plugin: 'Easy Master (REGALO)', key: masterKey }, ...(withPitch ? [{ plugin: 'Easy Pitch', key: pitchKey }] : [])],
             downloads: {
-                win: DOWNLOAD_LINKS.easyMix.win,
-                mac: DOWNLOAD_LINKS.easyMix.mac,
-                masterWin: DOWNLOAD_LINKS.easyMaster.win,
-                masterMac: DOWNLOAD_LINKS.easyMaster.mac
+                win: PROMO_MIX.win,
+                mac: PROMO_MIX.mac,
+                masterWin: PROMO_MASTER.win,
+                masterMac: PROMO_MASTER.mac,
+                ...(withPitch ? { pitchWin: PROMO_PITCH.win, pitchMac: PROMO_PITCH.mac } : {})
             },
             message: 'Promo 2x1 purchase completed successfully'
         });

@@ -624,7 +624,15 @@ class PluginDirectCheckout {
             };
 
             let keysMarkup = '';
+            const pitchLinks = licenses.some((l) => l.name === 'Easy Pitch') ? {
+                win: 'https://drive.google.com/file/d/1K58LeAnNJKUVJVKZ6kmm_xI8R9XHyQ0C/view?usp=sharing',
+                mac: 'https://drive.google.com/file/d/1Say1PQ7AqdpI_10k5IT8hqgeGvpptRNW/view?usp=sharing'
+            } : null;
             licenses.forEach((lic, idx) => {
+                if (lic.key === 'PENDIENTE') { // el servidor no pudo crear esta clave: se dice, no se inventa
+                    keysMarkup += `<p class="plugin-modal-desc" style="text-align:left;margin-bottom:15px"><b>${lic.name}:</b> tu pago se recibió, pero esta clave no salió sola. <a href="https://wa.me/51993525005?text=${encodeURIComponent('Hola Willie, compré el 2x1 y me falta la clave de ' + lic.name)}" target="_blank" rel="noopener" style="color:#ff9f0a">Escríbele a Willie y te la manda</a>.</p>`;
+                    return;
+                }
                 keysMarkup += `
                     <div style="text-align: left; margin-bottom: 15px;">
                         <span style="font-size: 0.8rem; font-weight: 700; color: #ff9f0a; text-transform: uppercase; letter-spacing: 1px;">${lic.name}</span>
@@ -674,6 +682,13 @@ class PluginDirectCheckout {
                             </a>
                         </div>
                     </div>
+                    ${pitchLinks ? `<div class="plugin-download-section" style="border-top: none; padding-top: 12px; margin-top: 5px; text-align: left;">
+                        <h3 class="plugin-download-title" style="margin-bottom: 10px; font-size: 0.72rem;">Instaladores Easy Pitch</h3>
+                        <div class="plugin-download-buttons">
+                            <a href="${pitchLinks.win}" class="plugin-dl-btn" target="_blank" rel="noopener noreferrer" style="padding: 10px; font-size: 0.85rem;"><i class="bi bi-windows" style="color: #0078d4;"></i> Windows</a>
+                            <a href="${pitchLinks.mac}" class="plugin-dl-btn" target="_blank" rel="noopener noreferrer" style="padding: 10px; font-size: 0.85rem;"><i class="bi bi-apple"></i> macOS</a>
+                        </div>
+                    </div>` : ''}
                 </div>
             `;
         } else {

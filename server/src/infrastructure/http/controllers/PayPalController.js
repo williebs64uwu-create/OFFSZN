@@ -4,6 +4,8 @@ import { handleStarWebhook } from '../../services/starSubscriptionService.js';
 import { handleWebhook as handleBeatPostWebhook } from '../../services/beatpostService.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
 import { DRAW_NAME, DRAW_PRICE_USD, isDrawProduct, drawPaidInFull, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
+import { createPromo2x1Order, capturePromo2x1Order } from './Promo2x1CheckoutController.js';
+import { isPromoRequest, isPromoOrder, orderHasPitch, promoLabel, promoOrderItems, isPromoText, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 import { recordPayPalCaptures, recordIncome, productLabel } from '../../services/financeService.js';
 import { paypalSaleEventRow } from '../../../shared/store/finance.js';
 import { supabase } from '../../database/connection.js';
@@ -277,6 +279,7 @@ async function sendDrawDelivery(to, serialKey) {
 }
 
 export const createPayPalOrder = async (req, res) => {
+    if (req.body?.directProductId && isPromoRequest(req.body)) return createPromo2x1Order(req, res); // el 2x1 tiene una sola puerta: precio fijo y dos claves
     try {
         // Auth header presente: verificado internamente
         const userId = req.user?.userId;
@@ -899,6 +902,7 @@ export const createPayPalOrder = async (req, res) => {
 };
 
 export const capturePayPalOrder = async (req, res) => {
+    if (req.body?.directProductId && isPromoRequest(req.body)) return capturePromo2x1Order(req, res);
     const { orderID, cartItems: guestItems } = req.body;
     let userId = req.user?.userId;
 
@@ -2541,7 +2545,9 @@ export const handlePayPalWebhook = async (req, res) => {
                         
                         const isDrawText = (t) => /easy\s*draw/.test(String(t || '').toLowerCase());
                         const hasDrawInItems = items.some(item => isDrawText(item.name));
-                        if (isDrawText(description) || hasDrawInItems) {
+                        if (isPromoText(description)) {
+                            return; // El 2x1 lo entrega la captura (o el aviso de la orden, abajo). Antes, por decir «Easy Master», esto daba solo Easy Master
+                        } else if (isDrawText(description) || hasDrawInItems) {
                             return; // EASY DRAW lo entrega la captura (o el aviso de la orden, abajo): nunca una segunda clave
                         } else if (description.toLowerCase().includes('easy pitch') || description.toLowerCase().includes('easypitch') || hasPitchInItems) {
                             pluginToGenerate = 'Easy Pitch';
@@ -2598,7 +2604,20 @@ export const handlePayPalWebhook = async (req, res) => {
             const hasWidgetInItems = items.some(item => isWidgetText(item.name));
             const isDrawText = (t) => /easy\s*draw/.test(String(t || '').toLowerCase());
             const hasDrawInItems = items.some(item => isDrawText(item.name));
-            if (isDrawText(description) || hasDrawInItems) {
+            if (isPromoText(description)) {
+                // 2x1: "APPROVED" no es un pago. Solo si PayPal ya cobró el precio completo y la captura no lo entregó, salen LAS DOS claves.
+                if (orderDetails.status !== 'COMPLETED' || !isPromoOrder(orderDetails)) return;
+                await new Promise((ok) => setTimeout(ok, Number(process.env.PAYPAL_WEBHOOK_WAIT_MS ?? 4000)));
+                const { data: done } = await supabase.from('orders').select('id').eq('transaction_id', transactionId).maybeSingle();
+                if (done || !payerEmail) return;
+                const { data: promoOrder } = await supabase.from('orders').insert({ user_id: null, product_id: 899, transaction_id: transactionId, status: 'completed', total_price: amountPaid, amount: amountPaid, guest_email: payerEmail }).select('id').single();
+                const withPitch = orderHasPitch(orderDetails);
+                if (promoOrder?.id) await supabase.from('order_items').insert(promoOrderItems(promoOrder.id, amountPaid, withPitch));
+                const keys = await issuePromoKeys(generatePluginLicense, { email: payerEmail, withPitch });
+                await sendOffsznEmail({ to: payerEmail, ...promoDeliveryEmail(keys), fromName: 'OFFSZN' });
+                console.log(`[PayPalWebhook] ${promoLabel(withPitch)} entregado por aviso a ${payerEmail} (completo: ${keys.complete})`);
+                return;
+            } else if (isDrawText(description) || hasDrawInItems) {
                 // "APPROVED" solo dice que el cliente aceptó: la clave la entrega la captura. Aquí, únicamente si PayPal ya cobró.
                 if (orderDetails.status !== 'COMPLETED' || !drawPaidInFull(amountPaid)) {
                     console.log(`[PayPalWebhook] EASY DRAW ${transactionId}: ${orderDetails.status}, ${amountPaid} USD. Lo entrega la captura.`);

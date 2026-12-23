@@ -1,0 +1,21 @@
+/* Banner de temporada OFFSZN: Navidad y Año Nuevo. Se dibuja con temporada.js dentro de <div id="temporada"></div> */
+#temporada,#temporada *{box-sizing:border-box}
+#temporada{position:relative;isolation:isolate;overflow:hidden;width:100%;color:#fff;text-align:center;padding:46px 16px 46px;font-family:Archivo,Inter,system-ui,sans-serif;background:var(--t-fondo,#8f1024)}
+#temporada .t-escena{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+#temporada .t-titulo{margin:0;font-weight:900;font-stretch:108%;font-size:clamp(25px,7.2vw,54px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+#temporada .t-sub{margin:9px auto 0;max-width:30em;font-size:clamp(16px,4.2vw,20px);line-height:1.3;font-weight:600;text-wrap:balance}
+#temporada .t-reloj{display:flex;justify-content:center;gap:6px;margin:10px auto 0;font-variant-numeric:tabular-nums}
+#temporada .t-reloj span{min-width:52px;padding:4px 6px 5px;border-radius:8px;background:rgba(0,0,0,.42);font-size:13px;line-height:1.15;font-weight:600}
+#temporada .t-reloj b{display:block;font-size:21px;line-height:1.1;font-weight:800}
+#temporada[data-t=navidad]{--t-fondo:#8f1024}
+#temporada[data-t=anonuevo]{--t-fondo:#0b1136;padding-bottom:44px}
+#temporada[data-t=fin]{--t-fondo:#17171a;padding:26px 16px}
+@media(min-width:760px){#temporada,#temporada[data-t=anonuevo]{padding:62px 24px 78px}}
+@media(prefers-reduced-motion:no-preference){
+ #temporada .t-foco{animation:t-foco 2.6s ease-in-out infinite}
+ #temporada .t-nieve{animation:t-nieve linear infinite}
+ #temporada .t-rayo{transform-box:fill-box;transform-origin:center;animation:t-rayo 4.2s ease-out infinite}
+}
+@keyframes t-foco{50%{opacity:.35}}
+@keyframes t-nieve{from{transform:translateY(-20px)}to{transform:translateY(290px)}}
+@keyframes t-rayo{0%{transform:scale(.15);opacity:0}25%{opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.08);opacity:.25}}

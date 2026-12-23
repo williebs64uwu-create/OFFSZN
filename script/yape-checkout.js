@@ -94,7 +94,7 @@
                 return Number(window.YAPE_FIXED_PRICE_PEN).toFixed(2);
             }
             const usd = this.getPriceUSD();
-            const solesMap = { 5: 19, 8: 25, 9: 34, 10: 38, 15: 57, 17: 65, 20: 76, 25: 95 }; // igual a USD_TO_PEN del servidor (yapePricing.js)
+            const solesMap = { 5: 19, 8: 25, 9: 34, 10: 38, 15: 57, 17: 65, 20: 76, 22: 84, 25: 95 }; // igual a USD_TO_PEN del servidor (yapePricing.js)
             if (solesMap[usd]) return Number(solesMap[usd]).toFixed(2);
             return (usd * this.exchangeRate).toFixed(2);
         }
@@ -1006,15 +1006,18 @@
             const isPromo2x1 = Boolean(data.isPromo2x1 || data.bonusSerialKey || window.IS_PROMO_2X1);
 
             if (isPromo2x1 && (data.bonusSerialKey || data.serialKey)) {
-                const mixKey = data.serialKey || 'Activo en tu cuenta';
-                const masterKey = data.bonusSerialKey || 'Activo en tu cuenta';
+                const FALTA = 'Escríbele a Willie por WhatsApp y te la manda';
+                const mixKey = data.serialKey || FALTA;
+                const masterKey = data.bonusSerialKey || FALTA;
+                const dl = data.downloads || {};
+                const pitchKey = data.extraSerialKey || FALTA;
 
                 successView.innerHTML = `
                     <div class="yape-success-icon-wrap" style="border-color:#f59e0b; color:#d97706; background:rgba(245,158,11,0.12);">
                         <i class="bi bi-gift-fill"></i>
                     </div>
                     <h2 style="font-size:1.25rem; font-weight:800; margin:0 0 6px; color:#0f172a;">¡Promo 2x1 Activada! 🎁</h2>
-                    <p style="color:#64748b; font-size:0.82rem; margin:0 0 16px;">Tus 2 licencias vitalicias han sido generadas con éxito.</p>
+                    <p style="color:#64748b; font-size:0.82rem; margin:0 0 16px;">Tus ${dl.pitchWin ? 3 : 2} licencias de por vida están listas.</p>
 
                     <!-- KEY 1: EASY MIX -->
                     <div class="yape-license-card" style="margin-bottom:12px; border-color:#e2e8f0; background:#f8fafc;">
@@ -1034,6 +1037,12 @@
                         </button>
                     </div>
 
+                    ${dl.pitchWin ? `<div class="yape-license-card" style="margin-bottom:16px; border-color:#e2e8f0; background:#f8fafc;">
+                        <span style="font-size:0.72rem; color:#64748b; text-transform:uppercase; letter-spacing:1px; font-weight:700;">3. Clave Easy Pitch VST</span>
+                        <div class="yape-key-text" style="font-size:0.95rem; color:#0f172a;">${pitchKey}</div>
+                        <button type="button" class="yape-btn-copy" onclick="navigator.clipboard.writeText('${pitchKey}'); this.innerText='¡Copiado!'; setTimeout(()=>this.innerText='Copiar Clave', 2000)">Copiar Clave</button>
+                    </div>` : ''}
+
                     <p style="font-size:0.8rem; color:#475569; margin:0 0 8px; font-weight:600;">📥 Descargar Easy Mix:</p>
                     <div class="yape-download-actions" style="margin-bottom:12px;">
                         <a href="https://drive.google.com/file/d/1FXEF4CsSlClVKTZ8lzfq7027-4Pa-Jh1/view?usp=sharing" target="_blank" class="yape-download-btn yape-download-win">Windows</a>
@@ -1046,8 +1055,14 @@
                         <a href="https://drive.google.com/file/d/14Lc6-vOtEYgw7IbQcpBe7h2kIiGTrP6Q/view?usp=sharing" target="_blank" class="yape-download-btn yape-download-mac">macOS</a>
                     </div>
 
+                    ${dl.pitchWin ? `<p style="font-size:0.8rem; color:#475569; margin:12px 0 8px; font-weight:600;">📥 Descargar Easy Pitch:</p>
+                    <div class="yape-download-actions">
+                        <a href="${dl.pitchWin}" target="_blank" class="yape-download-btn yape-download-win">Windows</a>
+                        <a href="${dl.pitchMac}" target="_blank" class="yape-download-btn yape-download-mac">macOS</a>
+                    </div>` : ''}
+
                     <p style="color:#64748b; font-size:0.75rem; margin-top:16px;">
-                        Hemos enviado una copia con ambas licencias e instaladores a tu correo.
+                        Hemos enviado una copia con tus licencias e instaladores a tu correo.
                     </p>
                 `;
             } else {

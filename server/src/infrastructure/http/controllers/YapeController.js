@@ -12,6 +12,7 @@ import { supabase } from '../../database/connection.js';
 import { generatePluginLicense } from './PluginLicensingController.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
 import { DRAW_NAME, DRAW_DOWNLOADS, isDrawProduct, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
+import { PROMO_MIX, PROMO_MASTER, PROMO_PITCH, wantsPitch, promoLabel, promoOrderItems, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 import { PLUGINS } from '../../../shared/config/pluginRegistry.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
 import MetaCapiService from '../../services/MetaCapiService.js';
@@ -207,7 +208,8 @@ export const chargeYape = async (req, res) => {
         const validUsdPrice = price.usd;
         const amountPEN = price.pen;
         const prodInfo = PLUGIN_INFO_MAP[strProdId] || ((req.body.pluginName || '').toLowerCase().includes('cassette') ? PLUGIN_INFO_MAP['5002'] : null) || (strProdId === 'promo-2x1' ? PLUGIN_INFO_MAP['899'] : (productId ? PLUGIN_INFO_MAP['899'] : null));
-        const pluginName = prodInfo ? (isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : (isInstallment ? `${prodInfo.name} · cuota 1 de 3` : prodInfo.name)) : (req.body.pluginName || 'Presets');
+        const withPitch = isPromo2x1 && wantsPitch({ customPrice: validUsdPrice }); // extra del 2x1: lo dice el precio que se cobra
+        const pluginName = prodInfo ? (isPromo2x1 ? promoLabel(withPitch) : (isInstallment ? `${prodInfo.name} · cuota 1 de 3` : prodInfo.name)) : (req.body.pluginName || 'Presets');
 
         console.log(`[YapeCharge] Initiating charge: S/. ${amountPEN} PEN ($${validUsdPrice} USD @ T.C. ${exchangeRate}) for ${email} (${pluginName}) | 2x1: ${isPromo2x1}`);
 
@@ -325,6 +327,7 @@ export const chargeYape = async (req, res) => {
         // 2. Generate Plugin Licenses (if applicable)
         let serialKey = null;
         let bonusSerialKey = null;
+        let extraSerialKey = null;
 
         if (prodInfo && isInstallment) {
             // Cuota 1 por Yape: clave temporal STAR-SUB de ~1 mes (igual que la cuota 1 de PayPal). La cuota 2 y 3 se cobran aparte.
@@ -334,9 +337,18 @@ export const chargeYape = async (req, res) => {
             } catch (licErr) {
                 console.error('[YapeCharge] Error generating installment license:', licErr);
             }
+        } else if (isPromo2x1) {
+            // 2x1: siempre las dos claves y un solo correo. Si el correo falla, las claves igual salen en pantalla.
+            const keys = await issuePromoKeys(generatePluginLicense, { email, withPitch });
+            serialKey = keys.mixKey;
+            bonusSerialKey = keys.masterKey;
+            extraSerialKey = keys.pitchKey;
+            if (!keys.complete) console.error(`[YapeCharge] 🚨 2x1 ${mpData.id}: faltan claves para ${email}`);
+            await sendOffsznEmail({ to: email, ...promoDeliveryEmail(keys), fromName: 'OFFSZN' })
+                .catch((e) => console.error('[YapeCharge] Correo del 2x1 no enviado:', e.message));
         } else if (prodInfo) {
             try {
-                const primaryPluginToGen = (pluginName.includes('Promo 2x1') || isPromo2x1) ? 'Easy Mix' : prodInfo.name;
+                const primaryPluginToGen = prodInfo.name;
                 const licResult = await generatePluginLicense({
                     licenseType: 'lifetime',
                     userEmail: email,
@@ -351,18 +363,6 @@ export const chargeYape = async (req, res) => {
                         .catch((e) => console.error('[YapeCharge] Correo de EASY DRAW no enviado:', e.message));
                 }
                 console.log(`[YapeCharge] Generated Lifetime License for ${primaryPluginToGen}: ${serialKey}`);
-
-                // --- 2x1 PROMO: Únicamente si es compra explícita de Promo 2x1 ---
-                if (isPromo2x1 && primaryPluginToGen === 'Easy Mix') {
-                    console.log(`[YapeCharge] 2x1 Promo triggered! Generating free Easy Master for ${email}`);
-                    const bonusResult = await generatePluginLicense({
-                        licenseType: 'lifetime',
-                        userEmail: email,
-                        userId: null,
-                        pluginName: 'Easy Master'
-                    });
-                    bonusSerialKey = bonusResult?.serialKey;
-                }
             } catch (licErr) {
                 console.error('[YapeCharge] Error generating license:', licErr);
             }
@@ -400,7 +400,7 @@ export const chargeYape = async (req, res) => {
                 orderId = orderData?.id;
             }
             if (orderId && parsedProductId) {
-                await supabase.from('order_items').insert({
+                await supabase.from('order_items').insert(isPromo2x1 ? promoOrderItems(orderId, validUsdPrice, withPitch) : {
                     order_id: orderId,
                     product_id: parsedProductId,
                     price_at_purchase: validUsdPrice,
@@ -485,6 +485,8 @@ export const chargeYape = async (req, res) => {
                             <p style="color:#888; margin:0 0 8px;"><b style="color:#fff;">Monto Cobrado:</b> <span style="color:#fff; font-weight:700;">S/. ${amountPEN} (~$${validUsdPrice} USD)</span></p>
                             <p style="color:#888; margin:0 0 8px;"><b style="color:#fff;">ID Mercado Pago:</b> <span style="color:#fff; font-family:monospace;">${mpData.id}</span></p>
                             ${serialKey ? `<p style="color:#888; margin:0;"><b style="color:#ff9f0a;">Serial Key Oficial:</b> <span style="font-family:monospace; color:#fff;">${serialKey}</span></p>` : ''}
+                            ${isPromo2x1 ? `<p style="color:#888; margin:8px 0 0;"><b style="color:#ff9f0a;">Easy Master (regalo):</b> <span style="font-family:monospace; color:#fff;">${bonusSerialKey || 'NO SE CREÓ, mándala a mano'}</span></p>` : ''}
+                            ${withPitch ? `<p style="color:#888; margin:8px 0 0;"><b style="color:#ff9f0a;">Easy Pitch (extra):</b> <span style="font-family:monospace; color:#fff;">${extraSerialKey || 'NO SE CREÓ, mándala a mano'}</span></p>` : ''}
                         </div>
                         <a href="https://offszn.lat/admin" style="display:inline-block; background:#8B5CF6; color:#fff; padding:12px 26px; border-radius:8px; text-decoration:none; font-weight:700;">PANEL DE CONTROL</a>
                     </div>
@@ -513,7 +515,8 @@ export const chargeYape = async (req, res) => {
             amountPEN: amountPEN,
             serialKey: serialKey,
             bonusSerialKey: bonusSerialKey,
-            downloads: prodInfo ? prodInfo.downloads : null
+            extraSerialKey: extraSerialKey,
+            downloads: isPromo2x1 ? { ...PROMO_MIX, masterWin: PROMO_MASTER.win, masterMac: PROMO_MASTER.mac, ...(withPitch ? { pitchWin: PROMO_PITCH.win, pitchMac: PROMO_PITCH.mac } : {}) } : (prodInfo ? prodInfo.downloads : null)
         });
 
     } catch (error) {

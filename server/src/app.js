@@ -537,6 +537,14 @@ app.get(['/plugin/omni', '/plugin/omni.html', '/plugins/omni', '/plugins/omni.ht
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/omni.html'));
 });
 
+// 2x1 (Easy Mix + Easy Master): página y checkout promocional
+app.get(['/plugin/promo-2x1', '/plugin/promo-2x1.html', '/plugins/promo-2x1', '/plugins/promo-2x1.html'], (req, res) => {
+    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/promo-2x1.html'));
+});
+app.get(['/plugin/checkout-promo', '/plugin/checkout-promo.html', '/plugins/checkout-promo', '/plugins/checkout-promo.html'], (req, res) => {
+    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/checkout-promo.html'));
+});
+
 // Rutas directas para EASY DRAW
 app.get(['/plugin/easy-draw', '/plugin/easy-draw.html', '/plugins/easy-draw', '/plugins/easy-draw.html'], (req, res) => {
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw.html'));

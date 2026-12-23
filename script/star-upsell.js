@@ -18,10 +18,11 @@
         if (!document.getElementById('star-up-css')) {
             const st = document.createElement('style'); st.id = 'star-up-css'; st.textContent = CSS; document.head.appendChild(st);
         }
-        const url = '/plugins/star-chain?utm_source=easy-draw&utm_medium=post-compra&utm_campaign=upsell';
+        const o = window.STAR_UPSELL || {}; // la página puede decir de dónde viene y con qué título
+        const url = '/plugins/star-chain?utm_source=' + encodeURIComponent(o.from || 'easy-draw') + '&utm_medium=post-compra&utm_campaign=upsell';
         const box = document.createElement('div');
         box.className = 'star-up';
-        box.innerHTML = '<small>También de OFFSZN</small><h3>Ya tienes los efectos. STAR CHAIN te arma la mezcla.</h3>'
+        box.innerHTML = '<small>También de OFFSZN</small><h3>' + (o.title || 'Ya tienes los efectos. STAR CHAIN te arma la mezcla.') + '</h3>'
             + '<p>Le dices a STAR cómo quieres tu voz y te arma la cadena con los plugins que ya tienes.</p>'
             + '<video controls playsinline preload="none" poster="/images/plugins/star-chain/video_poster.jpg" aria-label="Cómo funciona STAR CHAIN"><source src="' + VIDEO + '" type="video/mp4"><source src="/plugins/star-chain-como-funciona.mp4" type="video/mp4"></video>'
             + '<a href="' + url + '" target="_blank" rel="noopener">Ver STAR CHAIN</a>';

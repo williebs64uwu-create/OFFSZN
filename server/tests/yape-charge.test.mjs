@@ -75,9 +75,10 @@ test('productos desconocidos (antes recibían la licencia de Easy Mix) se rechaz
     }
 });
 
-test('promo 2x1: solo 17 o 25 y solo desde sus productos', async () => {
+test('promo 2x1: solo 17 (o 22 con Easy Pitch) y solo desde sus productos', async () => {
     assert.equal((await run({ productId: 899, customPrice: 17, isPromo2x1: true })).charged, 65);
-    assert.equal((await run({ productId: 'promo-2x1', customPrice: 25 })).charged, 95);
+    assert.equal((await run({ productId: 'promo-2x1', customPrice: 22 })).charged, 84);
+    assert.equal((await run({ productId: 'promo-2x1', customPrice: 25 })).status, 400);
     assert.equal((await run({ productId: 899, customPrice: 5, isPromo2x1: true })).status, 400);
     assert.equal((await run({ productId: 905, customPrice: 17, isPromo2x1: true })).status, 400); // no se activa la promo en otro producto
 });
