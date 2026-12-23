@@ -83,11 +83,12 @@ export function ownerNotice({ email, subscriptionId, paid, state, revoked }) {
     const n = paid + 1, final = isFinal(state);
     const lines = [`Falló el cobro de la cuota ${n} de ${STAR_INSTALLMENTS} de <b>${esc(email)}</b> (intento ${state.attempts || 1}). Claves revocadas ahora: ${revoked}.`, `Suscripción PayPal: ${esc(subscriptionId)}`,
         state.legacy ? 'Ya venía fallando de antes: a este cliente NO se le mandan los correos automáticos.' : `El cliente recibe un correo cuando falla y otro a los ${FOLLOW_DAYS} días si sigue sin pagar.`];
+    if (!final) lines.push(`<b>Qué hacer:</b> ${state.legacy ? 'si quieres recuperarlo, escríbele tú.' : 'nada por ahora. Te aviso si hay que escribirle por WhatsApp.'}`);
     if (!final) return { subject: `⚠️ [STAR CHAIN · PAGO FALLIDO] ${email}`, lines };
     const message = messageForCustomer({ total_installments: STAR_INSTALLMENTS, paid_installments: paid });
     return {
         subject: `📲 [STAR CHAIN · ESCRÍBELE POR WHATSAPP] ${email} · ${state.suspended ? 'PayPal suspendió su suscripción' : `${state.attempts} intentos fallidos`}`,
-        lines: [...lines, '<b>PayPal ya no debería intentarlo más. Escríbele tú con este mensaje:</b>', `<span style="display:block;background:#f4f4f5;border-radius:8px;padding:12px 14px">${esc(message).replace(/\n/g, '<br>')}</span>`,
+        lines: [...lines, '<b>Qué hacer:</b> escríbele tú por WhatsApp con este mensaje. PayPal ya no debería intentarlo más.', `<span style="display:block;background:#f4f4f5;border-radius:8px;padding:12px 14px">${esc(message).replace(/\n/g, '<br>')}</span>`,
             'Si paga por fuera de PayPal, cancela su suscripción para que no se le cobre doble.']
     };
 }

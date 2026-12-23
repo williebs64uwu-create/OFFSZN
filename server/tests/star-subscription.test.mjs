@@ -345,3 +345,13 @@ test('cuota fallida: si el correo no sale, el repaso lo intenta otra vez y sale 
     await svc.sendDunningFollowups(); await svc.sendDunningFollowups();
     assert.equal(toBuyer().length, 1);
 });
+
+test('los avisos con algo que hacer también llegan al correo principal de Willie, y dicen qué hacer', async () => {
+    seedSub();
+    T('finance_settings').push({ key: 'report_email', value: { email: 'principal@correo.com' } });
+    await svc.handleStarWebhook(failEvent('E1')); await svc.handleStarWebhook(failEvent('E2')); await svc.handleStarWebhook(failEvent('E3'));
+    const main = emails.filter((e) => e.to === 'principal@correo.com');
+    assert.equal(main.length, 3); assert.equal(toOwner().length, 3);
+    assert.ok(main.every((e) => /Qué hacer/.test(e.html)));
+    assert.match(main[2].subject, /ESCRÍBELE POR WHATSAPP/);
+});

@@ -155,11 +155,18 @@ async function getRecoveryLink(key) {
     } catch { return DEFAULT_RECOVERY_LINKS[key]; }
 }
 
-async function emailOwner({ subject, lines }) {
-    await sendOffsznEmail({
-        to: OWNER_EMAIL, subject, fromName: 'OFFSZN Ventas',
-        html: shell(lines.map((l) => `<p style="margin:4px 0">${l}</p>`).join(''))
-    });
+// toMain: además va al correo donde Willie recibe su resumen semanal (finance_settings.report_email), para los avisos en los que tiene algo que hacer.
+async function emailOwner({ subject, lines, toMain = false }) {
+    const to = [OWNER_EMAIL];
+    if (toMain) {
+        const { data } = await supabase.from('finance_settings').select('value').eq('key', 'report_email').maybeSingle();
+        const main = String(data?.value?.email || '').trim().toLowerCase();
+        if (validEmail(main) && main !== OWNER_EMAIL) to.push(main);
+    }
+    const html = shell(lines.map((l) => `<p style="margin:4px 0">${l}</p>`).join(''));
+    const sent = await Promise.allSettled(to.map((t) => sendOffsznEmail({ to: t, subject, fromName: 'OFFSZN Ventas', html })));
+    const failed = sent.filter((r) => r.status === 'rejected');
+    if (failed.length === to.length) throw failed[0].reason;
 }
 
 // ─── Registro de la suscripción y de cada cuota ───────────────────────────────────────────────────────────────
@@ -293,7 +300,7 @@ async function handlePaymentFailed(subscription, event, sub) {
     await supabase.from('star_subscriptions').update({ status: 'past_due', last_failed_at: now, updated_at: now }).eq('subscription_id', subscription.subscription_id);
     if (!state.legacy) await sendDunningEmail(subscription, state, 'failed').catch((e) => console.warn('[STAR sub] correo fallo:', e.message)); // si no sale, lo reintenta el repaso
     if (!(wasFinal && event?.event_type === 'BILLING.SUBSCRIPTION.SUSPENDED')) { // la suspensión llega junto al último fallo: un solo aviso
-        await emailOwner(ownerNotice({ email: subscription.email, subscriptionId: subscription.subscription_id, paid: Number(subscription.payments_count) || 0, state, revoked })).catch(() => {});
+        await emailOwner({ toMain: true, ...ownerNotice({ email: subscription.email, subscriptionId: subscription.subscription_id, paid: Number(subscription.payments_count) || 0, state, revoked }) }).catch(() => {});
     }
     return { revoked };
 }
@@ -310,7 +317,7 @@ export async function sendDunningFollowups(now = Date.now()) {
             if (!since) continue;
             if (await paidOutside(row, since)) {
                 // Pagó por fuera: no se le cobra más por correo, pero su suscripción sigue viva en PayPal
-                if (row.status === 'past_due') await alertOnce(`alert_double_${row.subscription_id}`, `⚠️ [STAR CHAIN] Cancela la suscripción de ${row.email}`, [`<b>${esc(row.email)}</b> pagó por fuera de la suscripción, pero PayPal todavía puede cobrarle su cuota. Cancela en PayPal la suscripción <b>${esc(row.subscription_id)}</b>.`]);
+                if (row.status === 'past_due') await alertOnce(`alert_double_${row.subscription_id}`, `⚠️ [STAR CHAIN] Cancela la suscripción de ${row.email}`, [`<b>${esc(row.email)}</b> pagó por fuera de la suscripción, pero PayPal todavía puede cobrarle su cuota. Cancela en PayPal la suscripción <b>${esc(row.subscription_id)}</b>.`], true);
                 continue;
             }
             const stage = dunningStage(state, now);
@@ -352,10 +359,10 @@ export async function confirmStarSubscription({ subscriptionId, email, userId })
 const cfgGet = async (key) => (await supabase.from('star_config').select('value').eq('key', key).maybeSingle()).data?.value || null;
 const cfgSet = (key, value) => supabase.from('star_config').upsert([{ key, value, updated_at: new Date().toISOString() }], { onConflict: 'key' });
 // Avisa a Willie una sola vez por motivo (para no llenar su correo con un cron cada 10 minutos).
-async function alertOnce(key, subject, lines) {
+async function alertOnce(key, subject, lines, toMain = false) {
     if (await cfgGet(key)) return;
     await cfgSet(key, new Date().toISOString());
-    await emailOwner({ subject, lines }).catch(() => {});
+    await emailOwner({ subject, lines, toMain }).catch(() => {});
 }
 
 async function listSaleEvents(hours) {
@@ -531,7 +538,7 @@ export async function handleStarWebhook(event) {
             if (!state.legacy && !outside) await sendDunningEmail(row, state, 'post').catch((e) => console.warn('[STAR sub] correo cancelación:', e.message));
         }
         await supabase.from('star_subscriptions').update({ status: row.status === 'completed' ? 'completed' : 'cancelled', updated_at: new Date().toISOString() }).eq('subscription_id', subscriptionId);
-        await emailOwner({ subject: `ℹ️ [STAR CHAIN] Suscripción cancelada: ${row.email}`, lines: [`<b>${esc(row.email)}</b> canceló sus cuotas (llevaba ${row.payments_count} de ${STAR_INSTALLMENTS}).`] }).catch(() => {});
+        await emailOwner({ subject: `ℹ️ [STAR CHAIN] Suscripción cancelada: ${row.email}`, toMain: true, lines: [`<b>${esc(row.email)}</b> canceló sus cuotas (llevaba ${row.payments_count} de ${STAR_INSTALLMENTS}).`, '<b>Qué hacer:</b> nada. PayPal ya no le cobrará.'] }).catch(() => {});
         return true;
     }
     if (type === 'BILLING.SUBSCRIPTION.EXPIRED') {
