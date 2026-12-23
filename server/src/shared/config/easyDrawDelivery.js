@@ -5,7 +5,7 @@ import { isProductOfPlugin } from './pluginRegistry.js';
 
 export const DRAW_NAME = 'EASY DRAW';
 export const DRAW_PRICE_USD = 27;
-export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1PMKKbWwFEs_iYaUi0KvckU_5fRmoa-C0/view?usp=sharing';     // EASY_DRAW_Setup_0.1.0.exe
+export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1kEDSk0LGWlRry2tYmRjLGpVZX6O733HP/view?usp=sharing';     // ZIP con EASY_DRAW_Setup_0.1.0.exe y su LEEME
 export const DRAW_MAC_URL = process.env.EASYDRAW_MAC_DOWNLOAD_URL || 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing'; // EASY_DRAW_Mac_0.1.0.pkg
 export const DRAW_DOWNLOADS = { win: DRAW_WIN_URL, mac: DRAW_MAC_URL, macLabel: 'macOS (.pkg)' };
 
