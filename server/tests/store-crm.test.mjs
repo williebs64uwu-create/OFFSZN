@@ -62,6 +62,7 @@ const baseTables = () => ({
         { email: 'baja@x.com', segment: 'FREE', purchase_count: 0, unsubscribed: true, lead_magnets: ['lead-x'], created_at: ago(100) },
         { email: 'vip@x.com', segment: 'COMPRADOR V1', purchase_count: 1, unsubscribed: false, last_purchase_at: ago(24 * 60), created_at: ago(24 * 90) }
     ],
+    email_suppressions: [],
     store_orders: [{ payment_ref: 'PP-1', email: 'compro@x.com', status: 'completed', created_at: ago(30), lines: [{ id: 'preset-bad-bunny' }] }]
 });
 
@@ -117,4 +118,12 @@ test('el enlace de baja está firmado: otro correo o firma falsa no valen', () =
     assert.ok(!verifyEmailSig('otro@x.com', sig));
     assert.ok(!verifyEmailSig('leo@x.com', 'a'.repeat(32)));
     assert.ok(!verifyEmailSig('leo@x.com', ''));
+});
+
+test('quien se dio de baja no recibe ninguna regla, tampoco el carrito', async () => {
+    const tables = baseTables();
+    tables.email_suppressions.push({ email: 'ana@x.com' });
+    const sent = [];
+    await runAutomations(NOW, { supabase: fakeDb(tables), sendEmail: async (m) => { sent.push(m.to); } });
+    assert.ok(!sent.includes('ana@x.com')); assert.ok(sent.includes('vip@x.com'));
 });

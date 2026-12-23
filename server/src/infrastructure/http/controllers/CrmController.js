@@ -1,4 +1,5 @@
 // ─── CRM de la tienda Willie · endpoints del panel owner (todos con x-admin-key) ─────────────────────────────────
+import { suppressEmail, unsuppressEmail } from '../../services/emailSuppressionService.js';
 import { supabase } from '../../database/connection.js';
 import { buildOverview } from '../../../shared/store/analytics.js';
 import { RULES } from '../../../shared/store/automations.js';
@@ -97,6 +98,9 @@ export const updateContact = async (req, res) => {
     if (Array.isArray(b.tags)) patch.tags = [...new Set(b.tags.map((t) => clip(t, 40).toLowerCase()).filter(Boolean))].slice(0, 30);
     if (typeof b.unsubscribed === 'boolean') patch.unsubscribed = b.unsubscribed;
     if (b.whatsapp !== undefined) patch.whatsapp = clip(b.whatsapp, 30).replace(/[^\d+]/g, '') || null;
+    if (typeof b.unsubscribed === 'boolean') {
+        try { await (b.unsubscribed ? suppressEmail(e, 'crm') : unsuppressEmail(e)); } catch (err) { return fail(res, err); }
+    }
     const { data, error } = await supabase.from('store_customers').update(patch).eq('email', e).select('*').maybeSingle();
     if (error) return fail(res, error);
     if (!data) return fail(res, 'Contacto no encontrado', 404);

@@ -1,6 +1,7 @@
 // ─── /api/store · tienda Willie Inspired ──────────────────────────────────────────────────────────────────────
 // Catálogo con precio por país, total del carrito, leads (lead magnets / avísame / comunidad), eventos del A/B,
 // 50% de bienvenida, onboarding, pruebas de plugins con correo y el cron de "tu prueba terminó".
+import { suppressEmail } from '../../services/emailSuppressionService.js';
 import crypto from 'crypto';
 import { supabase } from '../../database/connection.js';
 import { isAdminKey } from '../../../shared/config/adminKey.js';
@@ -409,6 +410,10 @@ export const unsubscribe = async (req, res) => {
     const email = String(req.query.e || '').trim().toLowerCase();
     const page = (msg) => `<!DOCTYPE html><html lang="es"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:-apple-system,Arial,sans-serif;max-width:440px;margin:15vh auto;padding:0 24px;text-align:center"><h1 style="font-size:1.4rem">${msg}</h1><p style="color:#5e5c64">Willie Inspired</p></body></html>`;
     if (!email || !verifyEmailSig(email, req.query.t)) return res.status(400).send(page('Enlace no válido'));
+    try { await suppressEmail(email, 'link'); } catch (e) {
+        console.error('[Store] baja sin guardar:', e.message);
+        return res.status(500).send(page('No pudimos guardar tu baja. Prueba otra vez en unos minutos'));
+    }
     await supabase.from('store_customers').update({ unsubscribed: true, updated_at: new Date().toISOString() }).eq('email', email);
     return res.send(page('Listo, no te enviaremos más correos de promociones'));
 };

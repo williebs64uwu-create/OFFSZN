@@ -5,6 +5,7 @@ import { supabase } from '../database/connection.js';
 import { sendOffsznEmail } from '../../shared/utils/mailer.js';
 import { getProduct } from '../../shared/store/catalog.js';
 import { pickAbandonedCarts, pickNurture, pickPostPurchase, pickWinback, winbackRef } from '../../shared/store/automations.js';
+import { isSuppressed } from './emailSuppressionService.js';
 import { mailShell, mailButton, esc } from './storeService.js';
 
 const SITE = 'https://offszn.lat';
@@ -78,6 +79,7 @@ const release = (d, rule, email, ref) =>
 
 async function send(d, rule, email, ref, built, results) {
     if (!built) return;
+    if (await isSuppressed(email, d.supabase)) { results.skipped++; return; } // pidió no recibir más promociones
     if (!(await claim(d, rule, email, ref))) { results.skipped++; return; }
     try {
         await d.sendEmail({ to: email, subject: built.subject, html: mailShell(built.body, { email }), fromName: 'Willie Inspired' });
