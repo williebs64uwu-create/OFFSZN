@@ -33,7 +33,7 @@ class PluginDirectCheckout {
             // Los mismos links de server/src/shared/config/easyDrawDelivery.js
             this.downloads = {
                 name: 'EASY DRAW',
-                win: 'https://drive.google.com/file/d/1PMKKbWwFEs_iYaUi0KvckU_5fRmoa-C0/view?usp=sharing',
+                win: 'https://drive.google.com/file/d/1kEDSk0LGWlRry2tYmRjLGpVZX6O733HP/view?usp=sharing',
                 mac: 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing',
                 macLabel: 'macOS (.pkg)'
             };
