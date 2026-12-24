@@ -50,6 +50,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 .chip.y{background:var(--y);border-color:var(--y)}
 .mark{background:linear-gradient(transparent 62%,var(--y) 62%);padding:0 .08em}
 
+/* banner de Navidad: solo se ve mientras dura la oferta (script/easy-draw-price.js) */
+#xmas{position:relative;overflow:hidden;background:#b3121d;color:#fff;border-bottom:4px solid #0f6b3a}
+#xmas[hidden]{display:none}
+#xmas::before{content:"";position:absolute;inset:-60px 0 0;background-image:radial-gradient(circle,rgba(255,255,255,.75) 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1.6px);background-size:60px 60px,38px 38px;background-position:0 0,18px 24px;animation:nieve 7s linear infinite;pointer-events:none}
+@keyframes nieve{to{transform:translateY(60px)}}
+#xmas .in{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;padding:10px 16px;min-height:56px;font-family:Archivo,sans-serif;font-stretch:112%;font-weight:850;font-size:clamp(16px,2vw,20px);letter-spacing:.02em;text-shadow:0 1px 2px rgba(80,0,0,.5)}
+#xmas .cd{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+#xmas .cd b{background:#fff;color:#b3121d;border-radius:8px;padding:4px 8px;min-width:42px;text-align:center;font-size:20px;line-height:1.2;text-shadow:none}
+@media (prefers-reduced-motion:reduce){#xmas::before{animation:none}}
+
 /* nav */
 nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;min-height:62px;padding-inline:max(5vw,16px)}
@@ -172,9 +182,25 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 </head>
 <body>
 
+<div id="xmas" hidden><div class="in"><span>🎄 SOLO HOY POR NAVIDAD</span><span class="cd" role="timer" aria-label="Tiempo que queda de la oferta"><b id="cdh">00</b>:<b id="cdm">00</b>:<b id="cds">00</b></span></div></div>
+<script src="/script/easy-draw-price.js?v=20261224"></script>
+<script>
+(function(){
+  const P=window.EASY_DRAW_PRICE,end=Date.parse(P.sale.until),box=document.getElementById('xmas');
+  const put=(id,n)=>{document.getElementById(id).textContent=String(n).padStart(2,'0');};
+  let t;
+  function tick(){
+    const left=Math.floor((end-Date.now())/1000);
+    if(left<=0){box.hidden=true;clearInterval(t);return;}
+    put('cdh',Math.floor(left/3600));put('cdm',Math.floor(left/60)%60);put('cds',left%60);box.hidden=false;
+  }
+  t=setInterval(tick,1000);tick();
+})();
+</script>
+
 <nav>
   <div class="wrap">
-    <a class="logo" href="/">OFFSZN</a>
+    <a class="logo" href="#top">EASY DRAW</a>
     <div class="links"><a href="#videos">Pruébalo</a><a href="#efectos">Efectos</a><a href="#precio">Precio</a><a href="#faq">Preguntas</a></div>
     <a class="btn y buy" href="/plugins/checkout.html?plugin=easy-draw&amp;tier=full">Comprar</a>
   </div>
@@ -183,7 +209,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 <header class="band hero" id="top">
   <div class="wrap">
     <div>
-      <div class="chips"><span class="chip y">Nuevo de OFFSZN</span><span class="chip">VST3 · AU</span></div>
+      <div class="chips"><span class="chip y">Nuevo</span><span class="chip">VST3 · AU</span></div>
       <h1 style="margin-top:18px">Dibuja el efecto. Suelta el clip en tu DAW.</h1>
       <p class="lead">EASY DRAW escucha tu toma y te deja pintar sobre la onda dónde va cada efecto: el throw al final de la frase, el reverse antes del coro, la voz de demonio en el ad-lib. Sin duplicar pistas y sin automatizar.</p>
       <div class="ctas">
@@ -310,7 +336,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   </div>
 </section>
 
-<footer><div class="wrap"><span>© 2026 OFFSZN</span><span><a href="/legal/terminos-de-servicio.html">Términos</a> · <a href="/legal/politicas-de-reembolso.html">Reembolsos</a> · <a href="/legal/politicas-de-privacidad.html">Privacidad</a> · <a href="https://wa.me/51993525005?text=Hola%20Willie%2C%20tengo%20una%20duda%20sobre%20EASY%20DRAW" target="_blank" rel="noopener">Soporte por WhatsApp</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 EASY DRAW</span><span><a href="/legal/terminos-de-servicio.html" target="_blank" rel="noopener">Términos</a> · <a href="/legal/politicas-de-reembolso.html" target="_blank" rel="noopener">Reembolsos</a> · <a href="/legal/politicas-de-privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="https://wa.me/51993525005?text=Hola%20Willie%2C%20tengo%20una%20duda%20sobre%20EASY%20DRAW" target="_blank" rel="noopener">Soporte por WhatsApp</a></span></div></footer>
 
 <div id="buybar"><div class="t">EASY DRAW<small id="bbprice">Licencia de por vida</small></div><a class="btn y buy" href="/plugins/checkout.html?plugin=easy-draw&amp;tier=full">Comprar</a></div>
 
@@ -320,7 +346,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 <script src="/script/meta-pixel.js"></script>
 <script>
 // Meta Pixel: vista del producto (mismo id de contenido que usan el checkout y el servidor)
-(function(){function vc(){if(window.MetaPixel)window.MetaPixel.trackViewContent({content_ids:['easy_draw'],content_name:'EASY DRAW',content_type:'product',value:27,currency:'USD'});}
+(function(){function vc(){if(window.MetaPixel)window.MetaPixel.trackViewContent({content_ids:['easy_draw'],content_name:'EASY DRAW',content_type:'product',value:window.EASY_DRAW_PRICE.now(),currency:'USD'});}
 if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',vc);else vc();})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -328,11 +354,11 @@ if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',vc
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
-const PRICE = 27; // precio en USD
+let PRICE = window.EASY_DRAW_PRICE.now(); // precio en USD: se cambia en /script/easy-draw-price.js
 const BEFORE = 40; // precio anterior, se muestra tachado
 // Compra directa, igual que STAR CHAIN: todos los botones van a /plugins/checkout.html?plugin=easy-draw&tier=full.
 // NO usar Polar aquí (ni la rama feat/polar-checkout-star-chain ni ?polar=1). El precio real lo fija el servidor:
-// server/src/shared/config/easyDrawDelivery.js y yapePricing.js. Si cambias PRICE, cambia esos dos y plugins/checkout.html.
+// server/src/shared/config/easyDrawDelivery.js. Si cambias el precio, cambia ese y /script/easy-draw-price.js.
 // Fuera de offszn.lat (vista previa) se usa la dirección completa.
 const ONSITE = /(^|\.)offszn\.lat$/.test(location.hostname);
 if (!ONSITE) document.querySelectorAll('a.buy').forEach(a=>a.href='https://offszn.lat'+a.getAttribute('href'));
@@ -357,9 +383,10 @@ const VIDS = [
 const $ = id => document.getElementById(id);
 
 /* precio */
+window.EASY_DRAW_PRICE.onEnd(()=>location.reload());
 if (PRICE){
   $('amt').innerHTML='<s class="was">$'+BEFORE+'</s>$'+PRICE;
-  $('amtnote').textContent='USD · pago único · antes $'+BEFORE;
+  $('amtnote').textContent='USD · pago único · '+(window.EASY_DRAW_PRICE.onSale()?'solo por hoy, mañana vuelve a $'+window.EASY_DRAW_PRICE.regular:'antes $'+BEFORE);
   document.querySelectorAll('.pricetag').forEach(e=>e.textContent='· $'+PRICE);
   $('bbprice').innerHTML='<s>$'+BEFORE+'</s> $'+PRICE+' USD · de por vida';
 } else {

@@ -65,7 +65,7 @@ globalThis.fetch = async (url, opts) => {
 const { createPayPalOrder, capturePayPalOrder, handlePayPalWebhook } = await import('../src/infrastructure/http/controllers/PayPalController.js');
 const { chargeYape, quoteYape } = await import('../src/infrastructure/http/controllers/YapeController.js');
 const { activateSerial } = await import('../src/infrastructure/http/controllers/PluginLicensingController.js');
-const { DRAW_WIN_URL, DRAW_MAC_URL } = await import('../src/shared/config/easyDrawDelivery.js');
+const { DRAW_WIN_URL, DRAW_MAC_URL, DRAW_SALE, DRAW_PRICE_USD, drawPaidInFull } = await import('../src/shared/config/easyDrawDelivery.js');
 
 const call = async (fn, body, extra = {}) => {
     let status = 200, payload;
@@ -81,7 +81,9 @@ const buy = async (create, capture = create) => {
 };
 const draw = { directProductId: 5005, pluginName: 'EASY DRAW', customPrice: 27, guestEmail: 'cliente@correo.com' };
 const toBuyer = () => mails.filter((m) => m.to === 'cliente@correo.com');
-beforeEach(() => { reset(); pp = {}; mails.length = 0; ledger.length = 0; capi.length = 0; });
+const END = Date.parse(DRAW_SALE.until), realNow = Date.now;
+const at = (ms) => { Date.now = () => ms; };
+beforeEach(() => { at(END + 7 * 86400000); reset(); pp = {}; mails.length = 0; ledger.length = 0; capi.length = 0; });
 
 test('PayPal: cobra 27, da UNA clave DRAW-FULL, UN correo con los dos instaladores, y la venta queda anotada', async () => {
     const r = await buy(draw);
@@ -170,6 +172,35 @@ test('Yape: muestra y cobra los mismos soles, entrega clave DRAW, los dos instal
     assert.ok(toBuyer()[0].html.includes(r.payload.serialKey));
     assert.equal(ledger[0].product, 'EASY DRAW');
     assert.equal((await pay({ customPrice: 5 })).status, 400);
+});
+
+test('oferta de un día: cobra 19 y entrega; al terminar vuelve sola a 27', async () => {
+    const quote = (price) => call(quoteYape, {}, { query: { productId: '5005', price } });
+    at(END - 1000);
+    const r = await buy({ ...draw, customPrice: 5 });
+    assert.equal(r.charged, '19.00');
+    assert.match(r.payload.generatedLicenseKey, /^DRAW-FULL-/);
+    assert.deepEqual([(await quote('19')).status, (await quote('27')).status], [200, 400]);
+    // orden creada en oferta y cobrada justo después de medianoche: se entrega igual
+    const late = await call(createPayPalOrder, draw);
+    at(END + 60000);
+    assert.match((await call(capturePayPalOrder, { ...draw, orderID: late.payload.id })).payload.generatedLicenseKey, /^DRAW-FULL-/);
+    assert.equal((await buy({ ...draw, customPrice: 19 })).charged, '27.00');
+    assert.deepEqual([(await quote('19')).status, (await quote('27')).status], [200, 200]);
+    at(END + 16 * 60000);
+    assert.deepEqual([(await quote('19')).status, (await quote('27')).status], [400, 200]);
+    assert.equal(drawPaidInFull(19, END + 2 * 86400000), false);
+    Date.now = realNow;
+});
+
+test('las páginas muestran el mismo precio y la misma fecha que cobra el servidor', async () => {
+    const fs = await import('node:fs');
+    const window = {};
+    new Function('window', fs.readFileSync(new URL('../../script/easy-draw-price.js', import.meta.url), 'utf8'))(window);
+    const p = window.EASY_DRAW_PRICE;
+    assert.deepEqual([p.regular, p.sale.price, p.sale.until], [DRAW_PRICE_USD, DRAW_SALE.price, DRAW_SALE.until]);
+    at(END - 1); assert.equal(p.now(), 19);
+    at(END); assert.equal(p.now(), 27);
 });
 
 test('los links del modal y del panel son los mismos que manda el correo', async () => {

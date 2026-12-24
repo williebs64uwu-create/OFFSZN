@@ -229,7 +229,7 @@ class PluginDirectCheckout {
                             content_ids: [pluginCode],
                             content_name: isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : this.downloads.name,
                             content_type: 'product',
-                            value: window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? 27 : 10)),
+                            value: window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? (window.EASY_DRAW_PRICE ? window.EASY_DRAW_PRICE.now() : 27) : 10)),
                             currency: 'USD',
                             event_id: `initiate_checkout_${data.id}`
                         });
@@ -307,7 +307,7 @@ class PluginDirectCheckout {
                             const isOmni = this.productId === 5001 || window.PLUGIN_NAME === 'Omni Plugin' || window.PLUGIN_NAME === 'Omni' || window.PLUGIN_NAME === 'OMNI';
                             const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
                             const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
-                            const paidAmount = result.total_price || result.amount || window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? 27 : 10));
+                            const paidAmount = result.total_price || result.amount || window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? (window.EASY_DRAW_PRICE ? window.EASY_DRAW_PRICE.now() : 27) : 10));
                             window.MetaPixel.trackPurchase({
                                 content_ids: [pluginCode],
                                 content_name: isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : this.downloads.name,
