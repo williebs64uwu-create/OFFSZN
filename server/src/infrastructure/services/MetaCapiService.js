@@ -74,7 +74,8 @@ class MetaCapiService {
 
             // STAR CHAIN va a su propio dataset (solo si ya hay token para él)
             const ids = Array.isArray(customData?.content_ids) ? customData.content_ids : [];
-            if (ids.includes('star_chain') && META_CAPI_ACCESS_TOKEN_STAR && META_PIXEL_ID_STAR) {
+            // TEMPORAL: EASY DRAW comparte ese dataset para su campaña (quitar 'easy_draw' para volver al general)
+            if (ids.some((id) => id === 'star_chain' || id === 'easy_draw') && META_CAPI_ACCESS_TOKEN_STAR && META_PIXEL_ID_STAR) {
                 pixelId = META_PIXEL_ID_STAR.trim();
                 accessToken = META_CAPI_ACCESS_TOKEN_STAR.trim();
             }
