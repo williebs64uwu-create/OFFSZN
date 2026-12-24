@@ -4,7 +4,13 @@
 import { isProductOfPlugin } from './pluginRegistry.js';
 
 export const DRAW_NAME = 'EASY DRAW';
-export const DRAW_PRICE_USD = 27;
+export const DRAW_PRICE_USD = 27;   // precio normal
+// Oferta con fecha de fin: al pasar `until` se vuelve a cobrar el precio normal sin tocar nada. Las páginas llevan su copia en script/easy-draw-price.js.
+export const DRAW_SALE = { price: 19, until: '2026-12-25T00:00:00-05:00' }; // solo el 24-dic, hora de Perú
+const saleOpen = (now, graceMs = 0) => now < Date.parse(DRAW_SALE.until) + graceMs;
+export const drawPriceNow = (now = Date.now()) => (saleOpen(now) ? DRAW_SALE.price : DRAW_PRICE_USD);
+// Precios válidos por Yape: el de ahora y, 15 minutos más, el de la oferta para quien ya estaba escribiendo su código.
+export const drawYapePrices = (now = Date.now()) => (!saleOpen(now) && saleOpen(now, 15 * 60000) ? [DRAW_PRICE_USD, DRAW_SALE.price] : [drawPriceNow(now)]);
 export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1kEDSk0LGWlRry2tYmRjLGpVZX6O733HP/view?usp=sharing';     // ZIP con EASY_DRAW_Setup_0.1.0.exe y su LEEME
 export const DRAW_MAC_URL = process.env.EASYDRAW_MAC_DOWNLOAD_URL || 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing'; // EASY_DRAW_Mac_0.1.0.pkg
 export const DRAW_DOWNLOADS = { win: DRAW_WIN_URL, mac: DRAW_MAC_URL, macLabel: 'macOS (.pkg)' };
@@ -12,7 +18,8 @@ export const DRAW_DOWNLOADS = { win: DRAW_WIN_URL, mac: DRAW_MAC_URL, macLabel: 
 export const isDrawProduct = (id) => isProductOfPlugin('easy-draw', { id });
 
 // La clave solo sale si de verdad se pagó el precio completo (el id del producto lo manda el navegador al capturar).
-export const drawPaidInFull = (totalPaid) => Number(totalPaid) >= DRAW_PRICE_USD - 0.01;
+// Una orden creada en oferta puede cobrarse poco después de que termine: se acepta ese monto un día más.
+export const drawPaidInFull = (totalPaid, now = Date.now()) => Number(totalPaid) >= (saleOpen(now, 86400000) ? DRAW_SALE.price : DRAW_PRICE_USD) - 0.01;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

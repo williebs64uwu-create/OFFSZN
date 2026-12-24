@@ -3,7 +3,7 @@ import paypalClient from '../paypalClient.js';
 import { handleStarWebhook } from '../../services/starSubscriptionService.js';
 import { handleWebhook as handleBeatPostWebhook } from '../../services/beatpostService.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
-import { DRAW_NAME, DRAW_PRICE_USD, isDrawProduct, drawPaidInFull, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
+import { DRAW_NAME, drawPriceNow, isDrawProduct, drawPaidInFull, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
 import { createPromo2x1Order, capturePromo2x1Order } from './Promo2x1CheckoutController.js';
 import { isPromoRequest, isPromoOrder, orderHasPitch, promoLabel, promoOrderItems, isPromoText, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 import { recordPayPalCaptures, recordIncome, productLabel } from '../../services/financeService.js';
@@ -299,7 +299,7 @@ export const createPayPalOrder = async (req, res) => {
             } else if (String(directProductId) === '5000') {
                 productObj = { id: 5000, name: 'Easy Pitch', price_basic: 5, producer_id: null };
             } else if (isDrawProduct(directProductId)) {
-                productObj = { id: Number(directProductId), name: DRAW_NAME, price_basic: DRAW_PRICE_USD, producer_id: null }; // compra directa como STAR CHAIN (no Polar)
+                productObj = { id: Number(directProductId), name: DRAW_NAME, price_basic: drawPriceNow(), producer_id: null }; // compra directa como STAR CHAIN (no Polar)
             } else if (String(directProductId) === '5001' || String(directProductId).toLowerCase().includes('omni')) {
                 productObj = { id: 5001, name: 'Omni Plugin', price_basic: 17, producer_id: null };
             } else if (String(directProductId) === '5003' || String(directProductId).toLowerCase().includes('star')) {
@@ -525,11 +525,12 @@ export const createPayPalOrder = async (req, res) => {
                 return;
             }
 
-            // EASY DRAW (ID 5005): 100% OFFSZN, licencia de por vida a 27 US$ fijos. El precio lo fija el servidor, nunca el cliente.
+            // EASY DRAW (ID 5005): 100% OFFSZN, licencia de por vida a 27 US$ (o el precio de oferta mientras dure). El precio lo fija el servidor, nunca el cliente.
             if (isDrawProduct(prodIdToFind)) {
-                subtotal += DRAW_PRICE_USD;
-                verifiedCartItems.push({ ...item, variant_price: DRAW_PRICE_USD });
-                console.log(`[PayPalOrder] EASY DRAW: customer pays $${DRAW_PRICE_USD} | 100% OFFSZN`);
+                const drawPrice = drawPriceNow();
+                subtotal += drawPrice;
+                verifiedCartItems.push({ ...item, variant_price: drawPrice });
+                console.log(`[PayPalOrder] EASY DRAW: customer pays $${drawPrice} | 100% OFFSZN`);
                 return;
             }
 
@@ -927,7 +928,7 @@ export const capturePayPalOrder = async (req, res) => {
                 if (String(directProductId) === '903') {
                     productObj = { id: 903, name: 'Coca-Cola', price_basic: 15, producer_id: '8d2c03bf-2910-4af9-b75d-d6d9d3509bc2' };
                 } else if (isDrawProduct(directProductId)) {
-                    productObj = { id: Number(directProductId), name: DRAW_NAME, price_basic: DRAW_PRICE_USD, producer_id: null }; // compra directa como STAR CHAIN (no Polar)
+                    productObj = { id: Number(directProductId), name: DRAW_NAME, price_basic: drawPriceNow(), producer_id: null }; // compra directa como STAR CHAIN (no Polar)
                 } else if (String(directProductId) === '5001' || String(directProductId).toLowerCase().includes('omni')) {
                     productObj = { id: 5001, name: 'Omni Plugin', price_basic: 17, producer_id: null };
                 } else if (String(directProductId) === '5003' || String(directProductId).toLowerCase().includes('star')) {
@@ -1342,7 +1343,7 @@ export const capturePayPalOrder = async (req, res) => {
 
                         // EASY DRAW: al capturar, el producto lo dice el navegador. Sin el pago completo no sale la clave.
                         if (isEasyDraw && !drawPaidInFull(totalPaid)) {
-                            console.error(`[PayPalCapture] EASY DRAW sin clave: se cobraron ${totalPaid} de ${DRAW_PRICE_USD} USD (orden ${orderID})`);
+                            console.error(`[PayPalCapture] EASY DRAW sin clave: se cobraron ${totalPaid} de ${drawPriceNow()} USD (orden ${orderID})`);
                             continue;
                         }
                         // Compra directa de STAR CHAIN o EASY DRAW: la orden pagada tiene que ser de ese mismo producto.

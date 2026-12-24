@@ -1034,6 +1034,7 @@
     </div>
 </div>
 
+<script src="/script/easy-draw-price.js?v=20261224"></script>
 <script>
     // EASY DRAW: cambia los textos de STAR CHAIN antes de que se vea la página
     if (window.CHECKOUT_DRAW) (function () {
@@ -1045,7 +1046,7 @@
         set('.product-title', 'EASY DRAW');
         document.getElementById('cardPlanCuotas').style.display = 'none';
         document.querySelector('.plan-badge-rec').style.display = 'none';
-        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); tag[0].textContent = '$40.00'; tag[1].textContent = '$27.00';
+        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); tag[0].textContent = '$40.00'; tag[1].textContent = '$' + window.EASY_DRAW_PRICE.now().toFixed(2);
         const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
         document.querySelector('.perks-list').innerHTML = li('<strong>Licencia de por vida</strong> de EASY DRAW para 2 computadoras.')
             + li('<strong>9 efectos de voz</strong> que dibujas sobre la onda.')
@@ -1101,14 +1102,14 @@ window.polarDesign = (function () {
 </script>
 <script src="/script/star-upsell.js"></script>
 <script>if (window.CHECKOUT_DRAW) window.POST_SALE_UPSELL = window.showStarUpsell; /* al terminar la compra: STAR CHAIN con su video */</script>
-<script src="/script/plugin-checkout.js?v=20261222b"></script>
+<script src="/script/plugin-checkout.js?v=20261224"></script>
 <script src="/script/yape-checkout.js?v=20261222"></script>
 <script src="/script/star-subscription.js"></script>
 <script>
     // ==================== STATE MANAGEMENT ====================
     const urlParams = new URLSearchParams(window.location.search);
     const DRAW = Boolean(window.CHECKOUT_DRAW);
-    const FULL_USD = DRAW ? 27 : 49;   // solo para mostrar: el servidor vuelve a fijar el precio al cobrar
+    let FULL_USD = DRAW ? window.EASY_DRAW_PRICE.now() : 49;   // solo para mostrar: el servidor vuelve a fijar el precio al cobrar
     let selectedPlan = (!DRAW && urlParams.get('tier') === 'cuotas') ? 'cuotas' : 'full';
     const initialPlan = selectedPlan; // el SDK de PayPal (pago único o suscripción) se carga según este modo
     let appliedDiscountPct = 0;
@@ -1220,6 +1221,12 @@ window.polarDesign = (function () {
     }
 
     let drawPen = null;
+    // Al terminar la oferta de EASY DRAW, la página abierta pasa sola al precio normal (sin recargar, por si hay un pago en curso)
+    if (DRAW) window.EASY_DRAW_PRICE.onEnd(() => {
+        FULL_USD = window.EASY_DRAW_PRICE.now(); drawPen = null;
+        document.querySelectorAll('#cardPlanFull .plan-price-tag span')[1].textContent = '$' + FULL_USD.toFixed(2);
+        recalculateTotals();
+    });
     function showDrawYapePrice() {
         const el = document.getElementById('yapeNowPrice');
         if (!drawPen) drawPen = fetch('/api/orders/yape/quote?productId=5005&price=' + FULL_USD).then((r) => r.json()).then((d) => (d && d.success ? d.pen : null)).catch(() => null);
