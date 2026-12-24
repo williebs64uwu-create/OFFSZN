@@ -45,6 +45,7 @@ import licensePanelRoutes from './infrastructure/http/routes/license-panel.route
 import kanbanRoutes from './infrastructure/http/routes/kanban.routes.js';
 import cambiosRoutes from './infrastructure/http/routes/cambios.routes.js';
 import waitlistRoutes from './infrastructure/http/routes/waitlist.routes.js';
+import giftRoutes from './infrastructure/http/routes/gift.routes.js'; // Regalo de Navidad: EASY PITCH gratis
 import storeRoutes from './infrastructure/http/routes/store.routes.js';
 import { storePageFor } from './shared/store/pages.js';
 import { getProductBySlug as getStoreProductBySlug } from './shared/store/catalog.js';
@@ -315,6 +316,7 @@ app.use('/api', r2Routes);
 app.use('/api/cambios', cambiosRoutes);
 // Lista de espera STAR CHAIN BETA (publica con limiter propio + admin por clave)
 app.use('/api/waitlist', waitlistRoutes);
+app.use('/api/regalo', giftRoutes);
 // Tienda Willie Inspired (catálogo, quote, leads, eventos A/B, ofertas, cron) con limiters propios
 app.use('/api/store', storeRoutes);
 app.use('/api', globalLimiter);

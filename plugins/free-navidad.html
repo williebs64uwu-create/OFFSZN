@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EASY PITCH gratis por Navidad</title>
+<meta name="description" content="Deja tu correo y te llega tu licencia de EASY PITCH. Hasta el 31 de diciembre.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f6f7">
+<meta property="og:title" content="EASY PITCH gratis por Navidad 🎄">
+<meta property="og:description" content="Deja tu correo y te llega tu licencia. Hasta el 31 de diciembre.">
+<meta property="og:image" content="https://offszn.lat/plugins/easy-pitch.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { --bg: #f6f6f7; --ink: #17191d; --ink2: #5b606b; --line: #dfe1e6; --pink: #f5389f; --deep: #b8116d; }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-height: 100vh; background: var(--bg); color: var(--ink); font: 17px/1.5 "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; overflow-x: hidden; }
+  main { position: relative; z-index: 1; width: min(1120px, 100% - 48px); min-height: 100vh; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 410px) minmax(0, 1fr); gap: 64px; align-items: center; padding: 40px 0; }
+  .brand { font-size: 17px; letter-spacing: .4px; margin-bottom: 30px; }
+  .brand b { font-weight: 800; }
+  h1 { font-size: clamp(36px, 4.4vw, 52px); line-height: 1.06; letter-spacing: -1.2px; font-weight: 750; text-wrap: balance; }
+  .sub { margin: 18px 0 28px; color: var(--ink2); max-width: 38ch; }
+  form { display: grid; gap: 10px; }
+  label { font-size: 14px; font-weight: 600; }
+  input { width: 100%; height: 52px; padding: 0 16px; margin-top: 6px; border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); font: inherit; outline: none; }
+  input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(245, 56, 159, .18); }
+  .hp { position: absolute; left: -9999px; }
+  button { height: 54px; margin-top: 8px; border: 0; border-radius: 13px; background: var(--deep); color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: transform .12s ease-out; }
+  button:active { transform: scale(.985); }
+  button:focus-visible { outline: 3px solid rgba(245, 56, 159, .45); outline-offset: 2px; }
+  button[disabled] { opacity: .6; cursor: default; }
+  .err { min-height: 22px; font-size: 14.5px; color: #b3261e; }
+  .note { font-size: 14.5px; color: var(--ink2); }
+  .done { display: none; }
+  .is-done .done { display: block; }
+  .is-done .ask, .is-over .ask { display: none; }
+  .over { display: none; }
+  .is-over .over { display: block; }
+  .done h1:focus { outline: none; }
+  .done .to { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .steps { list-style: none; padding: 0; margin: 24px 0 20px; display: grid; gap: 10px; }
+  .steps li { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 12px 16px; font-size: 15.5px; }
+  .link { background: none; height: auto; margin: 0; padding: 4px 0; color: var(--deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .shot { position: relative; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 30px 60px -28px rgba(23, 25, 29, .35); }
+  .snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .snow i { position: absolute; top: -14px; border-radius: 50%; background: #c9cdd6; will-change: transform; animation: fall linear infinite; }
+  @keyframes fall { from { transform: translate3d(0, -4vh, 0); } to { transform: translate3d(var(--dx), 106vh, 0); } }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; gap: 34px; align-content: start; padding: 28px 0 40px; width: min(520px, 100% - 40px); }
+    .brand { margin-bottom: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main id="page">
+  <section>
+    <p class="brand">EASY <b>PITCH</b></p>
+
+    <div class="ask">
+      <h1>Feliz navidad 🎄 Este plugin va por mi cuenta</h1>
+      <p class="sub">EASY PITCH es un autotune sin latencia para cantar en vivo: grabas y te escuchas afinado. Déjame tu correo y te llega tu licencia.</p>
+      <form id="form" novalidate>
+        <div><label for="name">Tu nombre</label><input id="name" name="name" autocomplete="given-name" maxlength="40"></div>
+        <div><label for="email">Tu correo</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="err"></div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button id="go" type="submit">Quiero mi licencia gratis</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+      <p class="note">Tienes hasta el 31 de diciembre. Una licencia por persona, para Windows y Mac.</p>
+    </div>
+
+    <div class="done">
+      <h1 tabindex="-1" id="doneTitle">Listo, revisa tu correo</h1>
+      <p class="sub">Te mandé tu licencia a <span class="to" id="to"></span></p>
+      <ul class="steps">
+        <li>Si no la ves, mira en spam o en promociones.</li>
+        <li>Descarga el instalador de Windows o de Mac desde el correo.</li>
+        <li>Abre tu DAW, pon EASY PITCH en tu voz y pega tu licencia.</li>
+      </ul>
+      <button class="link" id="again" type="button">Me equivoqué de correo</button>
+    </div>
+
+    <div class="over">
+      <h1 id="overTitle">El regalo ya terminó</h1>
+      <p class="sub" id="overText">Se podía canjear hasta el 31 de diciembre. Gracias a todos los que lo pidieron.</p>
+    </div>
+  </section>
+
+  <section class="shot"><img src="/images/plugins/easy-pitch-voz.webp" width="970" height="690" alt="EASY PITCH: quitar ruido, quitar graves, quitar medios, brillo y compresión"></section>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var page = $('page'), form = $('form'), go = $('go'), err = $('err'), label = go.textContent;
+  function over(title, text) { page.classList.add('is-over'); if (title) $('overTitle').textContent = title; if (text) $('overText').textContent = text; }
+  if (Date.now() > Date.UTC(2027, 0, 1, 4, 59, 59)) over();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Ese correo no se ve bien. Revísalo.'; $('email').focus(); return; }
+    err.textContent = ''; go.disabled = true; go.textContent = 'Enviando tu licencia…';
+    fetch('/api/regalo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, name: $('name').value.trim(), website: form.website.value }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) {
+        if (r.ok && r.j.ok) { $('to').textContent = email; page.classList.add('is-done'); $('doneTitle').focus(); }
+        else if (r.j.code === 'sold_out') over('Ya se fueron todas', 'Se entregaron todas las licencias de regalo. Gracias por la buena onda.');
+        else if (r.j.code === 'ended') over();
+        else err.textContent = r.j.error || 'No pudimos registrarte. Intenta otra vez.';
+      })
+      .catch(function () { err.textContent = 'No hay conexión. Intenta otra vez.'; })
+      .then(function () { go.disabled = false; go.textContent = label; });
+  });
+  $('again').addEventListener('click', function () { page.classList.remove('is-done'); $('email').focus(); $('email').select(); });
+
+  var snow = $('snow'), n = window.innerWidth < 700 ? 16 : 30;
+  for (var i = 0; i < n; i++) {
+    var f = document.createElement('i'), s = 3 + Math.random() * 5, t = 14 + Math.random() * 16;
+    f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + s + 'px;height:' + s + 'px;opacity:' + (.35 + Math.random() * .5) + ';--dx:' + (Math.random() * 80 - 40) + 'px;animation-duration:' + t + 's;animation-delay:-' + (Math.random() * t) + 's';
+    snow.appendChild(f);
+  }
+})();
+</script>
+</body>
+</html>
