@@ -6,7 +6,7 @@ import { isProductOfPlugin } from './pluginRegistry.js';
 export const DRAW_NAME = 'EASY DRAW';
 export const DRAW_PRICE_USD = 27;   // precio normal
 // Oferta con fecha de fin: al pasar `until` se vuelve a cobrar el precio normal sin tocar nada. Las páginas llevan su copia en script/easy-draw-price.js.
-export const DRAW_SALE = { price: 19, until: '2026-12-25T00:00:00-05:00' }; // solo el 24-dic, hora de Perú
+export const DRAW_SALE = { price: 19, until: '2027-01-01T00:00:00-05:00' }; // hasta el 31-dic a medianoche, hora de Perú
 const saleOpen = (now, graceMs = 0) => now < Date.parse(DRAW_SALE.until) + graceMs;
 export const drawPriceNow = (now = Date.now()) => (saleOpen(now) ? DRAW_SALE.price : DRAW_PRICE_USD);
 // Precios válidos por Yape: el de ahora y, 15 minutos más, el de la oferta para quien ya estaba escribiendo su código.
