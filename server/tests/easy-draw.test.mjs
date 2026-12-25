@@ -97,7 +97,7 @@ test('PayPal: cobra 27, da UNA clave DRAW-FULL, UN correo con los dos instalador
     const m = toBuyer()[0];
     assert.equal(m.subject, '🔑 Tu licencia EASY DRAW de por vida + instaladores');
     for (const x of [r.payload.generatedLicenseKey, DRAW_WIN_URL, DRAW_MAC_URL]) assert.ok(m.html.includes(x), x);
-    assert.ok(!/Pro Tools|undefined|null/.test(m.html));
+    assert.ok(!/undefined|null/.test(m.html));
     assert.deepEqual([ledger.length, ledger[0].product, ledger[0].productId], [1, 'EASY DRAW', 5005]);
     assert.equal(db.orders.length, 1);
     assert.equal(db.orders[0].product_id, 5005);
@@ -213,4 +213,10 @@ test('los links del modal y del panel son los mismos que manda el correo', async
         const t = fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
         for (const u of [DRAW_WIN_URL, DRAW_MAC_URL]) assert.ok(t.includes(u), f + ' ' + u);
     }
+});
+
+test('el correo de compra lleva el manual de Pro Tools', async () => {
+    const { drawDeliveryEmail, DRAW_PROTOOLS_URL } = await import('../src/shared/config/easyDrawDelivery.js');
+    const { html } = drawDeliveryEmail({ serialKey: 'DRAW-FULL-AAAA1111-BBBB2222' });
+    assert.ok(html.includes(DRAW_PROTOOLS_URL) && html.includes('¿Usas Pro Tools?'));
 });
