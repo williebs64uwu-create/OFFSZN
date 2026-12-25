@@ -13,6 +13,7 @@ export const drawPriceNow = (now = Date.now()) => (saleOpen(now) ? DRAW_SALE.pri
 export const drawYapePrices = (now = Date.now()) => (!saleOpen(now) && saleOpen(now, 15 * 60000) ? [DRAW_PRICE_USD, DRAW_SALE.price] : [drawPriceNow(now)]);
 export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1kEDSk0LGWlRry2tYmRjLGpVZX6O733HP/view?usp=sharing';     // ZIP con EASY_DRAW_Setup_0.1.0.exe y su LEEME
 export const DRAW_MAC_URL = process.env.EASYDRAW_MAC_DOWNLOAD_URL || 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing'; // EASY_DRAW_Mac_0.1.0.pkg
+export const DRAW_PROTOOLS_URL = 'https://drive.google.com/file/d/1i37T0deKjekqo_iHkj2v2s3xEF41HRBr/view?usp=sharing'; // manual en PDF para usarlo en Pro Tools
 export const DRAW_DOWNLOADS = { win: DRAW_WIN_URL, mac: DRAW_MAC_URL, macLabel: 'macOS (.pkg)' };
 
 export const isDrawProduct = (id) => isProductOfPlugin('easy-draw', { id });
@@ -48,6 +49,7 @@ ${li('Pega tu clave cuando EASY DRAW te la pida.')}
 ${li('Graba o carga tu voz, dale a EN VIVO y dibuja las zonas con los efectos.')}
 </ol>
 <p style="margin:0 0 18px;color:#55555c">¿No te aparece en tu DAW? Reinicia tu computadora y abre tu DAW otra vez.</p>
+<p style="margin:0 0 18px;color:#55555c">¿Usas Pro Tools? Aquí está el <a href="${esc(DRAW_PROTOOLS_URL)}" style="color:#18181a;font-weight:700">manual en PDF</a>, para Windows y Mac.</p>
 <p style="margin:0"><a href="https://wa.me/51993525005" style="color:#18181a;font-weight:700">¿Dudas? Escríbele a Willie por WhatsApp</a></p>
 </td></tr></table>
 <p style="margin:18px 0 0;font-size:12px;color:#8a8a90">Te llegó este correo porque compraste EASY DRAW en OFFSZN.</p>
