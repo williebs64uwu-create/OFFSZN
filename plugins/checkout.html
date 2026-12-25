@@ -1034,7 +1034,7 @@
     </div>
 </div>
 
-<script src="/script/easy-draw-price.js?v=20261224"></script>
+<script src="/script/easy-draw-price.js?v=20261224b"></script>
 <script>
     // EASY DRAW: cambia los textos de STAR CHAIN antes de que se vea la página
     if (window.CHECKOUT_DRAW) (function () {
@@ -1046,7 +1046,7 @@
         set('.product-title', 'EASY DRAW');
         document.getElementById('cardPlanCuotas').style.display = 'none';
         document.querySelector('.plan-badge-rec').style.display = 'none';
-        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); tag[0].textContent = '$40.00'; tag[1].textContent = '$' + window.EASY_DRAW_PRICE.now().toFixed(2);
+        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); tag[0].textContent = '$' + window.EASY_DRAW_PRICE.before().toFixed(2); tag[1].textContent = '$' + window.EASY_DRAW_PRICE.now().toFixed(2);
         const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
         document.querySelector('.perks-list').innerHTML = li('<strong>Licencia de por vida</strong> de EASY DRAW para 2 computadoras.')
             + li('<strong>9 efectos de voz</strong> que dibujas sobre la onda.')
@@ -1224,7 +1224,8 @@ window.polarDesign = (function () {
     // Al terminar la oferta de EASY DRAW, la página abierta pasa sola al precio normal (sin recargar, por si hay un pago en curso)
     if (DRAW) window.EASY_DRAW_PRICE.onEnd(() => {
         FULL_USD = window.EASY_DRAW_PRICE.now(); drawPen = null;
-        document.querySelectorAll('#cardPlanFull .plan-price-tag span')[1].textContent = '$' + FULL_USD.toFixed(2);
+        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span');
+        tag[0].textContent = '$' + window.EASY_DRAW_PRICE.before().toFixed(2); tag[1].textContent = '$' + FULL_USD.toFixed(2);
         recalculateTotals();
     });
     function showDrawYapePrice() {

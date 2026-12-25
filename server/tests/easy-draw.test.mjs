@@ -174,7 +174,7 @@ test('Yape: muestra y cobra los mismos soles, entrega clave DRAW, los dos instal
     assert.equal((await pay({ customPrice: 5 })).status, 400);
 });
 
-test('oferta de un día: cobra 19 y entrega; al terminar vuelve sola a 27', async () => {
+test('oferta con fecha de fin: cobra 19 y entrega; al terminar vuelve sola a 27', async () => {
     const quote = (price) => call(quoteYape, {}, { query: { productId: '5005', price } });
     at(END - 1000);
     const r = await buy({ ...draw, customPrice: 5 });
@@ -199,8 +199,12 @@ test('las páginas muestran el mismo precio y la misma fecha que cobra el servid
     new Function('window', fs.readFileSync(new URL('../../script/easy-draw-price.js', import.meta.url), 'utf8'))(window);
     const p = window.EASY_DRAW_PRICE;
     assert.deepEqual([p.regular, p.sale.price, p.sale.until], [DRAW_PRICE_USD, DRAW_SALE.price, DRAW_SALE.until]);
-    at(END - 1); assert.equal(p.now(), 19);
-    at(END); assert.equal(p.now(), 27);
+    const look = () => [p.now(), p.before(), p.banner()?.theme];
+    const midnight = Date.parse('2026-12-25T00:00:00-05:00');
+    at(midnight - 1); assert.deepEqual(look(), [19, 27, 'navidad']);
+    at(midnight); assert.deepEqual(look(), [19, 27, 'nuevo']);
+    at(END - 1); assert.deepEqual(look(), [19, 27, 'nuevo']);
+    at(END); assert.deepEqual(look(), [27, 40, undefined]);
 });
 
 test('los links del modal y del panel son los mismos que manda el correo', async () => {
