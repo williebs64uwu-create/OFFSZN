@@ -179,7 +179,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 @media(max-width:760px){#buybar.on{display:flex}}
 
 
-html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -211,7 +210,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   </div>
 </nav>
 
-<header class="band hero" id="top">
+<header class="band hero">
   <div class="wrap">
     <div>
       <div class="chips"><span class="chip y">Nuevo</span><span class="chip">VST3 · AU</span></div>
@@ -356,7 +355,6 @@ if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',vc
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
 let PRICE = window.EASY_DRAW_PRICE.now(); // precio en USD: se cambia en /script/easy-draw-price.js
@@ -446,21 +444,14 @@ outObs.observe(track);
 setIdx(0);
 
 /* "Probar cómo suena": baja a los videos y pone el primero con audio */
-let lenis=null;
-function toVideos(e){e.preventDefault(); if(lenis) lenis.scrollTo('#videos',{offset:-62}); else $('videos').scrollIntoView({behavior:'smooth'}); go(0,true);}
+function toVideos(e){e.preventDefault(); $('videos').scrollIntoView({behavior:'smooth'}); go(0,true);}
 $('listen').addEventListener('click',toVideos);
 $('listen2').addEventListener('click',toVideos);
 
-/* movimiento: Lenis (scroll suave) + GSAP (entradas suaves) */
+/* movimiento: GSAP (entradas suaves). El scroll es el normal del navegador */
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-if (!calm && window.gsap && window.ScrollTrigger && window.Lenis){
+if (!calm && window.gsap && window.ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
-  lenis = new Lenis({lerp:0.09, smoothWheel:true, wheelMultiplier:1});
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t=>lenis.raf(t*1000));
-  gsap.ticker.lagSmoothing(0);
-  document.querySelectorAll('a[href^="#"]').forEach(a=>{ if(a.id==='listen'||a.id==='listen2')return; a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href')); if(!t)return; e.preventDefault(); lenis.scrollTo(t,{offset:-62});}); });
-
   const ease='power3.out';
   gsap.timeline({defaults:{ease,duration:.9}})
     .from('.hero .chips, .hero h1, .hero .lead, .hero .ctas',{y:30,opacity:0,stagger:.09})
