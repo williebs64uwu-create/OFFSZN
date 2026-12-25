@@ -44,14 +44,30 @@
   .link { background: none; height: auto; margin: 0; padding: 4px 0; color: var(--deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .shot { position: relative; }
   .shot img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 30px 60px -28px rgba(23, 25, 29, .35); }
+  /* Oferta de EASY DRAW: solo se ve cuando el regalo ya se pidió */
+  .offer { display: none; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }
+  .is-done .offer { display: block; }
+  .is-done .shot { display: none; }
+  .offer img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .offer h2 { margin: 20px 0 8px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -.5px; text-wrap: balance; }
+  .offer p { color: var(--ink2); }
+  .offer .price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 16px 0 14px; }
+  .offer .price b { font-size: 36px; line-height: 1; letter-spacing: -1px; color: var(--ink); }
+  .offer .price span { font-size: 15px; }
+  .offer .buy { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 16px; border-radius: 13px; background: var(--deep); color: #fff; font-weight: 700; text-align: center; text-decoration: none; transition: transform .12s ease-out; }
+  .offer .buy:active { transform: scale(.985); }
+  .offer a:focus-visible { outline: 3px solid rgba(245, 56, 159, .45); outline-offset: 2px; }
+  .offer .hear { display: block; padding: 12px 0; margin-top: 4px; color: var(--deep); font-weight: 600; text-align: center; text-underline-offset: 3px; }
+  .offer .calm { font-size: 14.5px; text-align: center; }
   .snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
   .snow i { position: absolute; top: -14px; border-radius: 50%; background: #c9cdd6; will-change: transform; animation: fall linear infinite; }
   @keyframes fall { from { transform: translate3d(0, -4vh, 0); } to { transform: translate3d(var(--dx), 106vh, 0); } }
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; gap: 34px; align-content: start; padding: 28px 0 40px; width: min(520px, 100% - 40px); }
     .brand { margin-bottom: 22px; }
+    .offer { padding: 18px; }
   }
-  @media (prefers-reduced-motion: reduce) { .snow { display: none; } button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } button, .offer .buy { transition: none; } }
 </style>
 </head>
 <body>
@@ -91,7 +107,18 @@
   </section>
 
   <section class="shot"><img src="/images/plugins/easy-pitch-voz.webp" width="970" height="690" alt="EASY PITCH: quitar graves, brillo, stereo y efecto"></section>
+
+  <section class="offer" aria-labelledby="offerTitle">
+    <img src="/plugins/easy-draw/ui.webp" width="874" height="585" loading="lazy" alt="EASY DRAW: efectos dibujados sobre la onda de una voz">
+    <h2 id="offerTitle">Tu voz ya va a sonar afinada. ¿Y los efectos?</h2>
+    <p>Con EASY DRAW dibujas el reverse, el stutter o el throw justo sobre la palabra, y arrastras el audio listo a tu DAW.</p>
+    <p class="price"><b id="drawNow">$19</b> <s id="drawBefore">$27</s> <span id="drawTerms">un solo pago, hasta el 31 de diciembre</span></p>
+    <a class="buy" id="drawBuy" href="/plugins/checkout.html?plugin=easy-draw&amp;tier=full&amp;utm_source=regalo-easy-pitch&amp;utm_medium=pagina-gracias&amp;utm_campaign=navidad-2026">Quiero EASY DRAW por $19</a>
+    <a class="hear" href="/plugins/easy-draw#videos" target="_blank" rel="noopener">Escuchar cómo suena</a>
+    <p class="calm">Tu regalo ya va en camino, compres o no.</p>
+  </section>
 </main>
+<script src="/script/easy-draw-price.js?v=20261224b"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -116,6 +143,15 @@
       .then(function () { go.disabled = false; go.textContent = label; });
   });
   $('again').addEventListener('click', function () { page.classList.remove('is-done'); $('email').focus(); $('email').select(); });
+
+  // Precio de EASY DRAW: sale de script/easy-draw-price.js, igual que en su página y en el checkout
+  var P = window.EASY_DRAW_PRICE;
+  function price() {
+    $('drawNow').textContent = '$' + P.now(); $('drawBefore').hidden = !P.onSale(); $('drawBefore').textContent = '$' + P.before();
+    $('drawTerms').textContent = P.onSale() ? 'un solo pago, hasta el 31 de diciembre' : 'un solo pago';
+    $('drawBuy').textContent = 'Quiero EASY DRAW por $' + P.now();
+  }
+  if (P) { price(); P.onEnd(price); }
 
   var snow = $('snow'), n = window.innerWidth < 700 ? 16 : 30;
   for (var i = 0; i < n; i++) {
