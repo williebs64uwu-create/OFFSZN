@@ -2,7 +2,6 @@
 //   node --test --test-force-exit --experimental-test-module-mocks tests/gift.test.mjs
 import test, { mock, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-process.env.NAVIDAD_MAX = '3';
 process.env.OFFSZN_VARIABLE_PANEL = 'clave-de-prueba-larga-123';
 let db, seq, failLicense, failMail; const mails = [];
 const from = (t) => {
@@ -36,6 +35,8 @@ const from = (t) => {
 mock.module('../src/infrastructure/database/connection.js', { namedExports: { supabase: { from } } });
 mock.module('../src/shared/utils/mailer.js', { namedExports: { sendOffsznEmail: async (m) => { if (failMail) throw new Error('Brevo caído'); mails.push(m); } } });
 const { claimGift, adminListGifts, normalizeGiftEmail, giftEmail, GIFT } = await import('../src/infrastructure/http/controllers/GiftController.js');
+assert.equal(GIFT.max, 1000); // tope real de la campaña
+GIFT.max = 3; // para probar el tope sin crear mil pedidos
 const call = async (body, fn = claimGift, headers = {}) => { let code = 200, json; await fn({ body, headers }, { status(c) { code = c; return this; }, json(j) { json = j; return this; } }); return { code, json }; };
 beforeEach(() => { db = {}; seq = 1; failLicense = failMail = false; mails.length = 0; });
 
