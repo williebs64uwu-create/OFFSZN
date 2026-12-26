@@ -52,9 +52,9 @@ export const financeSaveBank = async (req, res) => {
     try { return res.json({ ok: true, bank: await saveBank({ pen: req.body?.pen, asOf: req.body?.asOf }) }); } catch (e) { return fail(res, e); }
 };
 
-// PUT /admin/finance/yape { pen, asOf } → SALDO YAPE (dato de control, no es venta)
+// PUT /admin/finance/yape { pen, asOf } o { parts: { ligo, binance, yape }, asOf } → SALDO YAPE (dato de control, no es venta)
 export const financeSaveYape = async (req, res) => {
-    try { return res.json({ ok: true, yape: await saveYapeBalance({ pen: req.body?.pen, asOf: req.body?.asOf }) }); } catch (e) { return fail(res, e); }
+    try { return res.json({ ok: true, yape: await saveYapeBalance({ pen: req.body?.pen, asOf: req.body?.asOf, parts: req.body?.parts }) }); } catch (e) { return fail(res, e); }
 };
 
 // POST /admin/finance/paypal-withdrawals { usd, fee, rate, pen, date, note } · DELETE /admin/finance/paypal-withdrawals/:id

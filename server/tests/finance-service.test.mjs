@@ -165,3 +165,16 @@ test('pesos argentinos: se puede confirmar solo una parte de los pagos', async (
     await svc.settleArs({ label: 'Depósito de Sayko', pen: 70, ref: 'OP-9', ids: [idA] });
     assert.deepEqual(T('finance_income').map((r) => [r.ref, r.status]), [['A', 'confirmed'], ['B', 'pending_review']]);
 });
+
+test('Yape repartido en Ligo, Binance y Yape: el total es la suma y el panel cuadra con el dinero en mano', async () => {
+    reset();
+    const v = await svc.saveYapeBalance({ parts: { ligo: '522', binance: 480, yape: '7.34' }, asOf: '2026-12-25' });
+    assert.deepEqual([v.pen, v.parts], [1009.34, { ligo: 522, binance: 480, yape: 7.34 }]);
+    T('finance_settings').length = 0; // la base de prueba no reemplaza la fila
+    const solo = await svc.saveYapeBalance({ pen: '100', parts: { ligo: '', binance: '', yape: '' }, asOf: '2026-12-25' });
+    assert.deepEqual([solo.pen, solo.parts], [100, undefined]); // sin reparto se guarda solo el total
+    await assert.rejects(svc.saveYapeBalance({ parts: { ligo: -1 } }), /cada saldo/);
+    await assert.rejects(svc.saveYapeBalance({ pen: '' }), /saldo de Yape/); // vacío no es cero
+    const d = await svc.monthData('2026-12');
+    assert.equal(d.hand.pen, Math.round((d.live.yape.now + d.hand.paypalPen) * 100) / 100);
+});

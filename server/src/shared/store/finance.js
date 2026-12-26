@@ -205,14 +205,20 @@ export function byDay(rows = [], rate = PAYPAL_WITHDRAW_DEFAULT.rate) {
 // SALDO YAPE y BANCO son fotos que tú anotas (con su fecha y hora). Desde esa foto, lo nuevo se suma o se resta solo:
 //   Yape  = foto + cobros en soles nuevos (Yape, Binance, pesos ya confirmados) + retiros de PayPal que llegaron a Yape/Ligo − gastos nuevos − envíos al banco nuevos (con su comisión)
 //   Banco = foto + envíos al banco nuevos + retiros de PayPal que fueron directo al banco
+// Un gasto anotado por adelantado (con fecha de mañana o después) no baja el saldo hasta que llega ese día: mientras tanto sale en "upcoming".
 // Lo que ya pasó antes de la foto no se vuelve a contar. Sin hora guardada, la foto vale hasta el final de su día (hora de Lima).
 const endOfDayLima = (date) => (date ? Date.parse(`${date}T23:59:59-05:00`) : 0);
 const snapAt = (snap) => (snap && snap.at && !Number.isNaN(Date.parse(snap.at)) ? Date.parse(snap.at) : endOfDayLima(snap && snap.as_of));
-export function liveBalances({ income = [], expenses = [], transfers = [], withdrawals = [], yape = null, bank = null } = {}) {
+export function liveBalances({ income = [], expenses = [], transfers = [], withdrawals = [], yape = null, bank = null, now = Date.now() } = {}) {
     const afterYape = snapAt(yape); const afterBank = snapAt(bank);
     const newer = (t, since) => (t.at ? Date.parse(t.at) > since : endOfDayLima(t.date) > since);
     const sales = solesPocket(income.filter((r) => r.occurred_at && Date.parse(r.occurred_at) > afterYape));
-    const spentNew = r2(expenses.filter((e) => e.created_at && Date.parse(e.created_at) > afterYape).reduce((a, e) => a + (num(e.amount_pen) || 0), 0));
+    // El gasto sale del saldo cuando se anota o, si es por adelantado, al empezar su día (hora de Lima)
+    const leavesAt = (e) => Math.max(Date.parse(e.created_at), e.spent_at ? Date.parse(`${String(e.spent_at).slice(0, 10)}T00:00:00-05:00`) : 0);
+    const newSpending = expenses.filter((e) => e.created_at && leavesAt(e) > afterYape);
+    const total = (list) => r2(list.reduce((a, e) => a + (num(e.amount_pen) || 0), 0));
+    const upcoming = newSpending.filter((e) => leavesAt(e) > now && leavesAt(e) > Date.parse(e.created_at));
+    const spentNew = total(newSpending.filter((e) => !upcoming.includes(e)));
     // Un envío al banco puede tener comisión: de Yape/Ligo sale lo enviado MÁS la comisión; al banco llega solo lo enviado.
     const sentYape = r2(transfers.filter((t) => newer(t, afterYape)).reduce((a, t) => a + (num(t.pen) || 0) + (num(t.fee) || 0), 0));
     const sentBank = r2(transfers.filter((t) => newer(t, afterBank)).reduce((a, t) => a + (num(t.pen) || 0), 0));
@@ -222,7 +228,7 @@ export function liveBalances({ income = [], expenses = [], transfers = [], withd
     const wBank = r2((withdrawals || []).filter((t) => !toYape(t) && newer(t, afterBank)).reduce((a, t) => a + (num(t.pen) || 0), 0));
     const hasYape = yape && num(yape.pen) !== null;
     return {
-        yape: { base: hasYape ? num(yape.pen) : null, newSales: sales.netPen, newFromPaypal: wYape, newSpent: spentNew, newSent: sentYape, now: hasYape ? r2(num(yape.pen) + sales.netPen + wYape - spentNew - sentYape) : null },
+        yape: { base: hasYape ? num(yape.pen) : null, newSales: sales.netPen, newFromPaypal: wYape, newSpent: spentNew, upcomingPen: total(upcoming), upcoming: upcoming.map((e) => ({ date: String(e.spent_at).slice(0, 10), pen: num(e.amount_pen) || 0, category: e.category || null, note: e.note || null })), newSent: sentYape, now: hasYape ? r2(num(yape.pen) + sales.netPen + wYape - spentNew - sentYape) : null },
         bank: { base: num(bank && bank.pen) ?? 0, newSent: r2(sentBank + wBank), newFromPaypal: wBank, now: r2((num(bank && bank.pen) ?? 0) + sentBank + wBank) }
     };
 }

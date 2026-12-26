@@ -70,8 +70,8 @@ export function renderWeeklyEmail(data) {
   <div style="font-size:26px;font-weight:800;margin-top:4px">Así vas, Willie 👋</div>
   <div style="font-size:14px;color:#6b7280;margin-top:2px">${esc(data.rangeText)}</div></td></tr>
  <tr><td>
-  ${card(`${label('💰 Dinero para depositar')}${big(pen(data.available), '#16a34a')}<div style="font-size:13px;color:#6b7280;margin-top:8px">Yape ${pen(data.yape)} + PayPal cambiado a soles ${pen(data.paypalNowPen)} (ya con el costo del retiro).</div>`, '#f0fdf4', '#bbf7d0')}
-  ${card(`${label('Dinero del mes total')}${big(pen(data.monthTotal))}<div style="font-size:13px;color:#6b7280;margin-top:8px">${pen(data.available)} para depositar + ${pen(data.sentToBank)} que ya llegó al banco este mes.</div>`)}
+  ${card(`${label('Dinero en mano')}${big(pen(data.available), '#16a34a')}<div style="font-size:13px;color:#6b7280;margin-top:8px">Yape ${pen(data.yape)} + PayPal cambiado a soles ${pen(data.paypalNowPen)} (al cambio de hoy, antes de retirarlo).</div>`, '#f0fdf4', '#bbf7d0')}
+  ${card(`${label('Dinero del mes total')}${big(pen(data.monthTotal))}<div style="font-size:13px;color:#6b7280;margin-top:8px">${pen(data.available)} en mano + ${pen(data.sentToBank)} que ya llegó al banco este mes.</div>`)}
   ${card(`${label('Esta semana')}${big(pen0(week.pen))}<div style="font-size:14px;margin-top:8px">${compare}</div>
    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px"><tr>
     <td width="33%" style="font-size:13px;color:#6b7280">Ventas<br><b style="font-size:18px;color:#0f1115">${week.count}</b></td>
@@ -95,5 +95,5 @@ export function renderWeeklyEmail(data) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:6px 0 18px"><a href="${esc(data.crmUrl)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:12px">Abrir mi panel</a></td></tr></table>
   <div style="font-size:12px;color:#9ca3af;text-align:center;line-height:1.5">Las cifras salen de lo que registraste en el panel. Los dólares se pasan a soles con el cambio de PayPal (aprox.). Los pagos en pesos argentinos no suman hasta que llegue el depósito.</div>
  </td></tr></table></td></tr></table></body></html>`;
-    return { subject: `Tu semana en OFFSZN: ${pen0(week.pen)} · para depositar ${pen0(data.available)}`, html };
+    return { subject: `Tu semana en OFFSZN: ${pen0(week.pen)} · en mano ${pen0(data.available)}`, html };
 }

@@ -20,7 +20,7 @@ export async function collectWeeklyData(now = Date.now()) {
     const week = weekStats(rows.data || [], rate, now, METHOD_LABEL);
     const pp = d.pockets.paypal; const live = d.live;
     const yape = d.settings.yape && d.settings.yape.pen !== null && d.settings.yape.pen !== undefined ? live.yape.now : 0;
-    const available = yape + pp.nowPen;
+    const available = yape + d.hand.paypalPen; // dinero en mano, igual que en el panel
     const dayOfMonth = Number(new Date(now - 5 * 3600000).toISOString().slice(8, 10));
     const [y, m] = month.split('-').map(Number);
     const stub = (d.goal && d.goal.stubDays) || 0; // el primer mes también cuenta los días desde el inicio del conteo (31 oct)
@@ -29,7 +29,7 @@ export async function collectWeeklyData(now = Date.now()) {
     return {
         rangeText: `Del ${fmt(now - 6 * 86400000)} al ${fmt(now)}`, monthLabel: `${MONTHS[m - 1]} ${y}`,
         available, monthTotal: available + (Number(d.transfersPen) || 0) + (Number(d.withdrawalsBankPen) || 0), sentToBank: (Number(d.transfersPen) || 0) + (Number(d.withdrawalsBankPen) || 0),
-        bank: live.bank.now, yape, paypalUsd: pp.balanceUsd, paypalNowPen: pp.nowPen, paypalProgress: pp.progress, paypalRemainingUsd: pp.remainingUsd, paypalThreshold: pp.threshold,
+        bank: live.bank.now, yape, paypalUsd: pp.balanceUsd, paypalNowPen: d.hand.paypalPen, paypalProgress: pp.progress, paypalRemainingUsd: pp.remainingUsd, paypalThreshold: pp.threshold,
         goal: d.goal, projection, week, pending: d.income.filter((r) => r.kind === 'Por revisar').length + (d.pendingArs || []).length, crmUrl: CRM_URL
     };
 }
