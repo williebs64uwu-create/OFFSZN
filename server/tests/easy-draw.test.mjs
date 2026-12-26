@@ -207,6 +207,20 @@ test('las páginas muestran el mismo precio y la misma fecha que cobra el servid
     at(END); assert.deepEqual(look(), [27, 40, undefined]);
 });
 
+test('la página en inglés tiene lo mismo que la española y lleva al pago en inglés', async () => {
+    const fs = await import('node:fs');
+    const read = (f) => fs.readFileSync(new URL('../../plugins/' + f, import.meta.url), 'utf8');
+    const es = read('easy-draw.html'), en = read('easy-draw-en.html');
+    const n = (t, re) => (t.match(re) || []).length;
+    for (const re of [/<section/g, /<details>/g, /class="chip/g, /<li>/g, /class="btn/g, /<script/g]) assert.equal(n(en, re), n(es, re), String(re));
+    const buy = (t) => t.match(/href="\/plugins\/checkout\.html[^"]*/g);
+    assert.deepEqual(buy(en), buy(es).map((h) => h + '&amp;lang=en'));
+    const css = (t) => t.slice(t.indexOf('<style>'), t.indexOf('</style>'));
+    assert.equal(css(en), css(es));
+    for (const t of [es, en]) for (const l of ['easy-draw"', 'easy-draw-en"']) assert.ok(t.includes('href="/plugins/' + l), l);
+    assert.ok(!/AAX/i.test(en));
+});
+
 test('los links del modal y del panel son los mismos que manda el correo', async () => {
     const fs = await import('node:fs');
     for (const f of ['script/plugin-checkout.js', 'owner/licencias.html']) {
