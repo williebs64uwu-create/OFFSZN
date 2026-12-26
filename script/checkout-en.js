@@ -90,7 +90,7 @@
     document.querySelectorAll('.back-nav').forEach((a) => { a.href = '/plugins/easy-draw-en'; });
     // Yape (Perú) y Mercado Pago (Argentina) solo sirven con cuentas de esos países
     const st = document.createElement('style');
-    st.textContent = '#btnYapeNow,#btnActionMp{display:none!important}';
+    st.textContent = '#btnYapeNow,#btnActionMp{display:none!important}@media(max-width:860px){.checkout-container{align-content:start;justify-content:flex-start}.checkout-right-col{flex:0 0 auto}}';
     document.head.appendChild(st);
     const say = window.alert.bind(window);
     window.alert = (m) => say(tr(String(m)));
