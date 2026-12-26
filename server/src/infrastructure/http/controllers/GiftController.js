@@ -12,7 +12,7 @@ export const GIFT = {
     plugin: 'Easy Pitch',
     prefix: 'PITCH',
     endsAt: Date.parse('2027-01-01T04:59:59Z'),   // 31 de diciembre, 23:59 en Perú
-    max: Number.parseInt(process.env.NAVIDAD_MAX, 10) || 150,
+    max: 1000,
     win: 'https://drive.google.com/file/d/1eGO6bAmFbtDp0x1497xCbbHKt03mnwTd/view?usp=sharing',
     mac: 'https://drive.google.com/file/d/1UobiRR3G0gZUH13g9rWLWtLUGHY2T5ae/view?usp=sharing'
 };
