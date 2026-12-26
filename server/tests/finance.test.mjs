@@ -179,6 +179,19 @@ test('Saldos vivos: gasto nuevo baja Yape; un envío nuevo baja Yape y sube el b
     assert.equal(k.yape.newSpent, 5); assert.equal(k.yape.newSent, 200); assert.equal(k.yape.now, 82.5);
     assert.equal(k.bank.now, 27200);
 });
+test('Saldos vivos: un gasto anotado por adelantado no baja Yape hasta que llega su día', () => {
+    const claude = { amount_pen: 86, created_at: '2026-12-26T00:06:51Z', spent_at: '2026-12-26', category: 'SUSCRIPCIÓN IMPORTANTE', note: 'Claude' };
+    const comida = { amount_pen: 26, created_at: '2026-12-26T00:04:50Z', spent_at: '2026-12-25' }; // antes de la foto: ya descontada
+    const yape = { pen: 1009.34, as_of: '2026-12-25', at: '2026-12-26 00:06:50.019902+00' };
+    const hoy = liveBalances({ expenses: [claude, comida], yape, now: Date.parse('2026-12-26T00:20:00Z') }).yape; // 25-dic, 19:20 en Lima
+    assert.deepEqual([hoy.now, hoy.newSpent, hoy.upcomingPen], [1009.34, 0, 86]);
+    assert.deepEqual(hoy.upcoming, [{ date: '2026-12-26', pen: 86, category: 'SUSCRIPCIÓN IMPORTANTE', note: 'Claude' }]);
+    const manana = liveBalances({ expenses: [claude, comida], yape, now: Date.parse('2026-12-26T05:00:00Z') }).yape; // 26-dic, 00:00 en Lima
+    assert.deepEqual([manana.now, manana.newSpent, manana.upcomingPen], [923.34, 86, 0]);
+    // si vuelve a anotar el saldo antes de pagarlo, el gasto igual sale cuando llega su día
+    const refoto = { pen: 1000, as_of: '2026-12-25', at: '2026-12-26T02:00:00Z' };
+    assert.equal(liveBalances({ expenses: [claude], yape: refoto, now: Date.parse('2026-12-26T15:00:00Z') }).yape.now, 914);
+});
 test('Meta del mes: mínimo 3.500, intermedia 4.000, la mejor 5.000', () => {
     assert.equal(goalProgress(707.65).level, 'none'); assert.equal(goalProgress(707.65).missing.min, 2792.35);
     assert.equal(goalProgress(3500).level, 'min'); assert.equal(goalProgress(4200).level, 'mid'); assert.equal(goalProgress(5100).level, 'top'); assert.equal(goalProgress(9000).pct, 100);
@@ -214,7 +227,7 @@ test('Correo semanal: el HTML trae los números y escapa el texto', () => {
     const goal = { salesNetPen: 707.65, goals: { min: 3500, mid: 4000, top: 5000 }, level: 'none', pct: 14, missing: { min: 2792.35, mid: 3292.35, top: 4292.35 } };
     const { subject, html } = renderWeeklyEmail({ rangeText: 'Del 3 al 9 de noviembre', monthLabel: 'noviembre 2026', available: 736.81, monthTotal: 849.81, sentToBank: 113, bank: 27000, yape: 287.5, paypalUsd: 138.96, paypalNowPen: 449.31, paypalProgress: 0.69, paypalRemainingUsd: 61.04, paypalThreshold: 200,
         goal, projection: 5307, pending: 1, crmUrl: 'https://offszn.lat/crm', week: { pen: 705, count: 10, prevPen: 0, prevCount: 0, avgTicket: 70.5, best: { date: '2026-11-03', pen: 300 }, products: [{ name: '<b>Easy</b> Mix', pen: 300 }], methods: [{ method: 'paypal', label: 'PayPal', pen: 337.65 }] } });
-    assert.match(subject, /para depositar/); assert.match(html, /736,81|736\.81/); assert.match(html, /27,000\.00|27\.000,00|27,000/); assert.ok(!html.includes('<b>Easy</b> Mix')); assert.match(html, /&lt;b&gt;Easy/);
+    assert.match(subject, /en mano/); assert.match(html, /736,81|736\.81/); assert.match(html, /27,000\.00|27\.000,00|27,000/); assert.ok(!html.includes('<b>Easy</b> Mix')); assert.match(html, /&lt;b&gt;Easy/);
     assert.match(html, /1 pago por revisar/); assert.match(html, /Abrir mi panel/);
 });
 

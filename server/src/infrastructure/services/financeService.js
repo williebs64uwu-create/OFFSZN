@@ -39,11 +39,22 @@ export async function saveBank({ pen, asOf }) {
 }
 
 // Saldo real de Yape (lo anotas tú). Es solo un dato de control: no es una venta y no entra en el neto ni en la utilidad.
-export async function saveYapeBalance({ pen, asOf }) {
-    const amount = Number(pen);
-    if (!Number.isFinite(amount) || amount < 0 || amount > 100000000) throw Object.assign(new Error('Escribe el saldo de Yape en soles.'), { status: 400 });
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(asOf)) ? asOf : new Date().toISOString().slice(0, 10);
-    const value = { pen: Math.round(amount * 100) / 100, as_of: date, at: new Date().toISOString() };
+// Se puede anotar el total o el reparto (Ligo, Binance y Yape): si viene el reparto, el total es la suma.
+const POCKETS = ['ligo', 'binance', 'yape'];
+export async function saveYapeBalance({ pen, asOf, parts }) {
+    const bad = (message) => Object.assign(new Error(message), { status: 400 });
+    const valid = (n) => Number.isFinite(n) && n >= 0 && n <= 100000000;
+    const cents = (n) => Math.round(n * 100) / 100;
+    let split = null;
+    if (parts && typeof parts === 'object' && POCKETS.some((k) => String(parts[k] ?? '').trim() !== '')) {
+        split = {};
+        for (const k of POCKETS) { const n = Number(parts[k] || 0); if (!valid(n)) throw bad('Escribe cada saldo en soles.'); split[k] = cents(n); }
+    }
+    const amount = split ? cents(POCKETS.reduce((a, k) => a + split[k], 0)) : Number(pen);
+    if (!split && (pen === undefined || pen === null || String(pen).trim() === '')) throw bad('Escribe el saldo de Yape en soles.');
+    if (!valid(amount)) throw bad('Escribe el saldo de Yape en soles.');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(asOf)) ? asOf : new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+    const value = { pen: cents(amount), as_of: date, at: new Date().toISOString(), ...(split ? { parts: split } : {}) };
     const { error } = await supabase.from('finance_settings').upsert({ key: 'yape_balance', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
     if (error) throw error;
     return value;
@@ -182,8 +193,8 @@ export async function monthData(month) {
     const real = pockets(rows, settings.bank.pen, settings.withdraw, summary.expenses.totalPen, pk.paypal).real; // bruto vs neto real del mes
     const transfers = settings.transfers.filter((t) => String(t.date).startsWith(range.month));
     const transfersPen = Math.round(transfers.reduce((a, t) => a + Number(t.pen), 0) * 100) / 100;
-    // Gastos desde la foto del saldo de Yape (los de antes ya están descontados en ese saldo)
-    const spentAll = await supabase.from('finance_expenses').select('amount_pen, created_at').gte('created_at', settings.yape && settings.yape.as_of ? `${settings.yape.as_of}T00:00:00-05:00` : settings.startAt).limit(5000);
+    // Todos los gastos del conteo: liveBalances separa los de antes de la foto de Yape (ya descontados) y los anotados por adelantado
+    const spentAll = await supabase.from('finance_expenses').select('amount_pen, created_at, spent_at, category, note').gte('created_at', settings.startAt).limit(5000);
     if (spentAll.error) throw spentAll.error;
     const live = liveBalances({ income: all.data || [], expenses: spentAll.data || [], transfers: settings.transfers, withdrawals: settings.withdrawals, yape: settings.yape, bank: settings.bank });
     const withdrawals = settings.withdrawals.filter((t) => String(t.date).startsWith(range.month));
@@ -197,10 +208,13 @@ export async function monthData(month) {
     const goalRows = (all.data || []).filter((r) => Date.parse(r.occurred_at) >= Date.parse(gw.from) && Date.parse(r.occurred_at) < Date.parse(gw.to));
     const mn = monthNet(goalRows, pk.paypal, settings.withdraw);
     const goal = gw.skip ? null : { ...goalProgress(mn.netPen, settings.goals), sentToBankPen: Math.round((transfersPen + withdrawalsBankPen) * 100) / 100, paypalPen: mn.paypalPen, solesPen: mn.solesPen, from: gw.from, stubDays: gw.stubDays, byDay: byDay(goalRows, settings.withdraw.rate) };
+    // Dinero en mano: Yape, Ligo y Binance + los dólares de PayPal al cambio (el costo del retiro solo existe si retiras)
+    const paypalPen = Math.round(pk.paypal.balanceUsd * settings.withdraw.rate * 100) / 100;
+    const hand = { paypalPen, pen: live.yape.now === null ? null : Math.round((live.yape.now + paypalPen) * 100) / 100 };
     const reconcile = !gw.skip && range.month === currentMonth()
-        ? cuadre({ netPen: mn.netPen, paypalPen: mn.paypalPen, solesPen: mn.solesPen, yapeNow: live.yape.now, paypalNowPen: pk.paypal.nowPen, sentPen: transfersPen, withdrawnPen: withdrawalsPen, withdrawnYapePen: withdrawalsYapePen })
+        ? cuadre({ netPen: mn.netPen, paypalPen: mn.paypalPen, solesPen: mn.solesPen, yapeNow: live.yape.now, paypalNowPen: paypalPen, sentPen: transfersPen, withdrawnPen: withdrawalsPen, withdrawnYapePen: withdrawalsYapePen })
         : null;
-    return { settings, month: range.month, income: rows, transfers, transfersPen, withdrawals, withdrawalsPen, withdrawalsYapePen, withdrawalsBankPen, live, goal, reconcile, expenses: spent.data || [], pendingArs, summary, pockets: { ...pk, real }, byDay: byDay(rows, settings.withdraw.rate) };
+    return { settings, month: range.month, income: rows, transfers, transfersPen, withdrawals, withdrawalsPen, withdrawalsYapePen, withdrawalsBankPen, live, hand, goal, reconcile, expenses: spent.data || [], pendingArs, summary, pockets: { ...pk, real }, byDay: byDay(rows, settings.withdraw.rate) };
 }
 
 // Ingresos desde el inicio del conteo (los usa el Resumen del CRM).

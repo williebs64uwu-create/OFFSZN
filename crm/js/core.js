@@ -219,6 +219,42 @@
         if (e.key === 'Escape') { C.palette.close(); C.sheet.close(); $('#sidebar').classList.remove('is-open'); $('#scrim').classList.remove('is-open'); }
     });
 
+    // ── Cifras que cambian ───────────────────────────────────────────────────
+    // Un texto con data-n="nombre" recuerda lo que decía. Si al volver a dibujar dice otra cosa, los dígitos que cambian ruedan
+    // y los demás se quedan quietos (idea de Torph, feralui.dev/torph). Los lectores de pantalla leen siempre el texto final.
+    const shown = new Map();
+    const EASE = 'cubic-bezier(0.19, 1, 0.22, 1)';
+    const isDigit = (c) => c >= '0' && c <= '9';
+    const span = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const roll = (el, from, to, up) => {
+        const shift = from.length - to.length; // se comparan desde la derecha: unidades con unidades
+        const box = span('span', 'roll'); box.setAttribute('aria-hidden', 'true');
+        const moves = [];
+        [...to].forEach((c, i) => {
+            const old = from[i + shift] || '';
+            if (isDigit(c) && isDigit(old) && old !== c) {
+                const slot = span('span', 'roll__slot'); const a = span('i', '', old); const b = span('i', '', c);
+                slot.append(a, b); box.append(slot);
+                moves.push([a, [{ transform: 'none' }, { transform: `translateY(${up ? -100 : 100}%)` }], i], [b, [{ transform: `translateY(${up ? 100 : -100}%)` }, { transform: 'none' }], i]);
+                return;
+            }
+            const same = span('span', 'roll__c', c); box.append(same);
+            if (old !== c) moves.push([same, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], i]);
+        });
+        el.replaceChildren(span('span', 'sr', to), box);
+        Promise.all(moves.map(([node, frames, i]) => node.animate(frames, { duration: 520, delay: i * 14, easing: EASE, fill: 'both' }).finished))
+            .then(() => { if (box.isConnected) el.textContent = to; }).catch(() => { /* se volvió a dibujar */ });
+    };
+    C.morph = (root) => {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const value = (t) => Number(t.replace(/[^0-9.]/g, ''));
+        $$('[data-n]', root).forEach((el) => {
+            const key = el.dataset.n; const to = el.textContent; const from = shown.get(key); shown.set(key, to);
+            if (still || from === undefined || from === to || !el.animate) return;
+            roll(el, from, to, !(value(to) < value(from)));
+        });
+    };
+
     // ── Router por hash ──────────────────────────────────────────────────────
     C.go = (page) => { location.hash = `#/${page}`; };
     C.route = async () => {
@@ -228,11 +264,19 @@
         $$('.nav a').forEach((a) => a.classList.toggle('is-active', a.dataset.page === (C.pages[page] ? page : 'dashboard')));
         $('#sidebar').classList.remove('is-open'); $('#scrim').classList.remove('is-open');
         const view = $('#view');
+        // Recargar la misma pantalla (cambiar de mes, guardar algo) deja lo anterior a la vista hasta que llega lo nuevo
+        const same = view.dataset.page === page && view.childElementCount > 0;
+        view.dataset.page = page;
+        const group = C.NAV.find(([, items]) => items.some(([k]) => k === page));
+        const item = group ? group[1].find(([k]) => k === page)[1] : 'Resumen';
+        $('#crumb').innerHTML = `<span>${group && group[0] !== 'Inicio' ? C.esc(group[0]) : ''}</span>${C.esc(item)}`;
         view.onclick = null; // cada página registra el suyo; así no se acumulan
-        view.innerHTML = '<div class="stack"><div class="skeleton" style="height:36px;width:220px"></div><div class="skeleton" style="height:120px"></div><div class="skeleton" style="height:260px"></div></div>';
+        view.classList.toggle('is-refreshing', same);
+        if (!same) view.innerHTML = '<div class="stack"><div class="skeleton" style="height:36px;width:220px"></div><div class="skeleton" style="height:120px"></div><div class="skeleton" style="height:260px"></div></div>';
         const token = (C.state.routeToken = (C.state.routeToken || 0) + 1);
         C.refreshBadges();
         try { await def.render(view, token); } catch (e) { if (token === C.state.routeToken) view.innerHTML = `<div class="alert alert--error">${C.icon('alert')}<div>${C.esc(e.message)}</div></div>`; }
+        if (token === C.state.routeToken) { view.classList.remove('is-refreshing'); C.morph(view); }
     };
     addEventListener('hashchange', C.route);
 
