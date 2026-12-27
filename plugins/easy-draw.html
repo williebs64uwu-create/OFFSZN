@@ -85,12 +85,19 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 .hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);margin-top:18px;max-width:33em}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero .chips{margin-top:22px}
-.phone{position:relative;justify-self:center;width:min(330px,100%);aspect-ratio:9/16;border-radius:32px;overflow:hidden;background:#000;box-shadow:0 0 0 8px var(--ink),0 28px 70px rgba(0,0,0,.25)}
-.phone video{width:100%;height:100%;object-fit:cover}
+.phone{position:relative;justify-self:center;width:min(480px,100%);aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#000;box-shadow:0 0 0 8px var(--ink),0 28px 70px rgba(0,0,0,.25)}
+.phone video{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.demo{display:grid;justify-items:center;gap:20px;min-width:0}
+.demo .phone{justify-self:center}
+.snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.12);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.snd:active{transform:scale(.97)}
+.snd:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.snd svg{width:17px;height:17px}
+.snd .no{display:none}.snd[aria-pressed=true] .si{display:none}.snd[aria-pressed=true] .no{display:block}
 @media(max-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,1fr)}
   .hero .ctas .btn{flex:1 1 220px}
-  .phone{width:min(260px,70vw)}
+  .phone{width:min(480px,100%)}
 }
 
 /* videos */
@@ -250,8 +257,15 @@ document.querySelectorAll('.lang a').forEach(function(a){a.href=a.getAttribute('
       </div>
       <div class="chips"><span class="chip">9 efectos de voz</span><span class="chip">Licencia de por vida</span><span class="chip">2 computadoras</span><span class="chip">Tu clave al instante</span></div>
     </div>
-    <div class="phone">
-      <video src="/plugins/easy-draw/video-1.mp4" poster="/plugins/easy-draw/poster-1.jpg" muted loop playsinline autoplay preload="metadata" aria-label="EASY DRAW en uso dentro de un DAW"></video>
+    <div class="demo">
+      <div class="phone">
+        <video id="hv" src="https://pub-6ee2d2530ccf470d8fa1759f5b749cf8.r2.dev/plugins/easy-draw/hero-3d-es-audio.mp4" poster="/plugins/easy-draw/hero-3d-es.jpg" muted loop playsinline autoplay preload="metadata" aria-label="EASY DRAW en 3D: un lápiz dibuja los efectos sobre la voz"></video>
+      </div>
+      <button type="button" class="snd" id="snd" aria-pressed="false">
+        <svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        <svg class="no" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+        <span>Activar sonido</span>
+      </button>
     </div>
   </div>
 </header>
@@ -260,7 +274,7 @@ document.querySelectorAll('.lang a').forEach(function(a){a.href=a.getAttribute('
   <div class="wrap">
     <div class="head">
       <h2 data-rv>Prueba cómo suena</h2>
-      <p class="mut">Tomas reales dentro de un DAW. Toca el video para escucharlo con audio y desliza para ver el siguiente.</p>
+      <p class="mut">Voces reales con EASY DRAW. Toca el video para escucharlo con audio y desliza para ver el siguiente.</p>
     </div>
     <div class="stage">
       <button type="button" class="arr p" id="prev" aria-label="Video anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
@@ -422,12 +436,16 @@ const FX = [
   ['DELAY','#13b5c9','Ecos a tiempo debajo de la frase, sin tapar la letra.'],
   ['REVERB','#b9b2e6','Espacio y aire solo en la palabra que tú elijas.']
 ];
+const R2='https://pub-6ee2d2530ccf470d8fa1759f5b749cf8.r2.dev/plugins/easy-draw/';
 const VIDS = [
-  ['Cinco efectos en una toma','REVERSE, DELAY, DOUBLER, TAPE y PHONE, uno tras otro.'],
-  ['STUTTER y DEMON','Con REVERSE de entrada y un freno de TAPE.'],
-  ['TAPE y DEMON','Frenas la palabra y bajas la voz donde quieres.'],
-  ['REVERSE y REVERB','Con PHONE y DELAY para cerrar la frase.'],
-  ['PHONE y STUTTER','Voz de llamada y repetición en segundos.']
+  ['Siete efectos en una voz','REVERSE, DEMON, STUTTER, DOUBLER, THROW, TAPE y PHONE.','lyanno'],
+  ['Cinco efectos en una toma','REVERSE, DELAY, DOUBLER, TAPE y PHONE, uno tras otro.','1'],
+  ['STUTTER y DEMON','Con REVERSE de entrada y un freno de TAPE.','2'],
+  ['¿Usas Pro Tools?','Se abre desde StudioVerse. Sesión ilustrativa, audio real.','protools'],
+  ['¿Usas Ableton Live?','Los mismos efectos sobre tu voz. Sesión ilustrativa, audio real.','ableton'],
+  ['TAPE y DEMON','Frenas la palabra y bajas la voz donde quieres.','3'],
+  ['REVERSE y REVERB','Con PHONE y DELAY para cerrar la frase.','4'],
+  ['PHONE y STUTTER','Voz de llamada y repetición en segundos.','5']
 ];
 const $ = id => document.getElementById(id);
 
@@ -454,14 +472,25 @@ priceObs.observe($('precio'));
 
 /* carrusel de videos: uno a la vez, audio al tocar */
 const play=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>`;
-$('track').innerHTML = VIDS.map(([t,d],i)=>`<div class="slide" aria-roledescription="video" aria-label="${i+1} de ${VIDS.length}"><div class="vbox" id="b${i}"><video id="v${i}" src="/plugins/easy-draw/video-${i+1}.mp4" poster="/plugins/easy-draw/poster-${i+1}.jpg" playsinline loop preload="${i?'none':'metadata'}"></video><button type="button" class="tap" data-i="${i}" aria-label="Escuchar el video ${i+1} con audio"><span class="pill">${play}Toca para escuchar</span></button><span class="state">Toca para pausar</span></div><h3>${t}</h3><p class="mut">${d}</p></div>`).join('');
+$('track').innerHTML = VIDS.map(([t,d,f],i)=>`<div class="slide" aria-roledescription="video" aria-label="${i+1} de ${VIDS.length}"><div class="vbox" id="b${i}"><video id="v${i}" src="${isNaN(f)?R2+f:"/plugins/easy-draw/video-"+f}.mp4" poster="/plugins/easy-draw/poster-${f}.jpg" playsinline loop preload="${i?'none':'metadata'}"></video><button type="button" class="tap" data-i="${i}" aria-label="Escuchar el video ${i+1} con audio"><span class="pill">${play}Toca para escuchar</span></button><span class="state">Toca para pausar</span></div><h3>${t}</h3><p class="mut">${d}</p></div>`).join('');
 $('dots').innerHTML = VIDS.map((v,i)=>`<button type="button" data-i="${i}" aria-label="Video ${i+1}" aria-current="${i===0}"><i></i></button>`).join('');
 const track=$('track'), vids=[...track.querySelectorAll('video')];
 let idx=0;
 function stopAll(except){vids.forEach((v,i)=>{if(i!==except){v.pause();$('b'+i).classList.remove('on');}});}
+/* video de arriba: arranca en silencio (los navegadores no dejan otra cosa) y suena al tocar */
+const hv=$('hv'), snd=$('snd');
+function heroSound(on){
+  if(on===!hv.muted) return;
+  hv.muted=!on; snd.setAttribute('aria-pressed',on); snd.querySelector('span').textContent=on?'Silenciar':'Activar sonido';
+  if(on){ stopAll(-1); hv.currentTime=0; hv.play().catch(()=>heroSound(false)); }
+}
+snd.addEventListener('click',()=>heroSound(hv.muted));
+hv.addEventListener('click',()=>heroSound(hv.muted));
+new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)heroSound(false)}),{threshold:0}).observe(hv);
 function toggle(i){
   const v=vids[i],b=$('b'+i);
   if(!v.paused){v.pause();b.classList.remove('on');return;}
+  heroSound(false);
   stopAll(i); v.muted=false; v.preload='auto';
   v.play().then(()=>b.classList.add('on')).catch(()=>{v.muted=true;v.play().then(()=>b.classList.add('on')).catch(()=>{});});
 }
@@ -502,7 +531,7 @@ if (!calm && window.gsap && window.ScrollTrigger){
   gsap.timeline({defaults:{ease,duration:.9}})
     .from('.hero .chips, .hero h1, .hero .lead, .hero .ctas',{y:30,opacity:0,stagger:.09})
     .from('.phone',{y:70,opacity:0,rotate:2.5,duration:1.1},'-=.75');
-  gsap.to('.phone',{y:-46,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.6}});
+  gsap.to('.demo',{y:-46,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.6}});
 
   gsap.utils.toArray('[data-rv]').forEach(el=>gsap.from(el,{y:40,opacity:0,duration:.9,ease,scrollTrigger:{trigger:el,start:'top 88%',once:true}}));
 
