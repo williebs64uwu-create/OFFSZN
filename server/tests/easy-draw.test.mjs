@@ -233,6 +233,7 @@ test('el correo de compra lleva el manual de Pro Tools', async () => {
     const { drawDeliveryEmail, DRAW_PROTOOLS_URL } = await import('../src/shared/config/easyDrawDelivery.js');
     const { html } = drawDeliveryEmail({ serialKey: 'DRAW-FULL-AAAA1111-BBBB2222' });
     assert.ok(html.includes(DRAW_PROTOOLS_URL) && html.includes('¿Usas Pro Tools?'));
+    assert.equal(html.split('Español / English').length - 1, 3); // las tres guías avisan que también están en inglés
 });
 
 test('el correo de compra lleva las dos guías, la clave real y los pasos en orden', async () => {
