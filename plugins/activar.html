@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Activar EASY DRAW | OFFSZN</title>
+<link rel="icon" type="image/png" href="/images/LOGO-OFFSZN.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111;--mut:#55534a;--soft:#f4f4f2;--line:#d8d6cf;--y:#ffd400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:clamp(28px,7vw,72px) max(20px,env(safe-area-inset-right,0px)) 48px max(20px,env(safe-area-inset-left,0px))}
+h1{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:850;font-size:clamp(32px,8vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+p{margin:0 0 18px;color:var(--mut)}
+[hidden]{display:none!important}
+dl{margin:26px 0;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--mut)}
+dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--y);color:var(--ink);font-weight:700;font-size:18px}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+textarea{width:100%;height:132px;margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:14px/1.45 Menlo,Consolas,monospace;word-break:break-all;resize:none}
+.err{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:#fdeceb;color:#8a1c14;font-weight:600}
+.help{margin:28px 0 0;font-size:15px}
+.help a{color:var(--ink);font-weight:700}
+ol{margin:0 0 20px;padding-left:22px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <section id="ask" hidden>
+    <h1 data-t="askTitle"></h1>
+    <p data-t="askText"></p>
+    <dl><div><dt data-t="key"></dt><dd id="key"></dd></div><div><dt data-t="pc"></dt><dd id="pc"></dd></div></dl>
+    <button class="btn" id="go" type="button" data-t="go"></button>
+  </section>
+  <section id="done" hidden>
+    <h1 data-t="doneTitle"></h1>
+    <ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+    <textarea id="code" readonly spellcheck="false"></textarea>
+    <button class="btn" id="copy" type="button" data-t="copy"></button>
+  </section>
+  <section id="none" hidden>
+    <h1 data-t="noneTitle"></h1>
+    <p data-t="noneText"></p>
+  </section>
+  <p class="err" id="err" role="alert" hidden></p>
+  <p class="help"><span data-t="help"></span> <a href="https://wa.me/51993525005" target="_blank" rel="noopener" data-t="wa"></a></p>
+</main>
+<script>
+(() => {
+  const TEXT = {
+    es: {
+      askTitle: 'Activa EASY DRAW', askText: 'Esto activa tu licencia en la computadora donde abriste el plugin, aunque ahora estés en tu celular.',
+      key: 'Tu clave', pc: 'Computadora', go: 'Activar', wait: 'Activando…',
+      doneTitle: 'Copia tu código', s1: 'Dale a “Copiar código”.', s2: 'Vuelve a EASY DRAW en tu DAW.', s3: 'Dale a “2. Pegar el código y activar”.',
+      copy: 'Copiar código', copied: 'Copiado. Vuelve a tu DAW', manual: 'Selecciona el texto y cópialo',
+      noneTitle: 'Abre esta página desde el plugin', noneText: 'En EASY DRAW dale a “¿No conecta? Actívalo por el navegador” y luego a “1. Abrir la página”. Así el código sale para tu computadora.',
+      help: '¿Te trabaste?', wa: 'Escríbele a Willie por WhatsApp',
+      e: { not_found: 'Esa clave no existe. Revísala en el correo de tu compra.', revoked: 'Esta licencia está suspendida. Escríbenos y lo vemos.', wrong_product: 'Esta clave es de otro plugin. Usa la de EASY DRAW.',
+        device_limit: 'Tu clave ya está en su máximo de computadoras. Escríbenos y te ayudamos a cambiarla.', only_full: 'Por aquí solo se activan licencias completas. Las pruebas se activan dentro del plugin.',
+        net: 'No se pudo conectar. Revisa tu internet y dale otra vez.', other: 'No se pudo activar. Dale otra vez en un minuto.' }
+    },
+    en: {
+      askTitle: 'Activate EASY DRAW', askText: 'This activates your license on the computer where you opened the plugin, even if you are on your phone now.',
+      key: 'Your key', pc: 'Computer', go: 'Activate', wait: 'Activating…',
+      doneTitle: 'Copy your code', s1: 'Click “Copy code”.', s2: 'Go back to EASY DRAW in your DAW.', s3: 'Click “2. Pegar el código y activar” (paste the code and activate).',
+      copy: 'Copy code', copied: 'Copied. Go back to your DAW', manual: 'Select the text and copy it',
+      noneTitle: 'Open this page from the plugin', noneText: 'In EASY DRAW click “¿No conecta? Actívalo por el navegador” and then “1. Abrir la página”. That way the code is made for your computer.',
+      help: 'Stuck?', wa: 'Message Willie on WhatsApp',
+      e: { not_found: 'That key does not exist. Check it in your purchase email.', revoked: 'This license is suspended. Message us and we will sort it out.', wrong_product: 'This key is for another plugin. Use the EASY DRAW one.',
+        device_limit: 'Your key is already on its maximum number of computers. Message us and we will help you move it.', only_full: 'Only full licenses can be activated here. Trials are activated inside the plugin.',
+        net: 'Could not connect. Check your internet and try again.', other: 'Could not activate. Try again in a minute.' }
+    }
+  };
+  const lang = /^es/i.test(navigator.language || 'es') ? 'es' : 'en', T = TEXT[lang], $ = (id) => document.getElementById(id);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
+  const show = (id) => ['ask', 'done', 'none'].forEach((s) => { $(s).hidden = s !== id; });
+  const fail = (code) => { $('err').textContent = T.e[code] || T.e.other; $('err').hidden = false; };
+
+  const b64 = {
+    in: (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))),
+    out: (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  };
+  // La solicitud del plugin va después del #: el navegador no la manda al servidor al abrir la página.
+  function readRequest() {
+    try { const q = JSON.parse(b64.in(location.hash.slice(1).trim())); return q && q.s && q.h && q.n ? q : null; } catch { return null; }
+  }
+  let q = null;
+  function start() {
+    q = readRequest(); $('err').hidden = true;
+    if (!q) return show('none');
+    $('key').textContent = q.s; $('pc').textContent = q.d || '—';
+    show('ask');
+  }
+  addEventListener('hashchange', start); start();
+
+  $('go').addEventListener('click', async () => {
+    const btn = $('go'); $('err').hidden = true;
+    if (!/-FULL-/i.test(q.s)) return fail('only_full');
+    btn.disabled = true; btn.textContent = T.wait;
+    let r, j = null;
+    try {
+      r = await fetch('/api/plugin/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serial_key: q.s, hwid: q.h, device_id: q.i, device_name: q.d, plugin_name: 'EASY DRAW', nonce: q.n }) });
+      j = await r.json().catch(() => null);
+    } catch { r = null; }
+    btn.disabled = false; btn.textContent = T.go;
+    if (!r) return fail('net');
+    if (!r.ok || !j || !j.success || !j.signature_v2) return fail(j && j.code);
+    if (j.license_type !== 'lifetime') return fail('only_full');
+    // El plugin comprueba la firma: cambiar cualquier dato de aquí la rompe.
+    $('code').value = 'EDOK1.' + b64.out(JSON.stringify({ s: j.serial_key, t: j.license_type, e: j.expires_at, x: j.server_time, st: j.status, g: j.signature_v2 }));
+    show('done'); $('copy').focus();
+  });
+  $('copy').addEventListener('click', async () => {
+    const box = $('code'); let ok = false;
+    try { await navigator.clipboard.writeText(box.value); ok = true; } catch { box.focus(); box.select(); ok = document.execCommand('copy'); }
+    $('copy').textContent = ok ? T.copied : T.manual;
+    setTimeout(() => { $('copy').textContent = T.copy; }, 4000);
+  });
+})();
+</script>
+</body>
+</html>
