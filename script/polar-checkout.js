@@ -86,7 +86,7 @@
         if (q.get('polar') === 'success') {
             const bar = document.createElement('div');
             bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#166534;color:#fff;text-align:center;padding:14px 16px;font:600 15px/1.4 system-ui,sans-serif';
-            bar.textContent = '✅ Pago recibido. Te llegó tu serial key y los instaladores al correo.';
+            bar.textContent = '✅ Pago recibido. Te llegó tu serial key y los instaladores al correo. Revisa tu bandeja, Promociones y Spam.';
             document.body.appendChild(bar);
             setTimeout(() => bar.remove(), 15000);
         }

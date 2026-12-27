@@ -558,6 +558,31 @@
                     background: #000000;
                 }
 
+                .yape-mail-note {
+                    background: #fffbeb;
+                    border: 1px solid #fde68a;
+                    border-radius: 12px;
+                    padding: 12px 14px;
+                    margin: 0 0 16px;
+                    font-size: 0.85rem;
+                    line-height: 1.45;
+                    color: #475569;
+                }
+
+                .yape-mail-note b {
+                    display: block;
+                    color: #0f172a;
+                }
+
+                .yape-mail-note p {
+                    margin: 4px 0 0;
+                }
+
+                .yape-mail-note strong {
+                    color: #0f172a;
+                    overflow-wrap: anywhere;
+                }
+
                 .yape-download-actions {
                     display: grid;
                     grid-template-columns: 1fr 1fr;
@@ -674,6 +699,8 @@
                                 </button>
                             </div>
 
+                            <div class="yape-mail-note"><b>Revisa tu bandeja, Promociones y Spam</b><p>Tu clave también va a <strong class="yape-mail-to">tu correo</strong></p></div>
+
                             <p style="font-size:0.8rem; color:#475569; margin:0 0 10px; font-weight:600;">📥 Descarga tu plugin:</p>
                             <div class="yape-download-actions">
                                 <a id="yape-download-win" href="#" target="_blank" class="yape-download-btn yape-download-win">
@@ -684,9 +711,6 @@
                                 </a>
                             </div>
 
-                            <p style="color:#64748b; font-size:0.75rem; margin-top:16px;">
-                                Hemos enviado una copia con tus accesos a tu correo.
-                            </p>
                         </div>
                     </div>
                 </div>
@@ -1043,6 +1067,8 @@
                         <button type="button" class="yape-btn-copy" onclick="navigator.clipboard.writeText('${pitchKey}'); this.innerText='¡Copiado!'; setTimeout(()=>this.innerText='Copiar Clave', 2000)">Copiar Clave</button>
                     </div>` : ''}
 
+                    <div class="yape-mail-note"><b>Revisa tu bandeja, Promociones y Spam</b><p>Tus claves también van a <strong class="yape-mail-to">tu correo</strong></p></div>
+
                     <p style="font-size:0.8rem; color:#475569; margin:0 0 8px; font-weight:600;">📥 Descargar Easy Mix:</p>
                     <div class="yape-download-actions" style="margin-bottom:12px;">
                         <a href="https://drive.google.com/file/d/1FXEF4CsSlClVKTZ8lzfq7027-4Pa-Jh1/view?usp=sharing" target="_blank" class="yape-download-btn yape-download-win">Windows</a>
@@ -1061,9 +1087,6 @@
                         <a href="${dl.pitchMac}" target="_blank" class="yape-download-btn yape-download-mac">macOS</a>
                     </div>` : ''}
 
-                    <p style="color:#64748b; font-size:0.75rem; margin-top:16px;">
-                        Hemos enviado una copia con tus licencias e instaladores a tu correo.
-                    </p>
                 `;
             } else {
                 document.getElementById('yape-success-serial').innerText = data.serialKey || 'Activo en tu cuenta';
@@ -1074,6 +1097,11 @@
                     if (data.downloads.macLabel) document.getElementById('yape-download-mac').innerText = data.downloads.macLabel;
                 }
             }
+
+            // A qué correo salió (el que escribió en este mismo formulario), para que note si lo puso mal. Sin clave no se promete correo.
+            const sentTo = (document.getElementById('yape-email')?.value || '').trim();
+            if (sentTo) successView.querySelectorAll('.yape-mail-to').forEach((el) => { el.textContent = sentTo; });
+            if (!isPromo2x1 && !data.serialKey) successView.querySelectorAll('.yape-mail-note').forEach((el) => el.remove());
 
             // Compra completa: la página puede mostrar algo después (ej. STAR CHAIN)
             if (typeof window.POST_SALE_UPSELL === 'function') window.POST_SALE_UPSELL(successView);

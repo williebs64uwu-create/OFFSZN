@@ -286,6 +286,7 @@ class PluginDirectCheckout {
                     }
                     if (window.COUPON_CODE) capturePayload.couponCode = window.COUPON_CODE;
                     if (window.BUYER_EMAIL) capturePayload.guestEmail = window.BUYER_EMAIL;
+                    if (window.CHECKOUT_LANG === 'en') capturePayload.lang = 'en'; // solo decide el idioma del correo de entrega
 
                     // Coca-Cola & Promo 2x1 use dedicated endpoints
                     const isCoke = this.productId === 903 || window.PLUGIN_NAME === 'Coca-Cola';
@@ -330,6 +331,7 @@ class PluginDirectCheckout {
 
                         // Display the premium success modal with the generated key(s)!
                         const key = result.generatedLicenseKey || result.serialKey || ''; // sin clave NO se inventa una: el modal lo avisa
+                        this.sentTo = window.BUYER_EMAIL || (result.payer && result.payer.email_address) || '';
                         this.showSuccessModal(key);
                     } else {
                         this.hideProcessingState();
@@ -489,6 +491,27 @@ class PluginDirectCheckout {
             .plugin-copy-btn:active {
                 transform: translateY(0);
             }
+            .plugin-mail-note {
+                background: rgba(255, 159, 10, 0.1);
+                border: 1px solid rgba(255, 159, 10, 0.35);
+                border-radius: 12px;
+                padding: 12px 14px;
+                margin: -14px 0 26px;
+                font-size: 0.9rem;
+                line-height: 1.45;
+                color: #d6d6d6;
+            }
+            .plugin-mail-note b {
+                display: block;
+                color: #fff;
+            }
+            .plugin-mail-note p {
+                margin: 4px 0 0;
+            }
+            .plugin-mail-note strong {
+                color: #fff;
+                overflow-wrap: anywhere;
+            }
             .plugin-download-section {
                 border-top: 1px solid rgba(255,255,255,0.08);
                 padding-top: 24px;
@@ -597,6 +620,13 @@ class PluginDirectCheckout {
         if (overlay) overlay.classList.remove('active');
     }
 
+    // Aviso "revisa tu correo" del modal. El correo sale a la dirección escrita en la página o, si no hay, a la de la cuenta de PayPal (igual que el servidor).
+    mailNote(plural) {
+        const to = String(this.sentTo || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const what = plural ? 'Tus claves también van a' : 'Tu clave también va a';
+        return `<div class="plugin-mail-note"><b>Revisa tu bandeja, Promociones y Spam</b><p><span>${to ? what : what + ' tu correo.'}</span>${to ? ` <strong>${to}</strong>` : ''}</p></div>`;
+    }
+
     showSuccessModal(serialKey) {
         this.hideProcessingState();
 
@@ -665,6 +695,7 @@ class PluginDirectCheckout {
                     </p>
 
                     ${keysMarkup}
+                    ${this.mailNote(true)}
 
                     <!-- MIX DOWNLOADS -->
                     <div class="plugin-download-section" style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 18px; margin-top: 20px; text-align: left;">
@@ -715,7 +746,8 @@ class PluginDirectCheckout {
                     ${serialKey ? `<div class="plugin-key-container">
                         <span class="plugin-key-value" id="plugin-serial-key-text">${serialKey}</span>
                         <button class="plugin-copy-btn" id="plugin-copy-key-btn">Copiar</button>
-                    </div>` : `<p class="plugin-modal-desc">Tu pago se recibió, pero la clave no salió sola. <a href="https://wa.me/51993525005?text=${encodeURIComponent('Hola Willie, pagué ' + this.downloads.name + ' por PayPal y no me salió la clave')}" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700">Escríbele a Willie por WhatsApp</a> y te la envía.</p>`}
+                    </div>
+                    ${this.mailNote()}` : `<p class="plugin-modal-desc">Tu pago se recibió, pero la clave no salió sola. <a href="https://wa.me/51993525005?text=${encodeURIComponent('Hola Willie, pagué ' + this.downloads.name + ' por PayPal y no me salió la clave')}" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700">Escríbele a Willie por WhatsApp</a> y te la envía.</p>`}
 
                     <div class="plugin-download-section">
                         <h3 class="plugin-download-title">Descargar instaladores</h3>

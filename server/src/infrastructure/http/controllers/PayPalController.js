@@ -269,10 +269,11 @@ async function paidOrderIsFor(orderID, productName) {
 }
 
 // Correo de entrega de un plugin de compra directa (EASY DRAW, EASY EQ). Nunca rompe el cobro: la clave ya está creada y también sale en pantalla.
-async function sendDirectDelivery(plugin, to, serialKey) {
+// lang: idioma de la página donde se pagó. Solo 'en' cambia algo (y solo si el plugin tiene su correo en inglés); lo demás sale en español.
+async function sendDirectDelivery(plugin, to, serialKey, lang) {
     if (!to) return;
     try {
-        await sendOffsznEmail({ to, ...plugin.email({ serialKey }), fromName: 'OFFSZN' });
+        await sendOffsznEmail({ to, ...plugin.email({ serialKey, lang: lang === 'en' ? 'en' : 'es' }), fromName: 'OFFSZN' });
     } catch (e) {
         console.error(`[${plugin.name}] No se pudo enviar el correo de entrega:`, e.message);
     }
@@ -1365,7 +1366,7 @@ export const capturePayPalOrder = async (req, res) => {
                         if (licResult && licResult.serialKey) {
                             keysGenerated.push({ plugin: pluginName, key: licResult.serialKey, isBonus: false });
                             // Compra directa: un solo correo (clave + instaladores), enviado ANTES de responder para que Vercel no lo corte.
-                            if (direct) await sendDirectDelivery(direct, payerEmail, licResult.serialKey);
+                            if (direct) await sendDirectDelivery(direct, payerEmail, licResult.serialKey, req.body.lang);
                         }
 
                         // --- 2x1 PROMO: ÚNICAMENTE si es compra explícita de Promo 2x1 ---

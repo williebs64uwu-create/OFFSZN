@@ -243,3 +243,36 @@ test('el correo de compra lleva las dos guías, la clave real y los pasos en ord
     assert.ok(at.every((n, i) => n > 0 && (!i || n > at[i - 1])), at.join());
     assert.ok(!/EJEMPLO|CLAVE\}|undefined|\$\{/.test(html));
 });
+
+test('idioma: quien paga en inglés recibe el correo y las guías en inglés; cualquier otro valor sale en español, y nada más cambia', async () => {
+    const { DRAW_GUIDES_EN, DRAW_INSTALL_URL } = await import('../src/shared/config/easyDrawDelivery.js');
+    const en = await buy(draw, { ...draw, lang: 'en' });
+    const m = toBuyer()[0];
+    assert.equal(toBuyer().length, 1);
+    assert.equal(en.charged, '27.00');
+    assert.match(en.payload.generatedLicenseKey, /^DRAW-FULL-[0-9A-F]{8}-[0-9A-F]{8}$/);
+    assert.equal(m.subject, '🔑 Your lifetime EASY DRAW license + installers');
+    for (const x of [en.payload.generatedLicenseKey, DRAW_WIN_URL, DRAW_MAC_URL, ...Object.values(DRAW_GUIDES_EN)]) assert.ok(m.html.includes(x), x);
+    assert.ok(!m.html.includes(DRAW_INSTALL_URL) && !/undefined|null|\$\{|Descarga |Instálalo/.test(m.html));
+    for (const lang of [undefined, 'es', 'EN', 'fr', '', null, 7, ['en'], { a: 1 }, '<b>']) {
+        reset(); pp = {}; mails.length = 0;
+        const r = await buy(draw, { ...draw, lang });
+        assert.deepEqual([r.status, r.charged, db.plugin_licenses.length, toBuyer().length], [200, '27.00', 1, 1], String(lang));
+        assert.equal(toBuyer()[0].subject, '🔑 Tu licencia EASY DRAW de por vida + instaladores', String(lang));
+        assert.ok(toBuyer()[0].html.includes(r.payload.generatedLicenseKey));
+    }
+});
+
+test('al terminar la compra se avisa que revise bandeja, Promociones y Spam, también en inglés', async () => {
+    const fs = await import('node:fs');
+    const read = (f) => fs.readFileSync(new URL('../../script/' + f, import.meta.url), 'utf8');
+    for (const f of ['plugin-checkout.js', 'yape-checkout.js', 'star-subscription.js', 'polar-checkout.js']) assert.match(read(f), /Revisa tu bandeja, Promociones y Spam/, f);
+    const en = read('checkout-en.js');
+    for (const t of ["'Revisa tu bandeja, Promociones y Spam': 'Check your inbox, Promotions and Spam'", "'Tu clave también va a': ", "'Tu clave también va a tu correo.': ", "window.CHECKOUT_LANG = 'en'"]) assert.ok(en.includes(t), t);
+    // El aviso real: correo escapado, sin correo no queda una frase a medias
+    const src = read('plugin-checkout.js').replace(/document\.addEventListener\('DOMContentLoaded'[\s\S]*$/, '');
+    const { mailNote } = new Function('window', 'document', src + '; return PluginDirectCheckout.prototype;')({}, {});
+    assert.match(mailNote.call({ sentTo: 'a@b.co' }), /Tu clave también va a<\/span> <strong>a@b\.co<\/strong>/);
+    assert.match(mailNote.call({ sentTo: '' }, true), /Tus claves también van a tu correo\.<\/span><\/p>/);
+    assert.ok(!/<img/.test(mailNote.call({ sentTo: '<img/onerror=1>@b.co' })));
+});
