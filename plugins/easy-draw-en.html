@@ -505,14 +505,14 @@ function heroSound(on){
 snd.addEventListener('click',()=>heroSound(hv.muted));
 hv.addEventListener('click',()=>heroSound(hv.muted));
 /* mientras la pagina se mueve, el video espera: su camara 3D se sentia como un scroll raro. Con sonido no se corta */
-let hvT=0,hvY=scrollY;
+let hvT=0,hvY=scrollY,hvOn=true;
 addEventListener('scroll',()=>{
   if(Math.abs(scrollY-hvY)<1) return;
   hvY=scrollY;
   if(!hv.muted) return;
-  hv.pause(); clearTimeout(hvT); hvT=setTimeout(()=>hv.play().catch(()=>{}),160);
+  hv.pause(); clearTimeout(hvT); hvT=setTimeout(()=>{if(hvOn)hv.play().catch(()=>{})},160);
 },{passive:true});
-new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)heroSound(false)}),{threshold:0}).observe(hv);
+new IntersectionObserver(es=>es.forEach(e=>{hvOn=e.isIntersecting;if(!hvOn){heroSound(false);hv.pause()}else if(hv.paused)hv.play().catch(()=>{})}),{threshold:0}).observe(hv);
 function toggle(i){
   const v=vids[i],b=$('b'+i);
   if(!v.paused){v.pause();b.classList.remove('on');return;}
