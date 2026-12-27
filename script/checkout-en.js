@@ -1,8 +1,9 @@
 // Pago de EASY DRAW en inglés: /plugins/checkout.html?plugin=easy-draw&lang=en (así llegan los botones de /plugins/easy-draw-en).
-// Solo cambia textos en pantalla; precio, cobro, clave y correo son los mismos. En cualquier otro caso este archivo no hace nada.
+// Cambia los textos en pantalla y pide el correo de entrega en inglés (CHECKOUT_LANG); precio, cobro y clave son los mismos. En cualquier otro caso este archivo no hace nada.
 (function () {
     if (!window.CHECKOUT_DRAW || new URLSearchParams(location.search).get('lang') !== 'en') return;
     document.documentElement.lang = 'en';
+    window.CHECKOUT_LANG = 'en';
     document.title = 'Checkout | EASY DRAW — OFFSZN';
 
     const T = {
@@ -42,6 +43,9 @@
         '! Aquí tienes tu Serial Key FULL para activar el plugin en tu DAW:': '! Here is your FULL serial key to activate the plugin in your DAW:',
         'Copiar': 'Copy',
         '¡Copiado!': 'Copied!',
+        'Revisa tu bandeja, Promociones y Spam': 'Check your inbox, Promotions and Spam',
+        'Tu clave también te llega a': 'Your key is also on its way to',
+        'Tu clave también te llega a tu correo.': 'Your key is also on its way to your email.',
         'Descargar instaladores': 'Download installers',
         'Cerrar': 'Close',
         'Tu pago se recibió, pero la clave no salió sola.': 'We got your payment, but the key didn’t come out automatically.',

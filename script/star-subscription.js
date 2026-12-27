@@ -33,10 +33,10 @@ const STAR_WIN_LINK = 'https://drive.google.com/file/d/1Oi1kBOwc34KK9DlSONtLpn4D
             document.body.appendChild(modal);
         }
         const body = pending
-            ? `<p class="plugin-modal-desc">Tu suscripción está activa. En unos minutos te llega tu <b>clave de la cuota 1</b> a <b>${email}</b>. Revisa también spam.</p>`
+            ? `<p class="plugin-modal-desc">Tu suscripción está activa. En unos minutos te llega tu <b>clave de la cuota 1</b> a <b>${email}</b>. Revisa tu bandeja, Promociones y Spam.</p>`
             : `<p class="plugin-modal-desc">¡Gracias! Esta es tu clave de <b>STAR CHAIN</b> para este mes. Con la cuota 3 recibirás tu licencia FULL de por vida:</p>
                <div class="plugin-key-container"><span class="plugin-key-value">${serialKey}</span><button class="plugin-copy-btn" id="star-copy-key">Copiar</button></div>
-               <p class="plugin-modal-desc" style="font-size:.85rem">También la enviamos a <b>${email}</b>.</p>`;
+               <p class="plugin-modal-desc" style="font-size:.85rem">También la enviamos a <b>${email}</b>. Revisa tu bandeja, Promociones y Spam.</p>`;
         modal.innerHTML = `<div class="plugin-modal-card">
             <button class="plugin-modal-close-x" id="star-modal-close" title="Cerrar">&times;</button>
             <div class="plugin-modal-success-icon"><i class="bi bi-check-lg"></i></div>
