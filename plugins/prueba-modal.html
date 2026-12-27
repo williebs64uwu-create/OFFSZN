@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Finalizar compra | STAR CHAIN® — OFFSZN</title>
+    <script>
+        // Esta página cobra STAR CHAIN (por defecto), EASY DRAW (?plugin=easy-draw) y EASY EQ (?plugin=easy-eq). Los dos últimos son compra
+        // directa a pago único: sin cuotas, sin cupones y SIN Polar (?polar=1 no hace nada con ellos).
+        // CHECKOUT_DIRECT: datos del plugin de compra directa, o null si es STAR CHAIN. CHECKOUT_DRAW: solo EASY DRAW (textos en inglés).
+        window.CHECKOUT_DIRECT = {
+            'easy-draw': { slug: 'easy-draw', id: 5005, name: 'EASY DRAW', price: 'EASY_DRAW_PRICE', perk: '<strong>9 efectos de voz</strong> que dibujas sobre la onda.', upsell: 'Ya tienes los efectos. STAR CHAIN te arma la mezcla.' },
+            'easy-eq': { slug: 'easy-eq', id: 5006, name: 'EASY EQ', price: 'EASY_EQ_PRICE', perk: '<strong>Un toque</strong> y tu voz queda ecualizada, con reverb, delay y doble.', upsell: 'Ya tienes el EQ. STAR CHAIN te arma la cadena completa.' }
+        }[new URLSearchParams(location.search).get('plugin')] || null;
+        window.CHECKOUT_DRAW = window.CHECKOUT_DIRECT && window.CHECKOUT_DIRECT.slug === 'easy-draw';
+        if (window.CHECKOUT_DIRECT) document.title = 'Finalizar compra | ' + window.CHECKOUT_DIRECT.name + ' — OFFSZN';
+    </script>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="https://pub-6ee2d2530ccf470d8fa1759f5b749cf8.r2.dev/plugins/star-chain/logo-star.png">
+    <link rel="apple-touch-icon" href="https://pub-6ee2d2530ccf470d8fa1759f5b749cf8.r2.dev/plugins/star-chain/logo-star.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-page: #f9fafb;
+            --bg-left: #ffffff;
+            --bg-right: #fafafa;
+            --border-color: #e5e7eb;
+            --border-input: #d1d5db;
+            --border-focus: #0070ba;
+            --text-main: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --paypal-gold: #ffc439;
+            --paypal-gold-hover: #f4bb34;
+            --paypal-navy: #003087;
+            --paypal-blue: #0079C1;
+            --card-btn-bg: #2c2e2f;
+            --card-btn-hover: #1f2122;
+            --green: #16a34a;
+            --green-dim: #ecfdf5;
+            --primary-accent: #2563eb;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a, button, input, select {
+            font-family: inherit;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ==================== 2-COLUMN CHECKOUT LAYOUT ==================== */
+        .checkout-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            background: var(--bg-page);
+        }
+
+        /* Center container holding the split */
+        .checkout-container {
+            display: flex;
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #ffffff;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
+        }
+
+        @media (max-width: 860px) {
+            .checkout-container {
+                flex-direction: column-reverse;
+                box-shadow: none;
+            }
+        }
+
+        /* ==================== LEFT COLUMN: PAYMENT FORM ==================== */
+        .checkout-left-col {
+            flex: 1 1 56%;
+            background: var(--bg-left);
+            padding: clamp(28px, 4vw, 54px) clamp(20px, 4vw, 50px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            transition: color 0.15s ease;
+        }
+
+        .back-nav:hover {
+            color: var(--text-main);
+        }
+
+        /* Email field group */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .form-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .form-link {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--paypal-blue);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .form-link:hover {
+            text-decoration: underline;
+        }
+
+        .checkout-input {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--border-input);
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .checkout-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.15);
+        }
+
+        .checkout-input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Section: Datos adicionales */
+        .section-heading {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 26px 0 14px;
+        }
+
+        .checkout-select {
+            width: 100%;
+            background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 14px center;
+            border: 1px solid var(--border-input);
+            border-radius: 6px;
+            padding: 12px 38px 12px 14px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .checkout-select:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(0, 112, 186, 0.15);
+        }
+
+        /* ==================== PAYPAL & CARD SMART BUTTONS ==================== */
+        .payment-buttons-box {
+            margin-top: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 1. Yellow PayPal Button */
+        .btn-paypal-smart {
+            width: 100%;
+            background: var(--paypal-gold);
+            height: 48px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            text-decoration: none;
+        }
+
+        .btn-paypal-smart:hover {
+            background: var(--paypal-gold-hover);
+        }
+
+        .btn-paypal-smart:active {
+            transform: scale(0.995);
+        }
+
+        .paypal-logo-text {
+            font-style: italic;
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .paypal-logo-text .pp-p1 {
+            color: var(--paypal-navy);
+        }
+
+        .paypal-logo-text .pp-p2 {
+            color: var(--paypal-blue);
+        }
+
+        /* 2. Black Debit/Credit Card Button */
+        .btn-card-smart {
+            width: 100%;
+            background: var(--card-btn-bg);
+            color: #ffffff;
+            height: 48px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+            text-decoration: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-card-smart:hover {
+            background: var(--card-btn-hover);
+        }
+
+        .btn-card-smart:active {
+            transform: scale(0.995);
+        }
+
+        .btn-card-smart i {
+            font-size: 16px;
+        }
+
+        /* Email Validation Shake Animation */
+        @keyframes fieldShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .account-hint {
+            display: none;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #374151;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+        .account-hint.show { display: block; }
+        .account-hint a { color: var(--border-focus); font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+        .input-error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+            animation: fieldShake 0.4s ease;
+        }
+
+        /* User Logged-in Banner (Screenshot 2) */
+        .user-logged-box {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            margin-bottom: 22px;
+        }
+
+        .user-logged-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .user-logged-info i {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .user-logout-link {
+            font-size: 12.5px;
+            color: var(--paypal-blue);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .user-logout-link:hover {
+            color: var(--paypal-navy);
+        }
+
+        /* ==================== PAYPAL: sin caja ni sombra del script de pago (esta página es clara) ==================== */
+        .payment-buttons-box #plugin-paypal-button-container,
+        .payment-buttons-box #star-subscription-container {
+            background: transparent !important;
+            padding: 0 !important;
+            margin-top: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        /* ==================== MÉTODOS LOCALES: tres botones, un toque ==================== */
+        .alt-methods-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0 14px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .alt-methods-divider::before,
+        .alt-methods-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-color); }
+        .pay-methods { display: grid; gap: 10px; }
+        .pay-method {
+            display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 16px;
+            border-radius: 10px; border: 1px solid var(--border-color); background: #fff; color: var(--text-main);
+            font-family: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+            transition: border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+        }
+        .pay-method:hover { border-color: #9ca3af; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+        .pay-method:active { transform: scale(.99); }
+        .pay-method img, .pay-method svg { width: 28px; height: 28px; border-radius: 7px; object-fit: contain; flex: none; }
+        .pay-method .pm-name { flex: 1; text-align: left; }
+        .pay-method .pm-price { font-weight: 600; font-size: 14px; color: var(--text-secondary); }
+        .pay-help { display: block; margin-top: 12px; text-align: center; font-size: 12.5px; color: var(--text-muted); text-decoration: underline; }
+
+        /* ==================== FOOTER GUARANTEE & LEGAL ==================== */
+        .checkout-footer {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .footer-encryption-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .footer-encryption-note i {
+            color: #10b981;
+            font-size: 13px;
+        }
+
+        .footer-legal-links {
+            font-size: 11.5px;
+            color: #9ca3af;
+        }
+
+        .footer-legal-links a {
+            color: #6b7280;
+            text-decoration: underline;
+            margin: 0 3px;
+        }
+
+        .footer-legal-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* ==================== RIGHT COLUMN: ORDER SUMMARY ==================== */
+        .checkout-right-col {
+            flex: 1 1 44%;
+            background: var(--bg-right);
+            border-left: 1px solid var(--border-color);
+            padding: clamp(28px, 4vw, 54px) clamp(20px, 4vw, 44px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 860px) {
+            .checkout-right-col {
+                border-left: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+
+        /* Product line */
+        .order-product-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .product-thumb {
+            width: 58px;
+            height: 58px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #ffd24a;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .product-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.2px;
+            line-height: 1.3;
+        }
+
+        .product-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .product-price-col {
+            text-align: right;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        /* ==================== PLAN SELECTOR CARD (Google One Inspiration) ==================== */
+        .plan-selector-container {
+            margin: 22px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .plan-select-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .plan-select-card:hover {
+            border-color: #9ca3af;
+        }
+
+        .plan-select-card.active {
+            border-color: var(--primary-accent);
+            background: #ffffff;
+            box-shadow: 0 0 0 1px var(--primary-accent) inset, 0 4px 12px rgba(37, 99, 235, 0.08);
+        }
+
+        .plan-card-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .plan-radio-circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.15s ease;
+        }
+
+        .plan-select-card.active .plan-radio-circle {
+            border-color: var(--primary-accent);
+        }
+
+        .plan-select-card.active .plan-radio-circle::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+        }
+
+        .plan-info-text h4 {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plan-info-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .plan-badge-rec {
+            font-size: 9.5px;
+            font-weight: 800;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .plan-badge-save {
+            font-size: 9.5px;
+            font-weight: 800;
+            background: var(--green-dim);
+            color: var(--green);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .plan-price-tag {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .plan-price-tag .amount {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .plan-price-tag .period {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        /* ==================== COUPON ROW ==================== */
+        .coupon-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .coupon-input {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid var(--border-input);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .coupon-input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .coupon-btn {
+            background: #f3f4f6;
+            border: 1px solid var(--border-input);
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            transition: all 0.15s ease;
+        }
+
+        .coupon-btn:hover {
+            background: #e5e7eb;
+            color: var(--text-main);
+        }
+
+        .coupon-msg {
+            font-size: 11.5px;
+            margin-top: -14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .coupon-msg.success {
+            color: var(--green);
+            display: block;
+        }
+
+        .coupon-msg.error {
+            color: #ef4444;
+            display: block;
+        }
+
+        /* ==================== PRICE SUMMARY BREAKDOWN ==================== */
+        .summary-breakdown {
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .breakdown-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .breakdown-line.discount-applied {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .breakdown-line.total-line {
+            border-top: 1px solid var(--border-color);
+            padding-top: 14px;
+            margin-top: 4px;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .breakdown-line.total-line .total-num {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* ==================== PERKS LIST ==================== */
+        .included-perks-box {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .perks-heading {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .perks-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .perks-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .perks-list li i {
+            color: var(--green);
+            font-size: 13px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+    </style>
+    <style>
+        /* Móvil: resumen simple y compacto; la lista "Tu compra incluye" no se muestra */
+        .back-nav-top, .total-chev { display: none; }
+        @media (max-width: 860px) {
+            .included-perks-box { display: none !important; }
+            .back-nav-left { display: none; }
+            .back-nav-top { display: inline-flex; margin-bottom: 16px; }
+            .checkout-right-col { padding: 18px 20px 20px; }
+            .summary-breakdown .breakdown-line:not(.total-line) { display: none; }
+            .summary-breakdown.open .breakdown-line:not(.total-line) { display: flex; }
+            .total-line { cursor: pointer; }
+            .total-chev { display: inline-block; font-size: 12px; margin-left: 4px; transition: transform .2s ease; }
+            .summary-breakdown.open .total-chev { transform: rotate(180deg); }
+        }
+    </style>
+    <style>
+        /* Planes: círculo centrado a la altura de la tarjeta y "Recomendado" como pastilla sobre el borde */
+        .plan-selector-container { margin-top: 26px; gap: 14px; }
+        .plan-card-left { align-items: center; flex: 1; min-width: 0; }
+        .plan-radio-circle { margin-top: 0; }
+        .plan-badge-float { position: absolute; top: -10px; right: 14px; padding: 3px 9px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 9.5px; letter-spacing: .05em; box-shadow: 0 2px 6px rgba(37, 99, 235, .25); }
+    </style>
+    <style>
+        .account-hint, .account-hint.show { display: none !important; }
+        .form-group { margin-bottom: 16px; }
+        .checkout-left-col .form-group + .form-group { margin-top: -2px; }
+        @media (max-width: 860px) {
+            /* Móvil: el total va arriba (en la fila del producto) y se quita el bloque de total/impuestos */
+            .summary-breakdown { display: none !important; }
+            #displayProductPrice::before { content: 'Total'; display: block; text-align: right; font-size: 11px; font-weight: 600; color: #6b7280; }
+            .checkout-right-col { padding: 14px 18px 8px; border-bottom: none; }
+            .back-nav-top { margin-bottom: 10px; }
+            .order-product-row { padding-bottom: 12px; }
+            .plan-selector-container { margin: 22px 0 8px; gap: 12px; }
+            .checkout-left-col { padding: 8px 18px 28px; }
+            .checkout-left-col .form-group { margin-bottom: 14px; }
+            .alt-methods-divider { margin: 18px 0 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="checkout-wrapper">
+    <div class="checkout-container">
+
+        <!-- ==================== LEFT COLUMN: PAYMENT / CHECKOUT FORM ==================== -->
+        <main class="checkout-left-col">
+            
+            <a href="/plugins/star-chain.html" class="back-nav back-nav-left">
+                <i class="bi bi-arrow-left"></i> Volver a STAR CHAIN
+            </a>
+
+            <!-- User Logged-in State Box (Screenshot 2) -->
+            <div id="userLoggedBox" class="user-logged-box">
+                <div class="user-logged-info">
+                    <i class="bi bi-person-circle"></i>
+                    <span id="userLoggedEmail"></span>
+                </div>
+                <span class="user-logout-link" onclick="logoutUser()">Cerrar sesión</span>
+            </div>
+
+            <!-- 1. Email Input Form -->
+            <div id="emailFormGroup" class="form-group">
+                <div class="label-row">
+                    <label for="buyerEmail" class="form-label">Dirección de correo electrónico</label>
+                </div>
+                <input type="email" id="buyerEmail" class="checkout-input" placeholder="Tu dirección de correo electrónico" value="" oninput="handleEmailInput(this.value)" onblur="checkAccountForEmail(this.value)" autocomplete="email" required>
+                <div id="accountHint" class="account-hint">
+                    Ya tienes una cuenta OFFSZN con este correo. <a onclick="promptLogin()">Inicia sesión</a> para ver tus licencias; o sigue como invitado, te llega todo al correo.
+                </div>
+            </div>
+
+            <!-- 2. País: oculto para comprar directo (Yape se ve siempre; pide celular de Perú) -->
+            <div class="form-group" style="display:none">
+                <label for="buyerCountry" class="form-label" style="font-weight: 500; font-size: 13px; color: #374151; display: block; margin-bottom: 6px;">País</label>
+                <select id="buyerCountry" class="checkout-select" onchange="handleCountryChange(this.value)">
+                    <option value="PE" selected>Perú</option>
+                    <option value="MX">México</option>
+                    <option value="CO">Colombia</option>
+                    <option value="AR">Argentina</option>
+                    <option value="CL">Chile</option>
+                    <option value="ES">España</option>
+                    <option value="US">Estados Unidos</option>
+                    <option value="EC">Ecuador</option>
+                    <option value="BO">Bolivia</option>
+                    <option value="UY">Uruguay</option>
+                    <option value="PY">Paraguay</option>
+                    <option value="OTHER">Otro país</option>
+                </select>
+            </div>
+
+            <!-- 2b. PRUEBA: tarjeta internacional con Polar (oculto; solo se ve con ?polar=1 y pago único). Todo el bloque abre la ventana segura de Polar. -->
+            <style>
+                .polar-tab{flex:1;display:block;text-align:left;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:12px;color:#9ca3af;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+                .polar-tab.on{background:#3b82f6;border-color:#3b82f6;color:#fff;box-shadow:0 0 0 3px #bfdbfe}
+                .polar-tab span{display:block;margin-top:6px}
+                .polar-lbl{font-size:13px;color:#374151;margin:0 0 6px}
+                .polar-fake{border:1px solid #e5e7eb;border-radius:10px;padding:13px 12px;color:#9ca3af;font-size:15px;display:flex;justify-content:space-between;align-items:center;background:#fff}
+                .polar-wallet{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;background:#000;color:#fff;border:0;border-radius:100px;font-weight:600;font-size:16px;cursor:pointer;font-family:inherit}
+            </style>
+            <div id="polarCard" style="display:none;margin-bottom:6px;border:1px solid var(--border-color);border-radius:14px;padding:14px;background:#fff">
+                <div style="display:flex;gap:10px;margin-bottom:12px">
+                    <button type="button" id="polarTabCard" class="polar-tab on" onclick="polarTab('card')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg><span>Tarjeta</span></button>
+                    <button type="button" id="polarTabWallet" class="polar-tab" onclick="polarTab('wallet')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg><span>Google / Apple Pay</span></button>
+                </div>
+                <div id="polarPanelCard">
+                    <div onclick="payWithPolar()" style="cursor:pointer">
+                        <div class="polar-lbl">Número de tarjeta</div>
+                        <div class="polar-fake">1234 1234 1234 1234
+                            <span style="display:flex;gap:4px"><b style="background:#1a4b9c;color:#fff;font-size:9px;padding:3px 5px;border-radius:3px;font-style:italic">VISA</b><b style="background:#111;color:#fff;font-size:9px;padding:3px 5px;border-radius:3px">MC</b><b style="background:#2a8bd0;color:#fff;font-size:9px;padding:3px 5px;border-radius:3px">AMEX</b></span></div>
+                        <div style="display:flex;gap:10px;margin-top:10px"><div class="polar-fake" style="flex:1">MM / AA</div><div class="polar-fake" style="flex:1">CVC</div></div>
+                    </div>
+                    <button type="button" id="btnPolarPay" onclick="payWithPolar()" style="width:100%;margin-top:14px;padding:15px;background:#000;color:#fff;border:0;border-radius:100px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit">Pagar $49.00 USD</button>
+                </div>
+                <div id="polarPanelWallet" style="display:none;gap:10px;flex-direction:column">
+                    <button type="button" class="polar-wallet" onclick="payWithPolar()"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC04" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.100a10 10 0 0 0 0 9.2z"/><path fill="#EA4335" d="M12 5.900c1.500 0 2.800.5 3.800 1.500l2.800-2.800A10 10 0 0 0 3.100 7.400L6.400 10c.8-2.300 3-4.100 5.600-4.100z"/></svg> Pay</button>
+                    <button type="button" class="polar-wallet" onclick="payWithPolar()"><svg width="16" height="19" viewBox="0 0 384 512" fill="#fff"><path d="M318.700 268.700c-.2-36.700 16.400-64.400 50-84.800-18.800-26.900-47.200-41.700-84.700-44.600-35.500-2.800-74.300 20.700-88.500 20.700-15 0-49.400-19.700-76.400-19.700C63.300 141.200 4 184.800 4 273.500q0 39.300 14.400 81.200c12.800 36.700 59 126.700 107.200 125.200 25.200-.6 43-17.900 75.800-17.900 31.800 0 48.300 17.900 76.400 17.900 48.600-.7 90.400-82.500 102.600-119.300-65.200-30.700-61.700-90-61.700-91.900zm-56.600-164.200c27.300-32.400 24.800-61.900 24-72.500-24.100 1.400-52 16.400-67.900 34.900-17.500 19.800-27.800 44.300-25.600 71.900 26.100 2 49.900-11.400 69.500-34.300z"/></svg> Pay</button>
+                </div>
+                <div id="polarSub" style="text-align:center;font-size:12px;color:#6b7280;margin-top:10px;min-height:0"></div>
+                <div id="polarMsg" style="display:none;text-align:center;font-size:12px;color:#b91c1c;margin-top:6px"></div>
+            </div>
+
+            <!-- 3. Official PayPal & Card Buttons -->
+            <div class="payment-buttons-box">
+                <!-- PayPal Smart Yellow Button -->
+                <!-- PayPal / tarjeta: pago real con orden en la base, licencia y correo automáticos (como Easy Mix) -->
+                <div id="plugin-paypal-button-container"></div>
+                <div id="star-subscription-container" style="display:none; margin-top:14px;"></div>
+
+            </div>
+
+            <!-- 4. Métodos locales: Yape abre el pago rápido; Mercado Pago y Binance abren WhatsApp con el pedido ya escrito -->
+            <div class="alt-methods-divider">
+                <span>o paga con</span>
+            </div>
+
+            <div class="pay-methods">
+                <button type="button" id="btnYapeNow" class="pay-method" data-action="open-yape-checkout" onclick="return validateBeforeYape(event)">
+                    <img src="/images/payments/yape.png" alt="" width="28" height="28">
+                    <span class="pm-name">Yape</span><span class="pm-price" id="yapeNowPrice">S/ 185</span>
+                </button>
+                <a id="btnActionMp" class="pay-method" href="#" target="_blank" rel="noopener" onclick="return validateBeforeLocal(event)">
+                    <img src="/images/payments/mercadopago.png" alt="" width="28" height="28">
+                    <span class="pm-name">Mercado Pago Argentina</span><span class="pm-price" id="labelAltMpPrice">$49 USD</span>
+                </a>
+                <a id="btnActionCrypto" class="pay-method" href="#" target="_blank" rel="noopener" onclick="return validateBeforeLocal(event)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#F0B90B" aria-hidden="true"><path d="M12 2L4.5 9.5L7.33 12.33L12 7.66L16.67 12.33L19.5 9.5L12 2ZM4.5 14.5L2 12L4.5 9.5L7.33 12.33L4.5 14.5ZM19.5 14.5L16.67 12.33L19.5 9.5L22 12L19.5 14.5ZM12 22L4.5 14.5L7.33 11.67L12 16.34L16.67 11.67L19.5 14.5L12 22ZM12 13.5L9.17 10.67L12 7.84L14.83 10.67L12 13.5Z"/></svg>
+                    <span class="pm-name">Binance (USDT)</span><span class="pm-price" id="labelAltCryptoPrice">49 USDT</span>
+                </a>
+            </div>
+            <a id="btnActionHelp" class="pay-help" href="#" target="_blank" rel="noopener">¿Otro método de pago? Escríbele a Willie</a>
+
+            <!-- 5. Secure Footer & Legal Links -->
+            <footer class="checkout-footer">
+                <div class="footer-encryption-note">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Todas las transacciones están protegidas y cifradas</span>
+                </div>
+                <div class="footer-legal-links">
+                    <a href="/legal/terminos-de-servicio.html" target="_blank">Condiciones del servicio</a> |
+                    <a href="/legal/politicas-de-privacidad.html" target="_blank">Política de privacidad</a> |
+                    <a href="/legal/politicas-de-reembolso.html" target="_blank">Reembolsos</a> |
+                    <span>Con la tecnología de PayPal</span>
+                </div>
+            </footer>
+
+        </main>
+
+        <!-- ==================== RIGHT COLUMN: ORDER SUMMARY & PLAN ==================== -->
+        <aside class="checkout-right-col">
+
+            <!-- Flecha para volver (solo móvil: allí el resumen va arriba) -->
+            <a href="/plugins/star-chain.html" class="back-nav back-nav-top" aria-label="Volver a STAR CHAIN">
+                <i class="bi bi-arrow-left"></i> Volver a STAR CHAIN
+            </a>
+
+            <!-- Product Item Row -->
+            <div class="order-product-row">
+                <div class="product-thumb">
+                    <img src="https://pub-6ee2d2530ccf470d8fa1759f5b749cf8.r2.dev/plugins/star-chain/logo-star.png" alt="STAR CHAIN" onerror="this.onerror=null;this.src='/images/plugins/star.png'">
+                </div>
+                <div class="product-info">
+                    <h2 class="product-title">STAR CHAIN</h2>
+                    <p class="product-subtitle" id="displayProductSubtitle">Disponible: Windows y Mac</p>
+                </div>
+                <div class="product-price-col" id="displayProductPrice">
+                    $49.00 USD
+                </div>
+            </div>
+
+            <!-- Plan Selector (Google One Clean Style) -->
+            <div class="plan-selector-container">
+                
+                <!-- Plan A: LICENCIA FULL -->
+                <div class="plan-select-card active" id="cardPlanFull" onclick="selectPlan('full')">
+                    <span class="plan-badge-rec plan-badge-float">RECOMENDADO</span>
+                    <div class="plan-card-left">
+                        <div class="plan-radio-circle"></div>
+                        <div class="plan-info-text">
+                            <h4>
+                                LICENCIA FULL
+                            </h4>
+                        </div>
+                    </div>
+                    <div class="plan-price-tag">
+                        <span style="font-size: 11.5px; text-decoration: line-through; color: #9ca3af; display: block; font-weight: 500;">$100.00</span>
+                        <span class="amount">$49.00</span>
+                        <span class="period">Pago único</span>
+                    </div>
+                </div>
+
+                <!-- Plan B: 3 Cuotas Mensuales -->
+                <div class="plan-select-card" id="cardPlanCuotas" onclick="selectPlan('cuotas')">
+                    <div class="plan-card-left">
+                        <div class="plan-radio-circle"></div>
+                        <div class="plan-info-text">
+                            <h4>
+                                3 Cuotas Mensuales
+                            </h4>
+                            <p>3 pagos de $16.33 USD sin intereses</p>
+                        </div>
+                    </div>
+                    <div class="plan-price-tag">
+                        <span class="amount">$16.33</span>
+                        <span class="period">USD / mes</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Cupón: oculto por ahora (la lógica sigue en el código) -->
+            <div class="coupon-row" style="display:none">
+                <input type="text" id="couponInput" class="coupon-input" placeholder="Código del cupón" uppercase>
+                <button type="button" class="coupon-btn" onclick="applyCoupon()">Aplicar</button>
+            </div>
+            <div id="couponMsg" class="coupon-msg" style="display:none"></div>
+
+            <!-- Price Breakdown -->
+            <div class="summary-breakdown">
+                <div class="breakdown-line">
+                    <span>Subtotal</span>
+                    <span id="displaySubtotal">$49.00 USD</span>
+                </div>
+                <div class="breakdown-line" id="discountRow" style="display: none;">
+                    <span>Descuento de cupón</span>
+                    <span id="displayDiscount" style="color: #16a34a; font-weight: 700;">-$4.90 USD</span>
+                </div>
+                <div class="breakdown-line">
+                    <span>Impuestos</span>
+                    <span>$0.00 USD</span>
+                </div>
+                <div class="breakdown-line total-line" id="totalLine">
+                    <span>Total <i class="bi bi-chevron-down total-chev"></i></span>
+                    <span class="total-num" id="displayTotal">USD $49.00</span>
+                </div>
+            </div>
+
+            <!-- Reassurance & Features List -->
+            <div class="included-perks-box">
+                <div class="perks-heading">TU COMPRA INCLUYE:</div>
+                <ul class="perks-list">
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span><strong>LICENCIA FULL</strong> oficial de STAR CHAIN®.</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span><strong>Compatible con Windows & macOS:</strong> VST3 64-bit y Audio Unit (AU).</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span><strong>STAR Host Inteligente</strong> + 50 presets calibrados de artistas urbanos.</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span><strong>Todas las actualizaciones</strong> y nuevos artistas incluidos.</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span><strong>Serial Key y descarga directa</strong> al instante en tu correo electrónico.</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span><strong>Soporte VIP 1 a 1</strong> directo por WhatsApp con Willie.</span>
+                    </li>
+                </ul>
+            </div>
+
+        </aside>
+
+    </div>
+</div>
+
+<script src="/script/easy-draw-price.js?v=20261224b"></script>
+<script src="/script/easy-eq-price.js?v=20261227"></script>
+<script>
+    // EASY DRAW y EASY EQ: cambia los textos de STAR CHAIN antes de que se vea la página
+    window.DIRECT_PRICE = window.CHECKOUT_DIRECT && window[window.CHECKOUT_DIRECT.price];
+    if (window.CHECKOUT_DIRECT) (function () {
+        const D = window.CHECKOUT_DIRECT, home = '/plugins/' + D.slug, thumb = home + '/thumb.jpg';
+        const $$ = (q) => document.querySelectorAll(q), set = (q, t) => $$(q).forEach((e) => { e.textContent = t; });
+        $$('link[rel="icon"],link[rel="apple-touch-icon"]').forEach((l) => { l.href = thumb; });
+        $$('.back-nav').forEach((a) => { a.href = home; a.innerHTML = '<i class="bi bi-arrow-left"></i> Volver a ' + D.name; });
+        document.querySelector('.back-nav-top').setAttribute('aria-label', 'Volver a ' + D.name);
+        const img = document.querySelector('.product-thumb img'); img.removeAttribute('onerror'); img.src = thumb; img.alt = D.name;
+        set('.product-title', D.name);
+        document.getElementById('cardPlanCuotas').style.display = 'none';
+        document.querySelector('.plan-badge-rec').style.display = 'none';
+        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); window.paintDirectPrice = () => { const was = window.DIRECT_PRICE.before(); tag[0].textContent = was ? '$' + was.toFixed(2) : ''; tag[1].textContent = '$' + window.DIRECT_PRICE.now().toFixed(2); }; window.paintDirectPrice();
+        const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
+        document.querySelector('.perks-list').innerHTML = li('<strong>Licencia de por vida</strong> de ' + D.name + ' para 2 computadoras.')
+            + li(D.perk)
+            + li('<strong>Windows y macOS:</strong> VST3 y Audio Unit (AU).')
+            + li('<strong>Clave e instaladores</strong> en pantalla y en tu correo al pagar.')
+            + li('<strong>Ayuda por WhatsApp</strong> para instalarlo.');
+        document.getElementById('yapeNowPrice').textContent = 'S/ …';
+    })();
+</script>
+<script src="/env.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+<script src="/script/auth-utils.js?v=11"></script>
+<script>
+    // Datos del producto para el pago directo (script/plugin-checkout.js)
+    window.PLUGIN_SKIP_DIRECT = !window.CHECKOUT_DIRECT && new URLSearchParams(window.location.search).get('tier') === 'cuotas';
+    window.PLUGIN_ID = window.CHECKOUT_DIRECT ? window.CHECKOUT_DIRECT.id : 5003;
+    window.PLUGIN_NAME = window.CHECKOUT_DIRECT ? window.CHECKOUT_DIRECT.name : 'STAR CHAIN';
+    window.COUPON_CODE = '';
+    window.BUYER_EMAIL = '';
+    // Antes de abrir PayPal exige un correo válido (ahí llegan la clave y el instalador)
+    window.PLUGIN_BEFORE_PAY = function () {
+        const input = document.getElementById('buyerEmail');
+        const email = (input.value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+            input.classList.add('input-error');
+            input.focus();
+            input.placeholder = '⚠ Ingresa tu correo antes de continuar';
+            setTimeout(() => { input.classList.remove('input-error'); input.placeholder = 'Tu dirección de correo electrónico'; }, 2200);
+            return false;
+        }
+        window.BUYER_EMAIL = email;
+        return true;
+    };
+</script>
+<script>window.META_PIXEL_ID = ""; /* dataset de STAR CHAIN; TEMPORAL: EASY DRAW y EASY EQ también lo usan (para volver al general: if (!window.CHECKOUT_DIRECT)) */</script>
+
+<script>
+// Polar (tarjeta internacional): el público lo ve solo cuando el servidor lo tiene listo (token + webhook) Y POLAR_PUBLIC=1 en Vercel.
+// Antes de abrirlo, Willie lo prueba con ?polar=1 (siempre visible para él); ?polar=0 lo apaga.
+window.polarGate = (function () {
+    const q = new URLSearchParams(window.location.search);
+    if (window.CHECKOUT_DIRECT || q.get('tier') === 'cuotas' || q.get('polar') === '0') return Promise.resolve(false); // EASY DRAW y EASY EQ: nunca Polar
+    if (q.get('polar') === '1') return Promise.resolve(true);
+    return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public && (c.products || []).some((p) => p.slug === 'star-chain'))).catch(() => false);
+})();
+// Diseño nuevo (métodos por país, Binance con ventana, sin "otro método"): igual que la puerta, pero también en cuotas
+window.polarDesign = (function () {
+    const q = new URLSearchParams(window.location.search);
+    if (window.CHECKOUT_DIRECT || q.get('polar') === '0') return Promise.resolve(false);
+    if (q.get('polar') === '1') return Promise.resolve(true);
+    return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public)).catch(() => false);
+})();
+</script>
+<script src="/script/star-upsell.js"></script>
+<script>if (window.CHECKOUT_DIRECT) { window.STAR_UPSELL = { from: window.CHECKOUT_DIRECT.slug, title: window.CHECKOUT_DIRECT.upsell }; window.POST_SALE_UPSELL = window.showStarUpsell; } /* al terminar la compra: STAR CHAIN con su video */</script>
+<script src="/script/checkout-en.js?v=20261227c"></script>
+<script src="/script/plugin-checkout.js?v=20261227c"></script>
+<script src="/script/yape-checkout.js?v=20261227c"></script>
+<script src="/script/star-subscription.js?v=20261227c"></script>
+<script>
+    // ==================== STATE MANAGEMENT ====================
+    const urlParams = new URLSearchParams(window.location.search);
+    const DIRECT = Boolean(window.CHECKOUT_DIRECT); // EASY DRAW o EASY EQ
+    let FULL_USD = DIRECT ? window.DIRECT_PRICE.now() : 49;   // solo para mostrar: el servidor vuelve a fijar el precio al cobrar
+    let selectedPlan = (!DIRECT && urlParams.get('tier') === 'cuotas') ? 'cuotas' : 'full';
+    const initialPlan = selectedPlan; // el SDK de PayPal (pago único o suscripción) se carga según este modo
+    let appliedDiscountPct = 0;
+    const WA_PHONE = '51993525005';
+
+    function selectPlan(plan) {
+        // Pago único y suscripción usan SDKs de PayPal distintos: al cambiar de modo se recarga la página conservando correo y cupón
+        if (plan !== initialPlan) {
+            const u = new URL(window.location.href);
+            u.searchParams.set('tier', plan === 'cuotas' ? 'cuotas' : 'lifetime');
+            const em = (document.getElementById('buyerEmail').value || '').trim();
+            if (em) u.searchParams.set('email', em);
+            if (plan === 'full' && window.COUPON_CODE) u.searchParams.set('coupon', window.COUPON_CODE); else u.searchParams.delete('coupon');
+            window.location.href = u.toString();
+            return;
+        }
+        selectedPlan = plan;
+        document.getElementById('cardPlanFull').classList.toggle('active', plan === 'full');
+        document.getElementById('cardPlanCuotas').classList.toggle('active', plan === 'cuotas');
+        
+        const sub = document.getElementById('displayProductSubtitle');
+        sub.textContent = 'Disponible: Windows y Mac';
+
+        // Pago único: botones de PayPal + Yape rápido. Cuotas: suscripción de PayPal (y Yape para la 1ra cuota).
+        const pp = document.getElementById('plugin-paypal-button-container');
+        if (pp) pp.style.display = (plan === 'full') ? '' : 'none';
+        const subBox = document.getElementById('star-subscription-container');
+        if (subBox) subBox.style.display = (plan === 'cuotas') ? '' : 'none';
+        syncLocalMethods();
+
+        recalculateTotals();
+    }
+
+    function applyCoupon() {
+        if (DIRECT) return; // los de compra directa no llevan cupones
+        const input = document.getElementById('couponInput');
+        const msg = document.getElementById('couponMsg');
+        const code = (input.value || '').trim().toUpperCase();
+
+        if (selectedPlan === 'cuotas' && code) {
+            appliedDiscountPct = 0;
+            window.COUPON_CODE = '';
+            msg.className = 'coupon-msg error';
+            msg.textContent = 'Los cupones aplican al pago único (Licencia FULL).';
+            recalculateTotals();
+            return;
+        }
+
+        if (code === 'OFFSZN' || code === 'STAR' || code === 'WILLIE' || code === 'GODMIXING') {
+            appliedDiscountPct = 10;
+            window.COUPON_CODE = code;
+            msg.className = 'coupon-msg success';
+            msg.textContent = '✓ ¡Cupón ' + code + ' aplicado! (10% de descuento)';
+        } else if (!code) {
+            appliedDiscountPct = 0;
+            window.COUPON_CODE = '';
+            msg.className = 'coupon-msg';
+            msg.textContent = '';
+        } else {
+            appliedDiscountPct = 0;
+            window.COUPON_CODE = '';
+            msg.className = 'coupon-msg error';
+            msg.textContent = 'Código de cupón inválido o expirado.';
+        }
+
+        recalculateTotals();
+    }
+
+    function recalculateTotals() {
+        const basePrice = (selectedPlan === 'full') ? FULL_USD : 16.33;
+        const discountAmount = basePrice * (appliedDiscountPct / 100);
+        const finalPrice = Math.max(0, basePrice - discountAmount);
+
+        document.getElementById('displayProductPrice').textContent = `$${basePrice.toFixed(2)} USD`;
+        document.getElementById('displaySubtotal').textContent = `$${basePrice.toFixed(2)} USD`;
+
+        const discountRow = document.getElementById('discountRow');
+        if (appliedDiscountPct > 0) {
+            discountRow.style.display = 'flex';
+            document.getElementById('displayDiscount').textContent = `-$${discountAmount.toFixed(2)} USD`;
+        } else {
+            discountRow.style.display = 'none';
+        }
+
+        document.getElementById('displayTotal').textContent = `USD $${finalPrice.toFixed(2)}`;
+
+        // Precios de los botones locales. Pago único: el mismo monto alimenta Yape (soles); el servidor vuelve a calcularlo al cobrar.
+        if (selectedPlan === 'full') {
+            const penFinal = Math.round(185 * (1 - appliedDiscountPct / 100) * 100) / 100;
+            window.CURRENT_PROMO_PRICE = finalPrice;
+            if (DIRECT) showDrawYapePrice(); // soles según el tipo de cambio del servidor
+            else {
+                window.YAPE_FIXED_PRICE_PEN = penFinal;
+                document.getElementById('yapeNowPrice').textContent = `S/ ${penFinal}`;
+            }
+            const priceTxt = Number.isInteger(finalPrice) ? String(finalPrice) : finalPrice.toFixed(2);   // 49 (sin .00)
+            document.getElementById('labelAltMpPrice').textContent = `$${priceTxt} USD`;
+            document.getElementById('labelAltCryptoPrice').textContent = `${priceTxt} USDT`;
+        } else {
+            // Cuotas: Yape cobra solo la 1ra cuota (S/ 61.67); las otras dos las cobra Willie aparte.
+            window.CURRENT_PROMO_PRICE = 16.33;
+            window.YAPE_FIXED_PRICE_PEN = 61.67;
+            document.getElementById('yapeNowPrice').textContent = 'S/ 61.67 · 1ra cuota';
+            document.getElementById('labelAltMpPrice').textContent = '$16.33 USD · 1ra cuota';
+            document.getElementById('labelAltCryptoPrice').textContent = '16.33 USDT';
+        }
+
+        updatePaymentLinks(finalPrice);
+    }
+
+    let drawPen = null;
+    // Al terminar la oferta, la página abierta pasa sola al precio normal (sin recargar, por si hay un pago en curso)
+    if (DIRECT) window.DIRECT_PRICE.onEnd(() => {
+        FULL_USD = window.DIRECT_PRICE.now(); drawPen = null;
+        window.paintDirectPrice();
+        recalculateTotals();
+    });
+    function showDrawYapePrice() {
+        const el = document.getElementById('yapeNowPrice');
+        if (!drawPen) drawPen = fetch('/api/orders/yape/quote?productId=' + window.PLUGIN_ID + '&price=' + FULL_USD).then((r) => r.json()).then((d) => (d && d.success ? d.pen : null)).catch(() => null);
+        drawPen.then((pen) => { el.textContent = pen ? `S/ ${pen}` : 'Ver precio'; });
+    }
+
+    function updatePaymentLinks(amount) {
+        const email = (document.getElementById('buyerEmail').value || '').trim();
+        // 2. WhatsApp links for local methods
+        const emailText = email ? ` (Correo: ${email})` : '';
+        document.getElementById('btnActionHelp').href = `https://wa.me/${WA_PHONE}?text=` + encodeURIComponent(`Hola Willie! Quiero comprar ${window.PLUGIN_NAME} y necesito otro método de pago${emailText}`);
+
+        const mpText = (selectedPlan === 'full')
+            ? `Hola Willie! Quiero link de Mercado Pago para la LICENCIA FULL de ${window.PLUGIN_NAME} ($${FULL_USD} USD)${emailText}`
+            : `Hola Willie! Quiero link de Mercado Pago para la 1ra Cuota de STAR CHAIN ($16.33 USD)${emailText}`;
+        document.getElementById('btnActionMp').href = `https://wa.me/${WA_PHONE}?text=` + encodeURIComponent(mpText);
+
+        const cryptoText = (selectedPlan === 'full')
+            ? `Hola Willie! Quiero pagar la LICENCIA FULL de ${window.PLUGIN_NAME} con USDT / Binance (${FULL_USD} USDT)${emailText}`
+            : `Hola Willie! Quiero pagar la 1ra Cuota de STAR CHAIN con USDT / Binance (16.33 USDT)${emailText}`;
+        document.getElementById('btnActionCrypto').href = `https://wa.me/${WA_PHONE}?text=` + encodeURIComponent(cryptoText);
+    }
+
+    // Móvil: tocar el Total despliega el detalle (subtotal e impuestos)
+    (function () {
+        const tl = document.getElementById('totalLine'), bd = document.querySelector('.summary-breakdown');
+        if (tl && bd) tl.addEventListener('click', () => { if (window.innerWidth <= 860) bd.classList.toggle('open'); });
+    })();
+
+    function handleEmailInput(val) {
+        recalculateTotals();
+    }
+
+    // Yape solo funciona con celular de Perú (pago único o 1ra cuota); Mercado Pago y Binance siempre se ven.
+    function syncLocalMethods() {
+        const yape = document.getElementById('btnYapeNow');
+        
+        window.PLUGIN_INSTALLMENT = (selectedPlan === 'cuotas');
+        // Sin selector de país: Yape se muestra siempre (el modal pide un celular +51). Con ?country=XX distinto de PE se oculta.
+        const forced = (new URLSearchParams(location.search).get('country') || '').toUpperCase();
+        if (yape) yape.style.display = (forced && forced !== 'PE') ? 'none' : '';
+        if (window.applyGeoMethods) window.applyGeoMethods();
+    }
+
+    function handleCountryChange() {
+        syncLocalMethods();
+    }
+
+    // Yape rápido: pide el correo antes de abrir el modal del celular y el código de aprobación
+    function validateBeforeYape(evt) {
+        if (!window.PLUGIN_BEFORE_PAY()) { evt.preventDefault(); evt.stopPropagation(); return false; }
+        return true;
+    }
+
+    function validateBeforeLocal(evt) {
+        const emailInput = document.getElementById('buyerEmail');
+        const email = (emailInput.value || '').trim();
+        // For WhatsApp local methods, email is optional so we just update links first
+        recalculateTotals();
+        return true;
+    }
+
+    // ==================== LOGIN STATE (OFFSZN ID Integration) ====================
+    function promptLogin() {
+        // Redirige al nuevo auth centrado y regresa al checkout una vez completado
+        window.location.href = '/plugins/iniciar-sesion.html?redirect=' + encodeURIComponent(window.location.href);
+    }
+
+    async function logoutUser() {
+        try { if (window.supabaseClient) await window.supabaseClient.auth.signOut(); } catch (_) {}
+        localStorage.removeItem('authToken');
+        document.cookie = 'sb-access-token=; path=/; max-age=0; SameSite=Strict; Secure';
+        document.getElementById('buyerEmail').value = '';
+        document.getElementById('userLoggedBox').style.display = 'none';
+        document.getElementById('emailFormGroup').style.display = 'block';
+        document.getElementById('accountHint').classList.remove('show');
+        recalculateTotals();
+    }
+
+    // Sesión real de OFFSZN (Supabase): si ya inició sesión, el correo se llena solo.
+    async function checkExistingLogin() {
+        try {
+            const { data } = await window.supabaseClient.auth.getSession();
+            const email = data && data.session && data.session.user && data.session.user.email;
+            if (email) {
+                document.getElementById('buyerEmail').value = email;
+                document.getElementById('userLoggedEmail').textContent = email;
+                document.getElementById('userLoggedBox').style.display = 'flex';
+                document.getElementById('emailFormGroup').style.display = 'none';
+                recalculateTotals();
+                return true;
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    // ¿Ese correo ya tiene cuenta? Solo avisa; comprar como invitado sigue siendo posible.
+    const accountChecked = {};
+    async function checkAccountForEmail(raw) {
+        const email = String(raw || '').trim().toLowerCase();
+        const hint = document.getElementById('accountHint');
+        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { hint.classList.remove('show'); return; }
+        if (!(email in accountChecked)) {
+            try {
+                const res = await fetch('/api/auth/check-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+                if (!res.ok) return;
+                accountChecked[email] = (await res.json()).available === false;
+            } catch (_) { return; }
+        }
+        if (String(document.getElementById('buyerEmail').value || '').trim().toLowerCase() === email) hint.classList.toggle('show', accountChecked[email]);
+    }
+
+    // ==================== URL TIER PARAM & SESSION INIT ====================
+    // Initialize plan and check existing auth session
+    selectPlan(selectedPlan);
+    (async () => {
+        const logged = await checkExistingLogin();
+        // Links personalizados: ?email=cliente@correo.com&coupon=WILLIE&country=PE
+        const emailParam = (urlParams.get('email') || '').trim();
+        if (!logged && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailParam)) {
+            document.getElementById('buyerEmail').value = emailParam;
+            handleEmailInput(emailParam);
+            checkAccountForEmail(emailParam);
+        }
+        const couponParam = (urlParams.get('coupon') || urlParams.get('cupon') || '').trim();
+        if (couponParam) {
+            document.getElementById('couponInput').value = couponParam.toUpperCase();
+            applyCoupon();
+        }
+        const countryParam = (urlParams.get('country') || urlParams.get('pais') || '').trim().toUpperCase();
+        const countrySelect = document.getElementById('buyerCountry');
+        if (countryParam && countrySelect && [...countrySelect.options].some((o) => o.value === countryParam)) {
+            countrySelect.value = countryParam;
+            handleCountryChange(countryParam);
+        }
+    })();
+</script>
+
+
+    <!-- Botón flotante de WhatsApp (esquina inferior derecha) -->
+    <style>
+        .wa-fab { position: fixed; right: 20px; bottom: 20px; width: 58px; height: 58px; border-radius: 50%; background: #25D366; color: #fff !important; display: flex; align-items: center; justify-content: center; font-size: 30px; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.35); z-index: 9990; transition: background-color .2s ease, transform .2s ease; }
+        .wa-fab:hover { background: #20ba5a; transform: scale(1.05); }
+        @media (max-width: 768px) { .wa-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; font-size: 27px; } }
+    </style>
+    <a class="wa-fab" id="waFab" href="https://wa.me/51993525005?text=Hola%20Willie%2C%20tengo%20una%20duda%20para%20comprar%20STAR%20CHAIN" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"><i class="bi bi-whatsapp"></i></a>
+    <script>if (window.CHECKOUT_DIRECT) document.getElementById('waFab').href = 'https://wa.me/51993525005?text=' + encodeURIComponent('Hola Willie, tengo una duda para comprar ' + window.PLUGIN_NAME);</script>
+<script>
+// ==================== PRUEBA: tarjeta internacional con Polar (solo con ?polar=1) ====================
+(function () {
+    const qs = new URLSearchParams(window.location.search);
+    const blk = document.getElementById('polarCard');
+    const msg = document.getElementById('polarMsg');
+    if (!blk) return;
+    Promise.all([window.polarGate, window.polarDesign]).then(([on, design]) => {
+        if (!on && !design) return;
+        // ---- Diseño nuevo (licencia completa y cuotas) ----
+        // Sin "¿Otro método de pago?" ni la marca de PayPal en el pie
+        const helpLink = document.getElementById('btnActionHelp'); if (helpLink) helpLink.style.display = 'none';
+        // Métodos locales por país: PE → Yape, AR → Mercado Pago, VE → Binance. Si el país no se detecta, se muestran todos.
+        const LOCAL = { PE: 'btnYapeNow', AR: 'btnActionMp', VE: 'btnActionCrypto' };
+        window.applyGeoMethods = function () {
+            if (!window.__geoReady) return;
+            const c = window.__geo;
+            const all = Object.values(LOCAL);
+            const show = (!c || window.__showAllMethods) ? all : (LOCAL[c] ? [LOCAL[c]] : []);
+            all.forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = show.includes(id) ? '' : 'none'; });
+        };
+        (function () {
+            const forced = (qs.get('country') || '').toUpperCase();
+            const done = (c) => { window.__geo = /^[A-Z]{2}$/.test(c || '') ? c : null; window.__geoReady = true; window.applyGeoMethods(); };
+            if (forced) return done(forced);
+            fetch('/api/geo', { cache: 'no-store' }).then((r) => r.json()).then((d) => done(d && d.country)).catch(() => done(null));
+        })();
+        // Binance: ventana con el ID de Willie (en vez de ir directo a WhatsApp)
+        window.setupBinanceModal();
+
+        if (!on) return;
+        // ---- Solo licencia completa: tarjeta de Polar ----
+        blk.style.display = '';
+        const brand = document.querySelector('.footer-legal-links span'); if (brand) { brand.style.display = 'none'; const prev = brand.previousSibling; if (prev && prev.nodeType === 3) prev.textContent = prev.textContent.replace(/\|\s*$/, ''); }
+        // Orden: directo la tarjeta (Polar). Los demás métodos van en una ventana: botón "Otros métodos de pago" arriba del formulario
+        const ppBox = document.querySelector('.payment-buttons-box');
+        const divider = document.querySelector('.alt-methods-divider');
+        const pmList = document.querySelector('.pay-methods');
+        if (ppBox && pmList) { pmList.insertBefore(ppBox, pmList.firstChild); ppBox.style.margin = '0'; ppBox.style.gap = '0'; }
+        if (divider) divider.style.display = 'none';
+        if (pmList) window.setupOtherMethodsModal(pmList);
+        // Sin campo de correo en la página: Polar lo pide en la tarjeta, PayPal usa el de la cuenta de PayPal y Yape lo pide en su ventana
+        const emailGroup = document.getElementById('emailFormGroup');
+        if (emailGroup) emailGroup.style.display = 'none';
+        window.PLUGIN_BEFORE_PAY = function () {
+            const v = ((document.getElementById('buyerEmail') || {}).value || '').trim();
+            window.BUYER_EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? v : ''; // si ya hay correo (sesión iniciada), se usa
+            return true;
+        };
+        window.polarShowInline();
+        // Lista corta "Tu compra incluye"
+        const perks = document.querySelector('.perks-list');
+        if (perks) {
+            const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
+            perks.innerHTML = li('<strong>Licencia oficial</strong> para 2 computadoras (Windows y macOS).') + li('<strong>Actualizaciones</strong> y nuevos artistas incluidos.') + li('<strong>Serial Key y descarga</strong> al instante en tu correo.');
+        }
+    });
+
+    // Ventana "Otros métodos de pago": PayPal, Yape (Perú), Mercado Pago (Argentina), Binance. Todos, sin filtrar por país.
+    window.setupOtherMethodsModal = function (pmList) {
+        if (document.getElementById('otherPay')) return;
+        const st = document.createElement('style');
+        // Oculto con opacity/visibility (no display:none) para que el botón de PayPal se dibuje bien aunque la ventana esté cerrada
+        st.textContent = '#otherPay{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .15s ease}'
+            + '#otherPay.on{opacity:1;visibility:visible}'
+            + '#otherPay .op-card{width:min(440px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:inherit;color:#111}'
+            + '#otherPay .op-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #eee}#otherPay .op-head b{font-size:1.05rem}'
+            + '#otherPay .op-x{background:none;border:0;font-size:1.7rem;line-height:1;color:#888;cursor:pointer}#otherPay .op-body{padding:16px 18px 18px}'
+            + '#btnOtherPay{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:50px;margin:0 0 14px;padding:0 16px;border:1px solid var(--border-color,#e5e7eb);border-radius:10px;background:#fff;color:#111;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}'
+            + '#btnOtherPay:hover{border-color:#9ca3af}#btnOtherPay img{width:22px;height:22px;object-fit:contain;border-radius:5px}#btnOtherPay .op-logos{display:flex;gap:6px;align-items:center}';
+        document.head.appendChild(st);
+        const m = document.createElement('div');
+        m.id = 'otherPay'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Otros métodos de pago');
+        m.innerHTML = '<div class="op-card"><div class="op-head"><b>Otros métodos de pago</b><button type="button" class="op-x" aria-label="Cerrar">&times;</button></div><div class="op-body"></div></div>';
+        document.body.appendChild(m);
+        m.querySelector('.op-body').appendChild(pmList);
+        pmList.style.margin = '0';
+        // Skeleton del botón de PayPal hasta que PayPal lo dibuje
+        const pp = document.getElementById('plugin-paypal-button-container');
+        if (pp && !pp.querySelector('iframe')) {
+            const ps = document.createElement('div'); ps.id = 'ppSkel';
+            ps.style.cssText = 'height:48px;border-radius:6px;margin:0 0 12px;background:linear-gradient(90deg,#eceef2 0%,#f5f6f8 50%,#eceef2 100%);background-size:200% 100%;animation:ppskel 1.4s ease-in-out infinite;transition:opacity .25s ease';
+            const kf = document.createElement('style'); kf.textContent = '@keyframes ppskel{0%{background-position:100% 0}100%{background-position:-100% 0}}@media (prefers-reduced-motion:reduce){#ppSkel{animation:none!important}}';
+            document.head.appendChild(kf);
+            pp.parentNode.insertBefore(ps, pp);
+            const done = () => { ob.disconnect(); ps.remove(); }; // sale el botón real en el mismo lugar
+            const ob = new MutationObserver(() => { if (pp.querySelector('iframe')) done(); });
+            ob.observe(pp, { childList: true, subtree: true });
+            setTimeout(() => { if (ps.isConnected) done(); }, 15000);
+        }
+        // Todos los métodos visibles aquí (con el país en el nombre)
+        window.__showAllMethods = true; if (window.applyGeoMethods) window.applyGeoMethods();
+        ['btnYapeNow', 'btnActionMp', 'btnActionCrypto'].forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = ''; });
+        const yName = document.querySelector('#btnYapeNow .pm-name'); if (yName) yName.textContent = 'Yape (Perú)';
+        const open = () => m.classList.add('on');
+        const close = () => m.classList.remove('on');
+        m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.op-x')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        // Yape, Mercado Pago y Binance abren lo suyo: esta ventana se cierra primero (PayPal abre su ventanita y esta se queda)
+        ['btnYapeNow', 'btnActionMp', 'btnActionCrypto'].forEach((id) => { const el = document.getElementById(id); if (el) el.addEventListener('click', close); });
+        const b = document.createElement('button');
+        b.type = 'button'; b.id = 'btnOtherPay';
+        b.innerHTML = 'Otros métodos de pago <span class="op-logos"><img src="/images/payments/yape.png" alt=""><img src="/images/payments/mercadopago.png" alt=""></span>';
+        b.addEventListener('click', open);
+        blk.insertAdjacentElement('beforebegin', b);
+    };
+
+    // Ventana de Binance: ID 1257117526 (mismo perfil que la tienda), monto del plan elegido y "Ya pagué" por WhatsApp
+    window.setupBinanceModal = function () {
+        const btn = document.getElementById('btnActionCrypto');
+        if (!btn || document.getElementById('binModal')) return;
+        const st = document.createElement('style');
+        st.textContent = '#binModal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}#binModal.on{display:flex}'
+            + '#binModal .bm-card{width:min(400px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);font-family:inherit;color:#111}'
+            + '#binModal .bm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #eee}#binModal .bm-head b{display:flex;align-items:center;gap:10px;font-size:1.02rem}'
+            + '#binModal .bm-x{background:none;border:0;font-size:1.7rem;line-height:1;color:#888;cursor:pointer}#binModal .bm-body{padding:18px}'
+            + '#binModal .bm-amount{text-align:center;font-size:1.9rem;font-weight:900;margin:0 0 12px}#binModal .bm-profile{width:100%;border-radius:14px;display:block}'
+            + '#binModal .bm-id{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px 12px;border:1px solid #ddd;border-radius:10px;font-size:.9rem}'
+            + '#binModal .bm-id button{padding:7px 12px;border-radius:8px;border:0;background:#0f172a;color:#fff;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit}'
+            + '#binModal ol{margin:6px 0 12px 18px;padding:0;font-size:.88rem;color:#555;line-height:1.6}'
+            + '#binModal .bm-pay{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;background:#F0B90B;color:#111;font-weight:800;text-decoration:none;margin:0 0 12px}'
+            + '#binModal .bm-or{text-align:center;font-size:.8rem;color:#888;margin:0 0 10px}'
+            + '#binModal .bm-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;background:#25d366;color:#fff;font-weight:800;text-decoration:none}';
+        document.head.appendChild(st);
+        const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#F0B90B" width="28" height="28" aria-hidden="true"><path d="M12 2L4.5 9.5L7.33 12.33L12 7.66L16.67 12.33L19.5 9.5L12 2ZM4.5 14.5L2 12L4.5 9.5L7.33 12.33L4.5 14.5ZM19.5 14.5L16.67 12.33L19.5 9.5L22 12L19.5 14.5ZM12 22L4.5 14.5L7.33 11.67L12 16.34L16.67 11.67L19.5 14.5L12 22ZM12 13.5L9.17 10.67L12 7.84L14.83 10.67L12 13.5Z"/></svg>';
+        const m = document.createElement('div');
+        m.id = 'binModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Pagar con Binance');
+        m.innerHTML = '<div class="bm-card"><div class="bm-head"><b>' + logo + 'Pagar con Binance</b><button type="button" class="bm-x" aria-label="Cerrar">&times;</button></div>'
+            + '<div class="bm-body"><p class="bm-amount" id="binAmount"></p>'
+            + '<a class="bm-pay" id="binPay" href="#" target="_blank" rel="noopener">' + logo.replace('#F0B90B', '#111').replace(/28/g, '20') + 'Pagar en Binance</a>'
+            + '<p class="bm-or">o envía al ID:</p>'
+            + '<img class="bm-profile" src="/images/payments/binance-perfil.png" alt="Perfil de Binance de Willie" width="320">'
+            + '<div class="bm-id"><span>ID de Binance <b>1257117526</b></span><button type="button" id="binCopy">Copiar</button></div>'
+            + '<ol><li>Abre Binance → Pay → Enviar.</li><li>Busca el ID de arriba.</li><li>Envía el monto exacto en USDT.</li></ol>'
+            + '<a class="bm-wa" id="binWa" href="#" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Ya pagué · avisar a Willie</a></div></div>';
+        document.body.appendChild(m);
+        const close = () => m.classList.remove('on');
+        m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('.bm-x')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        document.getElementById('binCopy').addEventListener('click', async (e) => {
+            try { await navigator.clipboard.writeText('1257117526'); e.target.textContent = '¡Copiado!'; setTimeout(() => { e.target.textContent = 'Copiar'; }, 1600); } catch (_) {}
+        });
+        btn.removeAttribute('onclick');
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (typeof recalculateTotals === 'function') recalculateTotals(); // deja listo el link de WhatsApp con el plan elegido
+            const price = document.getElementById('labelAltCryptoPrice');
+            const amount = price ? price.textContent.trim() : '';
+            document.getElementById('binAmount').textContent = amount;
+            // Solicitudes de pago de Willie en Binance (una por monto)
+            const BIN_LINKS = {
+                full: 'https://app.binance.com/uni-qr/request-to-pay?billOrderId=469549138037301248&billType=request_a_payment',   // 49 USDT
+                cuotas: 'https://app.binance.com/uni-qr/request-to-pay?billOrderId=469549234881871872&billType=request_a_payment'  // 16.33 USDT
+            };
+            const payLink = /16[.,]33/.test(amount) ? BIN_LINKS.cuotas : (/(^|\D)49(\D|$)/.test(amount) ? BIN_LINKS.full : '');
+            const pay = document.getElementById('binPay');
+            pay.style.display = payLink ? '' : 'none'; pay.href = payLink || '#';
+            pay.nextElementSibling.style.display = payLink ? '' : 'none';
+            document.getElementById('binWa').href = btn.getAttribute('href') || 'https://wa.me/51993525005';
+            m.classList.add('on');
+        });
+    };
+    if (qs.get('polar') === 'success' && !window.CHECKOUT_DIRECT) {
+        blk.style.display = '';
+        blk.innerHTML = '<div style="text-align:center;padding:10px;font-weight:600;color:#166534">✅ Pago recibido con tarjeta. Te escribiremos al correo con tu licencia. Revisa tu bandeja, Promociones y Spam.</div>' +
+            '<div style="text-align:center;font-size:12px;color:#6b7280">Referencia: ' + (qs.get('checkout_id') || '').replace(/[^\w-]/g, '') + '</div>';
+    }
+
+    // Formulario de Polar DENTRO de la página (sin ventana encima). Polar manda mensajes "POLAR_CHECKOUT" al iframe padre.
+    // Skeleton: la forma del formulario (gris que brilla) mientras carga Polar; luego se desvanece. Nada parpadea.
+    window.polarSkel = function () {
+        if (!document.getElementById('pskelCss')) {
+            const st = document.createElement('style'); st.id = 'pskelCss';
+            st.textContent = '.pskel{background:#f9fafc;border-radius:16px;padding:26px 24px 30px;box-sizing:border-box;transition:opacity .3s ease}' +
+                '.pskel.abs{position:absolute;top:0;left:0;right:0;z-index:3}.pskel.out{opacity:0;pointer-events:none}' +
+                '.pskel i{display:block;border-radius:8px;background:linear-gradient(90deg,#eceef2 0%,#f5f6f8 50%,#eceef2 100%);background-size:200% 100%;animation:pskel 1.4s ease-in-out infinite}' +
+                '.pskel .l{height:11px;width:32%;margin:0 0 9px}.pskel .f{height:46px;margin:0 0 20px;border-radius:12px}' +
+                '.pskel .row{display:flex;gap:12px}.pskel .row>div{flex:1}.pskel .t{display:flex;justify-content:space-between;margin:0 0 12px}' +
+                '.pskel .t i{height:12px;width:22%}.pskel .b{height:48px;border-radius:999px;margin-top:22px;background:linear-gradient(90deg,#d9dce1 0%,#e6e8ec 50%,#d9dce1 100%);background-size:200% 100%}' +
+                '@keyframes pskel{0%{background-position:100% 0}100%{background-position:-100% 0}}' +
+                '@media (prefers-reduced-motion:reduce){.pskel i{animation:none}}';
+            document.head.appendChild(st);
+        }
+        const sk = document.createElement('div'); sk.className = 'pskel'; sk.setAttribute('aria-label', 'Cargando pago con tarjeta');
+        const fld = (w) => '<i class="l" style="width:' + w + '"></i><i class="f"></i>';
+        sk.innerHTML = fld('18%') + '<i class="l" style="width:55%;margin-bottom:22px"></i>' + fld('36%') +
+            '<div class="row"><div>' + fld('50%') + '</div><div>' + fld('60%') + '</div></div>' + fld('46%') + fld('40%') +
+            '<div class="t"><i></i><i style="width:14%"></i></div><div class="t"><i style="width:30%"></i><i style="width:12%"></i></div><div class="t"><i style="width:16%"></i><i style="width:14%"></i></div>' +
+            '<i class="b"></i>';
+        return sk;
+    };
+    window.polarInline = function (host, url, theme, onClose) {
+        const u = new URL(url);
+        u.searchParams.set('embed', 'true'); u.searchParams.set('embed_origin', window.location.origin); u.searchParams.set('theme', theme);
+        const f = document.createElement('iframe');
+        f.src = u.toString(); f.title = 'Pago con tarjeta';
+        f.allow = "payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh";
+        f.style.cssText = 'display:block;width:100%;height:1000px;border:0;background:transparent;color-scheme:' + theme;
+        const sk = host.querySelector('.pskel') || window.polarSkel(); // el skeleton queda encima hasta que Polar avise que cargó
+        host.innerHTML = ''; host.appendChild(f); host.style.display = ''; host.style.position = 'relative';
+        sk.classList.add('abs'); host.appendChild(sk);
+        let skGone = false;
+        const hideSkel = (ms) => setTimeout(() => { if (skGone) return; skGone = true; sk.classList.add('out'); setTimeout(() => sk.remove(), 350); }, ms);
+        f.addEventListener('load', () => hideSkel(5000)); // respaldo si Polar no manda "loaded"
+        hideSkel(12000);
+        // Sin la X de Polar: el formulario va fijo en la página (un cuadrito del mismo gris la tapa)
+        const noX = document.createElement('div');
+        noX.style.cssText = 'position:absolute;top:1px;right:1px;width:62px;height:56px;background:#f9fafc;border-top-right-radius:15px;z-index:2';
+        host.appendChild(noX);
+        // En celular los campos van uno debajo de otro: más alto, para que no salga barra de scroll dentro
+        const fit = () => { f.style.height = (host.clientWidth < 560 ? 1250 : 1080) + 'px'; };
+        fit(); window.addEventListener('resize', fit);
+        const onMsg = (e) => {
+            if (!['https://polar.sh', 'https://sandbox.polar.sh'].includes(e.origin) || !e.data || e.data.type !== 'POLAR_CHECKOUT') return;
+            if (e.data.event === 'loaded') hideSkel(2500); // los campos de tarjeta (Stripe) aparecen un poco después que el resto
+            if (e.data.event === 'success' && e.data.redirect && e.data.successURL) window.location.href = e.data.successURL;
+            if (e.data.event === 'close') { window.removeEventListener('message', onMsg); window.removeEventListener('resize', fit); host.innerHTML = ''; host.style.display = 'none'; if (onClose) onClose(); }
+        };
+        window.addEventListener('message', onMsg);
+        return f;
+    };
+    window.polarTab = function (t) {
+        const w = t === 'wallet';
+        document.getElementById('polarTabCard').classList.toggle('on', !w);
+        document.getElementById('polarTabWallet').classList.toggle('on', w);
+        document.getElementById('polarPanelCard').style.display = w ? 'none' : '';
+        document.getElementById('polarPanelWallet').style.display = w ? 'flex' : 'none';
+    };
+    // Formulario de tarjeta de Polar directo en la página (sin campos de muestra ni ventana encima)
+    window.polarShowInline = async function () {
+        const sub = document.getElementById('polarSub');
+        let host = document.getElementById('polarInline');
+        if (!host) { host = document.createElement('div'); host.id = 'polarInline'; blk.insertBefore(host, blk.firstChild); }
+        const tabs = blk.querySelector('#polarTabCard') ? blk.querySelector('#polarTabCard').parentElement : null;
+        const panels = [tabs, document.getElementById('polarPanelCard'), document.getElementById('polarPanelWallet')];
+        const showButtons = () => { panels.forEach((el) => { if (el) el.style.display = el.id === 'polarPanelWallet' ? 'none' : (el === tabs ? 'flex' : ''); }); blk.style.padding = '14px'; blk.style.border = ''; };
+        panels.forEach((el) => { if (el) el.style.display = 'none'; });
+        blk.style.padding = '0'; blk.style.border = '0'; blk.style.background = 'transparent';
+        if (!host.querySelector('.pskel')) { host.innerHTML = ''; host.appendChild(window.polarSkel()); host.style.display = ''; } // skeleton desde el primer instante
+        try {
+            const r = await fetch('/api/polar-test/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ product: 'star-chain', email: (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test((document.getElementById('buyerEmail') || {}).value || '') ? document.getElementById('buyerEmail').value.trim() : undefined) }) });
+            const d = await r.json();
+            if (!r.ok || !d.url) throw new Error(d.error || 'No se pudo cargar el pago');
+            sub.textContent = '';
+            window.polarInline(host, d.url, 'light', () => { window.polarShowInline(); }); // si igual se cierra (tecla Esc), vuelve a salir el formulario
+        } catch (e) {
+            host.innerHTML = ''; host.style.display = 'none'; sub.textContent = ''; blk.style.background = '#fff'; showButtons(); // si falla, quedan los botones (abren el pago al tocar)
+        }
+    };
+    // Los botones de respaldo (si se cerró el formulario) lo vuelven a abrir aquí mismo
+    window.payWithPolar = function () { window.polarShowInline(); };
+})();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search),c=window.pluginDirectCheckout;window.PLUGIN_SKIP_DIRECT=true;
+const go=()=>{ if(q.get('m')==='yape'){document.getElementById('yape-email').value='comprador@ejemplo.com';document.getElementById('yape-checkout-modal').classList.add('active');window.YapeCheckout.renderSuccess({serialKey:'DRAW-FULL-EJEMPLO0-EJEMPLO0',downloads:c.downloads});return;}
+c.injectModalCSS();c.sentTo=q.get('sin')?'':'comprador@ejemplo.com';c.showSuccessModal(q.get('m')==='multi'?'Easy Mix: MIX-FULL-EJEMPLO0-EJEMPLO0 | Easy Master (REGALO): MASTER-FULL-EJEMPLO0-EJEMPLO0':'DRAW-FULL-EJEMPLO0-EJEMPLO0');};setTimeout(go,1500);});
+</script></body>
+</html>
