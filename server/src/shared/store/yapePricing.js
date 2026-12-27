@@ -4,7 +4,7 @@
 //   Así se puede mover el precio en soles cambiando solo esa variable, sin tocar las páginas.
 
 import { PROMO_PRICE_USD, PROMO_WITH_PITCH_USD, promoIsOver } from '../config/promo2x1Delivery.js';
-import { drawYapePrices } from '../config/easyDrawDelivery.js';
+import { directById } from '../config/directPlugins.js';
 
 // Soles fijos por decisión de la página (no siguen la variable): Cassette cuesta S/ 25 aunque sean 8 US$.
 export const FIXED_PEN = { '5002': { 8: 25 }, cassette: { 8: 25 } };
@@ -39,8 +39,7 @@ export const pricesForProduct = (productId, { isPromo2x1 = false, widgetIds = []
     const id = String(productId ?? '');
     if (isPromo2x1) return PROMO_2X1_PRODUCT_IDS.includes(id) ? PROMO_2X1_PRICES : null;
     if (widgetIds.map(String).includes(id)) return WIDGET_PRICES;
-    if (id === '5005') return drawYapePrices(); // EASY DRAW: 27, o el precio de oferta mientras dure
-    return YAPE_PRICES[id] || null;
+    return directById(id)?.yapePrices() || YAPE_PRICES[id] || null; // EASY DRAW y EASY EQ: su precio, o el de oferta mientras dure
 };
 
 // Devuelve { ok: true, usd, pen } con el precio que se debe cobrar, o { ok: false, error } si el producto o el precio no son válidos.

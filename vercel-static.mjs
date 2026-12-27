@@ -9,6 +9,8 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'public');
 const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', 'components', 'recursos', 'compon'];
+// Instaladores que sí se publican (los compra la gente y llegan por correo)
+const INSTALLERS = /[\\/]plugins[\\/]easy-eq[\\/][\w.]+\.(exe|pkg)$/i;
 const SKIP = /\.(html?|md|psd|wav|pkg|exe|zip|rar|7z|sql|log|env)$/i;
 
 let files = 0;
@@ -22,7 +24,7 @@ function copyDir(src, dst) {
         const to = path.join(dst, entry.name);
         if (entry.isDirectory()) {
             copyDir(from, to);
-        } else if (entry.isFile() && !SKIP.test(entry.name)) {
+        } else if (entry.isFile() && (!SKIP.test(entry.name) || INSTALLERS.test(from))) {
             fs.mkdirSync(dst, { recursive: true });
             fs.copyFileSync(from, to);
             copied.push(path.relative(OUT, to).split(path.sep).join("/"));
