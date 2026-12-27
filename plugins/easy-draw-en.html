@@ -504,6 +504,14 @@ function heroSound(on){
 }
 snd.addEventListener('click',()=>heroSound(hv.muted));
 hv.addEventListener('click',()=>heroSound(hv.muted));
+/* mientras la pagina se mueve, el video espera: su camara 3D se sentia como un scroll raro. Con sonido no se corta */
+let hvT=0,hvY=scrollY;
+addEventListener('scroll',()=>{
+  if(Math.abs(scrollY-hvY)<1) return;
+  hvY=scrollY;
+  if(!hv.muted) return;
+  hv.pause(); clearTimeout(hvT); hvT=setTimeout(()=>hv.play().catch(()=>{}),160);
+},{passive:true});
 new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)heroSound(false)}),{threshold:0}).observe(hv);
 function toggle(i){
   const v=vids[i],b=$('b'+i);
