@@ -75,11 +75,13 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 
 /* hero */
 .hero{background:linear-gradient(180deg,var(--y2) 0,var(--bg) 78%)}
-.hero .wrap{display:grid;gap:clamp(28px,4vw,52px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
 .hero .copy{max-width:860px}
 .hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);margin-top:18px;max-width:33em}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero .chips{margin-top:22px}
+/* en laptops bajas el botón de compra y el video entran sin bajar */
+@media(min-width:861px){.hero{padding-top:clamp(36px,7vh,96px)}.win{width:min(480px,100%,calc((100vh - 250px)*.8))}}
 .demo{display:grid;justify-items:center;gap:20px;min-width:0}
 .snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.12);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .snd:active{transform:scale(.97)}
@@ -176,7 +178,7 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
 #hace .fxgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.daws{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){#hace .fxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.daws{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){#hace .fxgrid{grid-template-columns:minmax(0,1fr)}}
 /* ventana del plugin en el inicio */
-.win{width:100%;aspect-ratio:1280/794;border-radius:clamp(14px,2vw,24px);overflow:hidden;background:#0a090f;box-shadow:0 0 0 clamp(4px,.7vw,8px) var(--ink),0 30px 70px rgba(40,20,80,.28)}
+.win{justify-self:center;width:min(480px,100%);aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#000;box-shadow:0 0 0 8px var(--ink),0 28px 70px rgba(40,20,80,.28)}
 .win video{width:100%;height:100%;object-fit:cover;cursor:pointer}
 
 /* antes y después con la misma voz */
@@ -184,9 +186,9 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
 .ab .mut{color:var(--dmut)}
 .abbox{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
 .abshow{position:relative;aspect-ratio:1280/794;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #2e2b36}
-.abshow img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s ease}
-.abshow img.on{opacity:0}
-.ab[data-v=eq] .abshow img.on{opacity:1}
+.abshow video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s ease}
+.abshow video.on{opacity:0}
+.ab[data-v=eq] .abshow video.on{opacity:1}
 .sw{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;margin-top:26px;border-radius:999px;background:#24222b}
 .sw button{min-height:54px;border:0;border-radius:999px;background:transparent;color:var(--dink);font-weight:700;font-size:17px;transition:background-color .18s ease,color .18s ease}
 .sw button[aria-pressed=true]{background:var(--y);color:var(--ink)}
@@ -197,7 +199,7 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
 .pl .bar{flex:1;height:6px;border-radius:9px;background:#45414f;overflow:hidden}
 .pl .bar i{display:block;height:100%;width:100%;background:var(--y);transform:scaleX(0);transform-origin:0 50%}
 @media(max-width:860px){.abbox{grid-template-columns:minmax(0,1fr)}.abshow{order:-1}}
-@media (prefers-reduced-motion:reduce){.abshow img{transition:none}}
+@media (prefers-reduced-motion:reduce){.abshow video{transition:none}}
 </style>
 </head>
 <body>
@@ -240,7 +242,7 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
       </div>
     </div>
     <div class="demo">
-      <div class="win"><video id="hv" src="/plugins/easy-eq/demo.mp4" poster="/plugins/easy-eq/demo.jpg" muted loop playsinline autoplay preload="metadata" aria-label="EASY EQ escucha una voz, pone la curva y compara con el original"></video></div>
+      <div class="win"><video id="hv" src="/plugins/easy-eq/hero.mp4" poster="/plugins/easy-eq/hero.jpg" muted loop playsinline autoplay preload="metadata" aria-label="La voz original, un toque en Auto y la curva que pone EASY EQ"></video></div>
       <button type="button" class="snd" id="snd" aria-pressed="false">
         <svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
         <svg class="no" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
@@ -261,7 +263,7 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
         <span class="bar"><i id="pb"></i></span>
       </button>
     </div>
-    <div class="abshow"><img src="/plugins/easy-eq/original.jpg" alt="EASY EQ mostrando la voz original, con la línea plana" loading="lazy"><img class="on" src="/plugins/easy-eq/curva.jpg" alt="EASY EQ con la curva puesta sobre la misma voz" loading="lazy"></div>
+    <div class="abshow"><video id="vA" src="/plugins/easy-eq/original.mp4" poster="/plugins/easy-eq/original.jpg?v=2" muted loop playsinline preload="none" aria-label="EASY EQ mostrando la voz original, con la línea plana"></video><video id="vB" class="on" src="/plugins/easy-eq/curva.mp4" poster="/plugins/easy-eq/curva.jpg?v=2" muted loop playsinline preload="none" aria-label="EASY EQ con la curva puesta sobre la misma voz"></video></div>
   </div>
 </section>
 
@@ -431,13 +433,15 @@ const len=()=>Math.min(bufs[0].duration,bufs[1].duration), pos=()=>on?(ac.curren
 function gains(fast){ if(!ac)return; const n=ac.currentTime; [[gA,want==='seco'],[gB,want==='eq']].forEach(([g,v])=>{g.gain.cancelScheduledValues(n);fast?g.gain.setValueAtTime(v?1:0,n):g.gain.setTargetAtTime(v?1:0,n,.012)}); }
 function ui(){ $('escucha').dataset.v=want; $('bA').setAttribute('aria-pressed',want==='seco'); $('bB').setAttribute('aria-pressed',want==='eq'); $('pl').setAttribute('aria-pressed',on); $('pl').setAttribute('aria-label',on?'Pausar':'Reproducir'); }
 async function play(go){
-  if(!go){ if(on){at=pos();on=false;src.forEach(s=>s.stop())} ui(); return; }
+  if(!go){ if(on){at=pos();on=false;src.forEach(s=>s.stop());vids.forEach(v=>v.pause())} ui(); return; }
   if(on) return; heroSound(false);
   try{ await load(); await ac.resume(); }catch(e){ $('pl').querySelector('.bar').outerHTML='<span class="bar" style="height:auto;background:none">No cargó el audio. Recarga la página.</span>'; return; }
   if(on) return;
-  gains(true); src=bufs.map((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=len();s.connect(i?gB:gA);return s}); const n=ac.currentTime+.03; src.forEach(s=>s.start(n,at)); t0=n-at; on=true; ui(); draw();
+  gains(true); src=bufs.map((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=len();s.connect(i?gB:gA);return s}); const n=ac.currentTime+.03; src.forEach(s=>s.start(n,at)); t0=n-at; on=true; vids.forEach(v=>v.play().catch(()=>{})); ui(); draw();
 }
-function draw(){ if(!on)return; $('pb').style.transform='scaleX('+Math.max(0,pos()/len())+')'; requestAnimationFrame(draw); }
+/* los dos videos siguen al audio: si uno se separa más de una décima, salta a donde va la voz */
+const vids=[$('vA'),$('vB')];
+function draw(){ if(!on)return; const p=Math.max(0,pos()); vids.forEach(v=>{const d=Math.abs(v.currentTime-p);if(v.readyState>1&&!v.seeking&&d>.12&&len()-d>.12)v.currentTime=p}); $('pb').style.transform='scaleX('+Math.max(0,pos()/len())+')'; requestAnimationFrame(draw); }
 $('pl').addEventListener('click',()=>play(!on));
 for(const [b,v] of [['bA','seco'],['bB','eq']]) $(b).addEventListener('click',()=>{want=v;gains();ui();play(true)});
 new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&on)play(false)})).observe($('escucha'));
