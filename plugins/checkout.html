@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Finalizar compra | STAR CHAIN® — OFFSZN</title>
     <script>
-        // Esta página cobra STAR CHAIN (por defecto) y EASY DRAW (?plugin=easy-draw). EASY DRAW es compra directa a pago único:
-        // sin cuotas, sin cupones y SIN Polar (?polar=1 no hace nada con él).
-        window.CHECKOUT_DRAW = new URLSearchParams(location.search).get('plugin') === 'easy-draw';
-        if (window.CHECKOUT_DRAW) document.title = 'Finalizar compra | EASY DRAW — OFFSZN';
+        // Esta página cobra STAR CHAIN (por defecto), EASY DRAW (?plugin=easy-draw) y EASY EQ (?plugin=easy-eq). Los dos últimos son compra
+        // directa a pago único: sin cuotas, sin cupones y SIN Polar (?polar=1 no hace nada con ellos).
+        // CHECKOUT_DIRECT: datos del plugin de compra directa, o null si es STAR CHAIN. CHECKOUT_DRAW: solo EASY DRAW (textos en inglés).
+        window.CHECKOUT_DIRECT = {
+            'easy-draw': { slug: 'easy-draw', id: 5005, name: 'EASY DRAW', price: 'EASY_DRAW_PRICE', perk: '<strong>9 efectos de voz</strong> que dibujas sobre la onda.', upsell: 'Ya tienes los efectos. STAR CHAIN te arma la mezcla.' },
+            'easy-eq': { slug: 'easy-eq', id: 5006, name: 'EASY EQ', price: 'EASY_EQ_PRICE', perk: '<strong>Un toque</strong> y tu voz queda ecualizada, con reverb, delay y doble.', upsell: 'Ya tienes el EQ. STAR CHAIN te arma la cadena completa.' }
+        }[new URLSearchParams(location.search).get('plugin')] || null;
+        window.CHECKOUT_DRAW = window.CHECKOUT_DIRECT && window.CHECKOUT_DIRECT.slug === 'easy-draw';
+        if (window.CHECKOUT_DIRECT) document.title = 'Finalizar compra | ' + window.CHECKOUT_DIRECT.name + ' — OFFSZN';
     </script>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" href="https://pub-6ee2d2530ccf470d8fa1759f5b749cf8.r2.dev/plugins/star-chain/logo-star.png">
@@ -1035,21 +1040,24 @@
 </div>
 
 <script src="/script/easy-draw-price.js?v=20261224b"></script>
+<script src="/script/easy-eq-price.js?v=20261227"></script>
 <script>
-    // EASY DRAW: cambia los textos de STAR CHAIN antes de que se vea la página
-    if (window.CHECKOUT_DRAW) (function () {
+    // EASY DRAW y EASY EQ: cambia los textos de STAR CHAIN antes de que se vea la página
+    window.DIRECT_PRICE = window.CHECKOUT_DIRECT && window[window.CHECKOUT_DIRECT.price];
+    if (window.CHECKOUT_DIRECT) (function () {
+        const D = window.CHECKOUT_DIRECT, home = '/plugins/' + D.slug, thumb = home + '/thumb.jpg';
         const $$ = (q) => document.querySelectorAll(q), set = (q, t) => $$(q).forEach((e) => { e.textContent = t; });
-        $$('link[rel="icon"],link[rel="apple-touch-icon"]').forEach((l) => { l.href = '/plugins/easy-draw/thumb.jpg'; });
-        $$('.back-nav').forEach((a) => { a.href = '/plugins/easy-draw'; a.innerHTML = '<i class="bi bi-arrow-left"></i> Volver a EASY DRAW'; });
-        document.querySelector('.back-nav-top').setAttribute('aria-label', 'Volver a EASY DRAW');
-        const img = document.querySelector('.product-thumb img'); img.removeAttribute('onerror'); img.src = '/plugins/easy-draw/thumb.jpg'; img.alt = 'EASY DRAW';
-        set('.product-title', 'EASY DRAW');
+        $$('link[rel="icon"],link[rel="apple-touch-icon"]').forEach((l) => { l.href = thumb; });
+        $$('.back-nav').forEach((a) => { a.href = home; a.innerHTML = '<i class="bi bi-arrow-left"></i> Volver a ' + D.name; });
+        document.querySelector('.back-nav-top').setAttribute('aria-label', 'Volver a ' + D.name);
+        const img = document.querySelector('.product-thumb img'); img.removeAttribute('onerror'); img.src = thumb; img.alt = D.name;
+        set('.product-title', D.name);
         document.getElementById('cardPlanCuotas').style.display = 'none';
         document.querySelector('.plan-badge-rec').style.display = 'none';
-        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); tag[0].textContent = '$' + window.EASY_DRAW_PRICE.before().toFixed(2); tag[1].textContent = '$' + window.EASY_DRAW_PRICE.now().toFixed(2);
+        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span'); window.paintDirectPrice = () => { const was = window.DIRECT_PRICE.before(); tag[0].textContent = was ? '$' + was.toFixed(2) : ''; tag[1].textContent = '$' + window.DIRECT_PRICE.now().toFixed(2); }; window.paintDirectPrice();
         const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
-        document.querySelector('.perks-list').innerHTML = li('<strong>Licencia de por vida</strong> de EASY DRAW para 2 computadoras.')
-            + li('<strong>9 efectos de voz</strong> que dibujas sobre la onda.')
+        document.querySelector('.perks-list').innerHTML = li('<strong>Licencia de por vida</strong> de ' + D.name + ' para 2 computadoras.')
+            + li(D.perk)
             + li('<strong>Windows y macOS:</strong> VST3 y Audio Unit (AU).')
             + li('<strong>Clave e instaladores</strong> en pantalla y en tu correo al pagar.')
             + li('<strong>Ayuda por WhatsApp</strong> para instalarlo.');
@@ -1061,9 +1069,9 @@
 <script src="/script/auth-utils.js?v=11"></script>
 <script>
     // Datos del producto para el pago directo (script/plugin-checkout.js)
-    window.PLUGIN_SKIP_DIRECT = !window.CHECKOUT_DRAW && new URLSearchParams(window.location.search).get('tier') === 'cuotas';
-    window.PLUGIN_ID = window.CHECKOUT_DRAW ? 5005 : 5003;
-    window.PLUGIN_NAME = window.CHECKOUT_DRAW ? 'EASY DRAW' : 'STAR CHAIN';
+    window.PLUGIN_SKIP_DIRECT = !window.CHECKOUT_DIRECT && new URLSearchParams(window.location.search).get('tier') === 'cuotas';
+    window.PLUGIN_ID = window.CHECKOUT_DIRECT ? window.CHECKOUT_DIRECT.id : 5003;
+    window.PLUGIN_NAME = window.CHECKOUT_DIRECT ? window.CHECKOUT_DIRECT.name : 'STAR CHAIN';
     window.COUPON_CODE = '';
     window.BUYER_EMAIL = '';
     // Antes de abrir PayPal exige un correo válido (ahí llegan la clave y el instalador)
@@ -1081,37 +1089,37 @@
         return true;
     };
 </script>
-<script>window.META_PIXEL_ID = "1666598788296660"; /* dataset de STAR CHAIN; TEMPORAL: EASY DRAW también lo usa (para volver al general: if (!window.CHECKOUT_DRAW)) */</script>
+<script>window.META_PIXEL_ID = "1666598788296660"; /* dataset de STAR CHAIN; TEMPORAL: EASY DRAW y EASY EQ también lo usan (para volver al general: if (!window.CHECKOUT_DIRECT)) */</script>
 <script src="/script/meta-pixel.js"></script>
 <script>
 // Polar (tarjeta internacional): el público lo ve solo cuando el servidor lo tiene listo (token + webhook) Y POLAR_PUBLIC=1 en Vercel.
 // Antes de abrirlo, Willie lo prueba con ?polar=1 (siempre visible para él); ?polar=0 lo apaga.
 window.polarGate = (function () {
     const q = new URLSearchParams(window.location.search);
-    if (window.CHECKOUT_DRAW || q.get('tier') === 'cuotas' || q.get('polar') === '0') return Promise.resolve(false); // EASY DRAW: nunca Polar
+    if (window.CHECKOUT_DIRECT || q.get('tier') === 'cuotas' || q.get('polar') === '0') return Promise.resolve(false); // EASY DRAW y EASY EQ: nunca Polar
     if (q.get('polar') === '1') return Promise.resolve(true);
     return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public && (c.products || []).some((p) => p.slug === 'star-chain'))).catch(() => false);
 })();
 // Diseño nuevo (métodos por país, Binance con ventana, sin "otro método"): igual que la puerta, pero también en cuotas
 window.polarDesign = (function () {
     const q = new URLSearchParams(window.location.search);
-    if (window.CHECKOUT_DRAW || q.get('polar') === '0') return Promise.resolve(false);
+    if (window.CHECKOUT_DIRECT || q.get('polar') === '0') return Promise.resolve(false);
     if (q.get('polar') === '1') return Promise.resolve(true);
     return fetch('/api/polar-test/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => Boolean(c && c.live && c.public)).catch(() => false);
 })();
 </script>
 <script src="/script/star-upsell.js"></script>
-<script>if (window.CHECKOUT_DRAW) window.POST_SALE_UPSELL = window.showStarUpsell; /* al terminar la compra: STAR CHAIN con su video */</script>
+<script>if (window.CHECKOUT_DIRECT) { window.STAR_UPSELL = { from: window.CHECKOUT_DIRECT.slug, title: window.CHECKOUT_DIRECT.upsell }; window.POST_SALE_UPSELL = window.showStarUpsell; } /* al terminar la compra: STAR CHAIN con su video */</script>
 <script src="/script/checkout-en.js?v=20261226b"></script>
-<script src="/script/plugin-checkout.js?v=20261224"></script>
+<script src="/script/plugin-checkout.js?v=20261227"></script>
 <script src="/script/yape-checkout.js?v=20261222"></script>
 <script src="/script/star-subscription.js"></script>
 <script>
     // ==================== STATE MANAGEMENT ====================
     const urlParams = new URLSearchParams(window.location.search);
-    const DRAW = Boolean(window.CHECKOUT_DRAW);
-    let FULL_USD = DRAW ? window.EASY_DRAW_PRICE.now() : 49;   // solo para mostrar: el servidor vuelve a fijar el precio al cobrar
-    let selectedPlan = (!DRAW && urlParams.get('tier') === 'cuotas') ? 'cuotas' : 'full';
+    const DIRECT = Boolean(window.CHECKOUT_DIRECT); // EASY DRAW o EASY EQ
+    let FULL_USD = DIRECT ? window.DIRECT_PRICE.now() : 49;   // solo para mostrar: el servidor vuelve a fijar el precio al cobrar
+    let selectedPlan = (!DIRECT && urlParams.get('tier') === 'cuotas') ? 'cuotas' : 'full';
     const initialPlan = selectedPlan; // el SDK de PayPal (pago único o suscripción) se carga según este modo
     let appliedDiscountPct = 0;
     const WA_PHONE = '51993525005';
@@ -1145,7 +1153,7 @@ window.polarDesign = (function () {
     }
 
     function applyCoupon() {
-        if (DRAW) return; // EASY DRAW no lleva cupones
+        if (DIRECT) return; // los de compra directa no llevan cupones
         const input = document.getElementById('couponInput');
         const msg = document.getElementById('couponMsg');
         const code = (input.value || '').trim().toUpperCase();
@@ -1201,7 +1209,7 @@ window.polarDesign = (function () {
         if (selectedPlan === 'full') {
             const penFinal = Math.round(185 * (1 - appliedDiscountPct / 100) * 100) / 100;
             window.CURRENT_PROMO_PRICE = finalPrice;
-            if (DRAW) showDrawYapePrice(); // soles según el tipo de cambio del servidor
+            if (DIRECT) showDrawYapePrice(); // soles según el tipo de cambio del servidor
             else {
                 window.YAPE_FIXED_PRICE_PEN = penFinal;
                 document.getElementById('yapeNowPrice').textContent = `S/ ${penFinal}`;
@@ -1222,16 +1230,15 @@ window.polarDesign = (function () {
     }
 
     let drawPen = null;
-    // Al terminar la oferta de EASY DRAW, la página abierta pasa sola al precio normal (sin recargar, por si hay un pago en curso)
-    if (DRAW) window.EASY_DRAW_PRICE.onEnd(() => {
-        FULL_USD = window.EASY_DRAW_PRICE.now(); drawPen = null;
-        const tag = document.querySelectorAll('#cardPlanFull .plan-price-tag span');
-        tag[0].textContent = '$' + window.EASY_DRAW_PRICE.before().toFixed(2); tag[1].textContent = '$' + FULL_USD.toFixed(2);
+    // Al terminar la oferta, la página abierta pasa sola al precio normal (sin recargar, por si hay un pago en curso)
+    if (DIRECT) window.DIRECT_PRICE.onEnd(() => {
+        FULL_USD = window.DIRECT_PRICE.now(); drawPen = null;
+        window.paintDirectPrice();
         recalculateTotals();
     });
     function showDrawYapePrice() {
         const el = document.getElementById('yapeNowPrice');
-        if (!drawPen) drawPen = fetch('/api/orders/yape/quote?productId=5005&price=' + FULL_USD).then((r) => r.json()).then((d) => (d && d.success ? d.pen : null)).catch(() => null);
+        if (!drawPen) drawPen = fetch('/api/orders/yape/quote?productId=' + window.PLUGIN_ID + '&price=' + FULL_USD).then((r) => r.json()).then((d) => (d && d.success ? d.pen : null)).catch(() => null);
         drawPen.then((pen) => { el.textContent = pen ? `S/ ${pen}` : 'Ver precio'; });
     }
 
@@ -1375,7 +1382,7 @@ window.polarDesign = (function () {
         @media (max-width: 768px) { .wa-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; font-size: 27px; } }
     </style>
     <a class="wa-fab" id="waFab" href="https://wa.me/51993525005?text=Hola%20Willie%2C%20tengo%20una%20duda%20para%20comprar%20STAR%20CHAIN" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"><i class="bi bi-whatsapp"></i></a>
-    <script>if (window.CHECKOUT_DRAW) document.getElementById('waFab').href = 'https://wa.me/51993525005?text=' + encodeURIComponent('Hola Willie, tengo una duda para comprar EASY DRAW');</script>
+    <script>if (window.CHECKOUT_DIRECT) document.getElementById('waFab').href = 'https://wa.me/51993525005?text=' + encodeURIComponent('Hola Willie, tengo una duda para comprar ' + window.PLUGIN_NAME);</script>
 <script>
 // ==================== PRUEBA: tarjeta internacional con Polar (solo con ?polar=1) ====================
 (function () {
@@ -1538,7 +1545,7 @@ window.polarDesign = (function () {
             m.classList.add('on');
         });
     };
-    if (qs.get('polar') === 'success' && !window.CHECKOUT_DRAW) {
+    if (qs.get('polar') === 'success' && !window.CHECKOUT_DIRECT) {
         blk.style.display = '';
         blk.innerHTML = '<div style="text-align:center;padding:10px;font-weight:600;color:#166534">✅ Pago recibido con tarjeta. Te escribiremos al correo con tu licencia.</div>' +
             '<div style="text-align:center;font-size:12px;color:#6b7280">Referencia: ' + (qs.get('checkout_id') || '').replace(/[^\w-]/g, '') + '</div>';

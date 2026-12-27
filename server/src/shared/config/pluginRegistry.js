@@ -50,6 +50,9 @@ export const PLUGINS = [
     // EASY DRAW (se dibujan efectos sobre la voz: THROW, REVERSE, STUTTER, TAPE, DEMON, DOUBLER, PHONE, DELAY, REVERB; Windows y Mac): producto 5005 de la tienda; DRAW_PRODUCT_IDS (coma-separados) manda si existe.
     // El plugin manda plugin_name = 'EASY DRAW'. Palabras clave específicas a propósito: «draw» suelto coincidiría con «withdraw», «drawing», etc.
     { id: 'easy-draw', prefix: 'DRAW', displayName: 'Easy Draw', names: ['easy draw', 'easydraw'], keywords: ['easy draw', 'easydraw'], productIds: idsFromEnv('DRAW_PRODUCT_IDS').length ? idsFromEnv('DRAW_PRODUCT_IDS') : [5005], trialDays: 3, exclusive: true },
+    // EASY EQ (escucha la voz y pone la curva con un toque; Windows y Mac): producto 5006 de la tienda; EQ_PRODUCT_IDS (coma-separados) manda si existe.
+    // El plugin manda plugin_name = 'EASY EQ'.
+    { id: 'easy-eq', prefix: 'EQ', displayName: 'Easy EQ', names: ['easy eq', 'easyeq'], keywords: ['easy eq', 'easyeq'], productIds: idsFromEnv('EQ_PRODUCT_IDS').length ? idsFromEnv('EQ_PRODUCT_IDS') : [5006], trialDays: 3, exclusive: true },
     // ISLA (isla de Windows para productores: descargar, convertir, grabar): IDs de tienda con ISLA_PRODUCT_IDS cuando exista en `products`.
     // La app manda plugin_name = 'ISLA'. Palabra clave específica a propósito: «isla» suelto coincidiría con «aislar» u otros productos.
     // fullOnly: solo licencia FULL; ni la app ni el panel pueden sacar una prueba.
@@ -59,7 +62,7 @@ export const PLUGINS = [
 export const DEFAULT_PLUGIN = PLUGINS[0]; // Easy Mix: comportamiento histórico cuando no se indica plugin
 
 // Orden de evaluación de palabras clave: los específicos primero ("Easy Master"/"Easy Pitch" contienen "easy"; "mix" va al final)
-const KEYWORD_ORDER = ['offszn-rack', 'omni', 'ghost', 'daw-to-reel', 'star-chain', 'offszn-widget', 'offszn-isla', 'easy-draw', 'cassette', 'clyra', 'synora', 'orb', 'easy-clean', 'easy-deeser', 'easy-level', 'easy-pitch', 'easy-master', 'coca-cola', 'inka-kola', 'vocal-preset', 'easy-mix'];
+const KEYWORD_ORDER = ['offszn-rack', 'omni', 'ghost', 'daw-to-reel', 'star-chain', 'offszn-widget', 'offszn-isla', 'easy-draw', 'easy-eq', 'cassette', 'clyra', 'synora', 'orb', 'easy-clean', 'easy-deeser', 'easy-level', 'easy-pitch', 'easy-master', 'coca-cola', 'inka-kola', 'vocal-preset', 'easy-mix'];
 
 export function normalizeName(name) {
     return String(name || '').toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();

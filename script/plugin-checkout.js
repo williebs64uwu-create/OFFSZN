@@ -20,6 +20,7 @@ class PluginDirectCheckout {
         const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
         const isStar = this.productId === 5003 || window.PLUGIN_NAME === 'STAR CHAIN';
         const isDraw = this.productId === 5005 || window.PLUGIN_NAME === 'EASY DRAW';
+        const isEq = this.productId === 5006 || window.PLUGIN_NAME === 'EASY EQ';
         const isWidget = window.PLUGIN_NAME === 'OFFSZN Widget';
 
         if (isWidget) {
@@ -28,6 +29,14 @@ class PluginDirectCheckout {
                 name: 'OFFSZN Widget',
                 win: window.WIDGET_DOWNLOAD_URL || '/mis-compras',
                 mac: ''
+            };
+        } else if (isEq) {
+            // Los mismos links de server/src/shared/config/easyEqDelivery.js
+            this.downloads = {
+                name: 'EASY EQ',
+                win: 'https://offszn.lat/plugins/easy-eq/EASY_EQ_Setup_1.0.0.exe',
+                mac: 'https://offszn.lat/plugins/easy-eq/EASY_EQ_Mac_1.0.0.pkg',
+                macLabel: 'macOS (.pkg)'
             };
         } else if (isDraw) {
             // Los mismos links de server/src/shared/config/easyDrawDelivery.js
@@ -224,12 +233,12 @@ class PluginDirectCheckout {
                     if (window.MetaPixel) {
                         const isOmni = this.productId === 5001 || window.PLUGIN_NAME === 'Omni Plugin' || window.PLUGIN_NAME === 'Omni' || window.PLUGIN_NAME === 'OMNI';
                         const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
-                        const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
+                        const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5006 ? 'easy_eq' : this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
                         window.MetaPixel.trackInitiateCheckout({
                             content_ids: [pluginCode],
                             content_name: isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : this.downloads.name,
                             content_type: 'product',
-                            value: window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? (window.EASY_DRAW_PRICE ? window.EASY_DRAW_PRICE.now() : 27) : 10)),
+                            value: window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5006 ? (window.EASY_EQ_PRICE ? window.EASY_EQ_PRICE.now() : 27) : this.productId === 5005 ? (window.EASY_DRAW_PRICE ? window.EASY_DRAW_PRICE.now() : 27) : 10)),
                             currency: 'USD',
                             event_id: `initiate_checkout_${data.id}`
                         });
@@ -306,8 +315,8 @@ class PluginDirectCheckout {
                         if (window.MetaPixel) {
                             const isOmni = this.productId === 5001 || window.PLUGIN_NAME === 'Omni Plugin' || window.PLUGIN_NAME === 'Omni' || window.PLUGIN_NAME === 'OMNI';
                             const isCassette = this.productId === 5002 || (window.PLUGIN_NAME && window.PLUGIN_NAME.toLowerCase().includes('cassette'));
-                            const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
-                            const paidAmount = result.total_price || result.amount || window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5005 ? (window.EASY_DRAW_PRICE ? window.EASY_DRAW_PRICE.now() : 27) : 10));
+                            const pluginCode = isPromo2x1 ? 'promo_2x1' : (isCoke ? 'coca_cola' : (isInka ? 'inka_kola' : (isMaster ? 'easy_master' : (isVocal ? 'vocal_preset' : (isPitch ? 'easy_pitch' : (isOmni ? 'omni' : (isCassette ? 'cassette' : (this.productId === 5003 ? 'star_chain' : (this.productId === 5006 ? 'easy_eq' : this.productId === 5005 ? 'easy_draw' : 'easy_mix')))))))));
+                            const paidAmount = result.total_price || result.amount || window.CURRENT_PROMO_PRICE || (this.productId === 5003 ? 49 : (this.productId === 5006 ? (window.EASY_EQ_PRICE ? window.EASY_EQ_PRICE.now() : 27) : this.productId === 5005 ? (window.EASY_DRAW_PRICE ? window.EASY_DRAW_PRICE.now() : 27) : 10));
                             window.MetaPixel.trackPurchase({
                                 content_ids: [pluginCode],
                                 content_name: isPromo2x1 ? 'Promo 2x1 (Easy Mix + Easy Master)' : this.downloads.name,

@@ -11,7 +11,7 @@
 import { supabase } from '../../database/connection.js';
 import { generatePluginLicense } from './PluginLicensingController.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
-import { DRAW_NAME, DRAW_DOWNLOADS, isDrawProduct, drawDeliveryEmail } from '../../../shared/config/easyDrawDelivery.js';
+import { DIRECT_PLUGINS, directById } from '../../../shared/config/directPlugins.js';
 import { PROMO_MIX, PROMO_MASTER, PROMO_PITCH, wantsPitch, promoLabel, promoOrderItems, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 import { PLUGINS } from '../../../shared/config/pluginRegistry.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
@@ -114,9 +114,11 @@ for (const id of WIDGET_PLUGIN?.productIds || []) {
     };
 }
 
-// EASY DRAW (5005): igual que el widget, se registra con los IDs del registro central.
-for (const id of PLUGINS.find((p) => p.id === 'easy-draw')?.productIds || []) {
-    PLUGIN_INFO_MAP[String(id)] = { name: DRAW_NAME, downloads: DRAW_DOWNLOADS };
+// EASY DRAW (5005) y EASY EQ (5006): igual que el widget, se registran con los IDs del registro central.
+for (const d of DIRECT_PLUGINS) {
+    for (const id of PLUGINS.find((p) => p.id === d.id)?.productIds || []) {
+        PLUGIN_INFO_MAP[String(id)] = { name: d.name, downloads: d.downloads };
+    }
 }
 
 /**
@@ -354,13 +356,14 @@ export const chargeYape = async (req, res) => {
                     userEmail: email,
                     userId: null,
                     pluginName: primaryPluginToGen,
-                    notify: !isDrawProduct(strProdId)
+                    notify: !directById(strProdId)
                 });
                 serialKey = licResult?.serialKey;
-                // EASY DRAW: un solo correo con la clave y los dos instaladores. Si falla, la clave igual sale en pantalla.
-                if (serialKey && isDrawProduct(strProdId)) {
-                    await sendOffsznEmail({ to: email, ...drawDeliveryEmail({ serialKey }), fromName: 'OFFSZN' })
-                        .catch((e) => console.error('[YapeCharge] Correo de EASY DRAW no enviado:', e.message));
+                // Compra directa (EASY DRAW, EASY EQ): un solo correo con la clave y los dos instaladores. Si falla, la clave igual sale en pantalla.
+                const direct = directById(strProdId);
+                if (serialKey && direct) {
+                    await sendOffsznEmail({ to: email, ...direct.email({ serialKey }), fromName: 'OFFSZN' })
+                        .catch((e) => console.error(`[YapeCharge] Correo de ${direct.name} no enviado:`, e.message));
                 }
                 console.log(`[YapeCharge] Generated Lifetime License for ${primaryPluginToGen}: ${serialKey}`);
             } catch (licErr) {
