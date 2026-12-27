@@ -234,3 +234,11 @@ test('el correo de compra lleva el manual de Pro Tools', async () => {
     const { html } = drawDeliveryEmail({ serialKey: 'DRAW-FULL-AAAA1111-BBBB2222' });
     assert.ok(html.includes(DRAW_PROTOOLS_URL) && html.includes('¿Usas Pro Tools?'));
 });
+
+test('el correo de compra lleva las dos guías, la clave real y los pasos en orden', async () => {
+    const { drawDeliveryEmail, DRAW_INSTALL_URL, DRAW_FL_URL } = await import('../src/shared/config/easyDrawDelivery.js');
+    const { html } = drawDeliveryEmail({ serialKey: 'DRAW-FULL-AAAA1111-BBBB2222' });
+    const at = [DRAW_WIN_URL, DRAW_MAC_URL, DRAW_INSTALL_URL, 'DRAW-FULL-AAAA1111-BBBB2222', DRAW_FL_URL].map((x) => html.indexOf(x));
+    assert.ok(at.every((n, i) => n > 0 && (!i || n > at[i - 1])), at.join());
+    assert.ok(!/EJEMPLO|CLAVE\}|undefined|\$\{/.test(html));
+});
