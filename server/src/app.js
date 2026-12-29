@@ -555,11 +555,6 @@ app.get(['/plugin/easy-draw-en', '/plugin/easy-draw-en.html', '/plugins/easy-dra
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw-en.html'));
 });
 
-// Activación por el navegador cuando un firewall no deja que el DAW se conecte (la abre el plugin)
-app.get(['/plugins/activar', '/plugins/activar.html'], (req, res) => {
-    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/activar.html'));
-});
-
 // Rutas directas para EASY EQ
 app.get(['/plugin/easy-eq', '/plugin/easy-eq.html', '/plugins/easy-eq', '/plugins/easy-eq.html'], (req, res) => {
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-eq.html'));
