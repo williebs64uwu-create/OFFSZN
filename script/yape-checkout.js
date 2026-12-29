@@ -1096,6 +1096,7 @@
                 if (data.downloads) {
                     if (data.downloads.win) document.getElementById('yape-download-win').href = data.downloads.win;
                     if (data.downloads.mac) document.getElementById('yape-download-mac').href = data.downloads.mac;
+                    else if (data.downloads.win) document.getElementById('yape-download-mac').style.display = 'none';
                     if (data.downloads.macLabel) document.getElementById('yape-download-mac').innerText = data.downloads.macLabel;
                 }
             }
