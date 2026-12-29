@@ -94,8 +94,8 @@ class PluginDirectCheckout {
         } else if (isCassette) {
             this.downloads = {
                 name: 'Cassette',
-                win: 'https://wa.me/51952467395?text=Hola,%20acabo%20de%20comprar%20Cassette%20por%20PayPal%20y%20quiero%20el%20instalador',
-                mac: '#'
+                win: 'https://drive.google.com/file/d/1-SUwo3lwjG75coa9njn6u3gQl8Hg1-Dm/view?usp=sharing',
+                mac: null
             };
         } else {
             this.downloads = {

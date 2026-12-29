@@ -15,7 +15,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { getPresignedDownloadUrl } from '../../services/r2-storage.service.js';
 import { generatePluginLicense } from './PluginLicensingController.js';
 import { isProductOfPlugin, firstProductIdOf } from '../../../shared/config/pluginRegistry.js';
-import { WIDGET_PRICES } from '../../../shared/store/yapePricing.js';
+import { WIDGET_PRICES, pricesForProduct } from '../../../shared/store/yapePricing.js';
 import MetaCapiService from '../../services/MetaCapiService.js';
 
 // --- PayPal OAuth Config ---
@@ -334,7 +334,7 @@ export const createPayPalOrder = async (req, res) => {
 
             let variantPrice = productObj.price_basic || 10;
             const requestedCustomPrice = parseFloat(req.body.customPrice || req.body.abPrice);
-            if (requestedCustomPrice && !directById(productObj.id) && [5, 8, 9, 10, 15, 17, 20, 25].includes(requestedCustomPrice)) {
+            if (requestedCustomPrice && !directById(productObj.id) && (pricesForProduct(productObj.id) || [5, 8, 9, 10, 15, 17, 20, 25]).includes(requestedCustomPrice)) {
                 variantPrice = requestedCustomPrice;
             }
 
@@ -542,7 +542,7 @@ export const createPayPalOrder = async (req, res) => {
             if (['899', '900', '901', '902', '905', '5000', '5001', '5002'].includes(prodIdToFind)) {
                 const defaultPluginPrice = prodIdToFind === '5002' ? 8 : (['900', '902', '5000'].includes(prodIdToFind) ? 5 : (prodIdToFind === '5001' ? 17 : 10));
                 const pluginPrice = parseFloat(item.variant_price) || defaultPluginPrice;
-                const validPluginPrice = [5, 8, 9, 10, 15, 17, 20, 25].includes(pluginPrice) ? pluginPrice : defaultPluginPrice;
+                const validPluginPrice = (pricesForProduct(prodIdToFind) || []).includes(pluginPrice) ? pluginPrice : defaultPluginPrice;
 
                 subtotal += validPluginPrice;    // 100% to OFFSZN
                 verifiedCartItems.push({ ...item, variant_price: validPluginPrice });
@@ -966,7 +966,7 @@ export const capturePayPalOrder = async (req, res) => {
                 } else {
                     let variantPrice = productObj.price_basic || 10;
                     const requestedCustomPrice = parseFloat(req.body.customPrice || req.body.abPrice);
-                    if (requestedCustomPrice && !directById(productObj.id) && [5, 8, 9, 10, 15, 17, 20, 25].includes(requestedCustomPrice)) {
+                    if (requestedCustomPrice && !directById(productObj.id) && (pricesForProduct(productObj.id) || [5, 8, 9, 10, 15, 17, 20, 25]).includes(requestedCustomPrice)) {
                         variantPrice = requestedCustomPrice;
                     }
 
@@ -1594,8 +1594,8 @@ export const capturePayPalOrder = async (req, res) => {
                                 };
                             } else if (isCassette) {
                                 downloadLinks = {
-                                    win: 'https://wa.me/51952467395?text=Hola,%20acabo%20de%20comprar%20Cassette%20por%20PayPal%20y%20quiero%20el%20instalador',
-                                    mac: '#'
+                                    win: 'https://drive.google.com/file/d/1-SUwo3lwjG75coa9njn6u3gQl8Hg1-Dm/view?usp=sharing',
+                                    mac: null
                                 };
                             } else {
                                 downloadLinks = {

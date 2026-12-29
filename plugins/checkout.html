@@ -12,6 +12,11 @@
             'easy-draw': { slug: 'easy-draw', id: 5005, name: 'EASY DRAW', price: 'EASY_DRAW_PRICE', perk: '<strong>9 efectos de voz</strong> que dibujas sobre la onda.', upsell: 'Ya tienes los efectos. STAR CHAIN te arma la mezcla.' },
             'easy-eq': { slug: 'easy-eq', id: 5006, name: 'EASY EQ', price: 'EASY_EQ_PRICE', perk: '<strong>Un toque</strong> y tu voz queda ecualizada, con reverb, delay y doble.', upsell: 'Ya tienes el EQ. STAR CHAIN te arma la cadena completa.' }
         }[new URLSearchParams(location.search).get('plugin')] || null;
+        // SYNORA, CLYRA y ORB todavía no se cobran aquí: sin esto se mostraba (y cobraba) STAR CHAIN. Van por WhatsApp.
+        (function (p) {
+            const name = { synora: 'SYNORA', clyra: 'CLYRA', orb: 'ORB' }[p];
+            if (name) location.replace('https://wa.me/51993525005?text=' + encodeURIComponent('Hola Willie, quiero comprar ' + name));
+        })(new URLSearchParams(location.search).get('plugin'));
         window.CHECKOUT_DRAW = window.CHECKOUT_DIRECT && window.CHECKOUT_DIRECT.slug === 'easy-draw';
         if (window.CHECKOUT_DIRECT) document.title = 'Finalizar compra | ' + window.CHECKOUT_DIRECT.name + ' — OFFSZN';
     </script>
@@ -1111,8 +1116,8 @@ window.polarDesign = (function () {
 <script src="/script/star-upsell.js"></script>
 <script>if (window.CHECKOUT_DIRECT) { window.STAR_UPSELL = { from: window.CHECKOUT_DIRECT.slug, title: window.CHECKOUT_DIRECT.upsell }; window.POST_SALE_UPSELL = window.showStarUpsell; } /* al terminar la compra: STAR CHAIN con su video */</script>
 <script src="/script/checkout-en.js?v=20261227c"></script>
-<script src="/script/plugin-checkout.js?v=20261229a"></script>
-<script src="/script/yape-checkout.js?v=20261227c"></script>
+<script src="/script/plugin-checkout.js?v=20261229b"></script>
+<script src="/script/yape-checkout.js?v=20261229a"></script>
 <script src="/script/star-subscription.js?v=20261227c"></script>
 <script>
     // ==================== STATE MANAGEMENT ====================

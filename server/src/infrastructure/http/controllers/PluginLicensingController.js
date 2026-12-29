@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { isAdminKey } from '../../../shared/config/adminKey.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
+import { installerBlock } from '../../../shared/config/pluginDownloads.js';
 import {
     PLUGINS, DEFAULT_PLUGIN, extractSerial, findPluginBySerial, findPluginByName, prefixForName, checkProductMatch, resolveLicensePlugin
 } from '../../../shared/config/pluginRegistry.js';
@@ -129,6 +130,7 @@ async function sendActivationEmail({ to, serialKey, licenseType, expiresAt }) {
             <p>Aquí están los datos para activar tu plugin <strong>${pluginName}</strong>:</p>
             <p>1- SERIAL KEY : <strong>${serialKey}</strong></p>
             <p>2- TIPO DE LICENCIA: <strong>${typeLabel}</strong></p>
+            ${licenseType === 'lifetime' ? installerBlock(findPluginBySerial(serialKey)?.id) : ''}
             <br>
             <p>¡Que tengas un buen día!</p>
             <p>- Soporte de OFFSZN</p>
