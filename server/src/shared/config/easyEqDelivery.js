@@ -1,3 +1,4 @@
+import { PRO_TOOLS_GUIDE_URL } from './pluginDownloads.js';
 // Precio y entrega de EASY EQ (escucha tu voz y pone la curva con un toque). Compra directa a pago único, igual que EASY DRAW: PayPal/tarjeta y Yape entregan solos.
 // El modal de compra (script/plugin-checkout.js) y owner/licencias.html llevan su propia copia de los dos links: tests/easy-eq.test.mjs avisa si no coinciden.
 //   EASYEQ_DOWNLOAD_URL / EASYEQ_MAC_DOWNLOAD_URL (variables de Vercel, opcionales) mandan sobre los links escritos aquí.
@@ -44,6 +45,7 @@ ${li('En Windows, si sale "Windows protegió tu PC", dale a "Más información" 
 ${li('En Mac, si no te deja abrirlo, ve a Ajustes del Sistema, Privacidad y seguridad, baja hasta el aviso de EASY EQ y dale a "Abrir de todos modos".')}
 ${li('Abre tu DAW, busca EASY EQ y ponlo en tu pista de voz. En Logic es el Audio Unit (Efectos de audio, OFFSZN).')}
 ${li('Pega tu clave cuando EASY EQ te la pida.')}
+${li(`¿Usas Pro Tools? <a href="${PRO_TOOLS_GUIDE_URL}" style="color:#18181a;font-weight:700">Guía de instalación en Pro Tools</a>.`)}
 </ol>
 <p style="margin:0 0 18px;color:#55555c">¿No te aparece en tu DAW? Vuelve a buscar plugins en tu DAW o reinicia tu computadora.</p>
 <p style="margin:0"><a href="https://wa.me/51993525005" style="color:#18181a;font-weight:700">¿Dudas? Escríbele a Willie por WhatsApp</a></p>
