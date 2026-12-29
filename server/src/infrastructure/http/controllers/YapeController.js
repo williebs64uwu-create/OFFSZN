@@ -46,14 +46,14 @@ const PLUGIN_INFO_MAP = {
     '902': {
         name: 'Inka Kola',
         downloads: {
-            win: '/installer_output/INKA_KOLA_Setup.exe',
-            mac: 'https://drive.google.com/file/d/14Lc6-vOtEYgw7IbQcpBe7h2kIiGTrP6Q/view?usp=sharing'
+            win: 'https://drive.google.com/file/d/1l7HyogeQ_Eq5QStPf3fClrtHVZaQvBRf/view?usp=sharing',
+            mac: 'https://drive.google.com/file/d/1M_X8ChInUvE8vsw0_4FsQzGYPZfmQhSQ/view?usp=sharing'
         }
     },
     '903': {
         name: 'Coca-Cola',
         downloads: {
-            win: '/downloads/OFFSZN_COCA_COLA_Setup.exe',
+            win: 'https://drive.google.com/file/d/1cFKYYabnqLkVLeJDQYtWLixh93KzPwbN/view?usp=sharing',
             mac: 'https://drive.google.com/file/d/1741Z3uG8amQ5boK1il5Ffj136sW2WHPY/view?usp=sharing'
         }
     },

@@ -1569,8 +1569,8 @@ export const capturePayPalOrder = async (req, res) => {
                                 };
                             } else if (isInkaKola) {
                                 downloadLinks = {
-                                    win: '/installer_output/INKA_KOLA_Setup.exe',
-                                    mac: 'https://drive.google.com/file/d/14Lc6-vOtEYgw7IbQcpBe7h2kIiGTrP6Q/view?usp=sharing'
+                                    win: 'https://drive.google.com/file/d/1l7HyogeQ_Eq5QStPf3fClrtHVZaQvBRf/view?usp=sharing',
+                                    mac: 'https://drive.google.com/file/d/1M_X8ChInUvE8vsw0_4FsQzGYPZfmQhSQ/view?usp=sharing'
                                 };
                             } else if (isEasyMaster) {
                                 downloadLinks = {
