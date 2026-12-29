@@ -13,7 +13,7 @@ export const eqYapePrices = (now = Date.now()) => (!saleOpen(now) && saleOpen(no
 // La clave solo sale con el pago completo. Una orden creada en oferta puede cobrarse poco después: se acepta ese monto un día más.
 export const eqPaidInFull = (totalPaid, now = Date.now()) => Number(totalPaid) >= (saleOpen(now, 86400000) ? EQ_SALE.price : EQ_PRICE_USD) - 0.01;
 
-export const EQ_WIN_URL = process.env.EASYEQ_DOWNLOAD_URL || 'https://offszn.lat/plugins/easy-eq/EASY_EQ_Setup_1.0.0.exe';
+export const EQ_WIN_URL = process.env.EASYEQ_DOWNLOAD_URL || 'https://drive.google.com/file/d/1dKV54cqCzkzULdnCbREqDEq6ZIZg92p-/view?usp=sharing';
 export const EQ_MAC_URL = process.env.EASYEQ_MAC_DOWNLOAD_URL || 'https://offszn.lat/plugins/easy-eq/EASY_EQ_Mac_1.0.0.pkg';
 export const EQ_DOWNLOADS = { win: EQ_WIN_URL, mac: EQ_MAC_URL, macLabel: 'macOS (.pkg)' };
 
@@ -39,6 +39,7 @@ export function eqDeliveryEmail({ serialKey }) {
 <p style="margin:0 0 10px;font-weight:700">Cómo empezar</p>
 <ol style="margin:0 0 18px;padding-left:20px;color:#55555c">
 ${li('Cierra tu DAW, abre el archivo que descargaste y sigue el instalador.')}
+${li('En Windows el archivo es un .rar: haz clic derecho, elige "Extraer todo" y abre el instalador que está adentro.')}
 ${li('En Windows, si sale "Windows protegió tu PC", dale a "Más información" y luego a "Ejecutar de todas formas".')}
 ${li('En Mac, si no te deja abrirlo, ve a Ajustes del Sistema, Privacidad y seguridad, baja hasta el aviso de EASY EQ y dale a "Abrir de todos modos".')}
 ${li('Abre tu DAW, busca EASY EQ y ponlo en tu pista de voz. En Logic es el Audio Unit (Efectos de audio, OFFSZN).')}
