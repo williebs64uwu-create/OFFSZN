@@ -11,8 +11,8 @@ const saleOpen = (now, graceMs = 0) => now < Date.parse(DRAW_SALE.until) + grace
 export const drawPriceNow = (now = Date.now()) => (saleOpen(now) ? DRAW_SALE.price : DRAW_PRICE_USD);
 // Precios válidos por Yape: el de ahora y, 15 minutos más, el de la oferta para quien ya estaba escribiendo su código.
 export const drawYapePrices = (now = Date.now()) => (!saleOpen(now) && saleOpen(now, 15 * 60000) ? [DRAW_PRICE_USD, DRAW_SALE.price] : [drawPriceNow(now)]);
-export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1kEDSk0LGWlRry2tYmRjLGpVZX6O733HP/view?usp=sharing';     // ZIP con EASY_DRAW_Setup_0.1.0.exe y su LEEME
-export const DRAW_MAC_URL = process.env.EASYDRAW_MAC_DOWNLOAD_URL || 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing'; // EASY_DRAW_Mac_0.1.0.pkg
+export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1ks4hf3uXdND93GPnhM48GEjJrf7v8V05/view?usp=sharing';     // ZIP con EASY_DRAW_V2_Windows_2.0.0.exe y su LEEME
+export const DRAW_MAC_URL = process.env.EASYDRAW_MAC_DOWNLOAD_URL || 'https://drive.google.com/file/d/1hINq-rC9rhJIuzoYo36SXPtQX9rW2MIX/view?usp=sharing'; // instalador V2 para Mac (.pkg)
 export const DRAW_PROTOOLS_URL = 'https://drive.google.com/file/d/1IthYSqdXl9r1J1mKplMFTiXt8XebJ2aq/view?usp=sharing'; // manual para Pro Tools. Las tres guías están en español y su primera página abre la versión en inglés
 export const DRAW_INSTALL_URL = 'https://drive.google.com/file/d/1vcO-H2w4ZHgn_SUyZO2GeYnywx0VMDf3/view?usp=sharing'; // guía de instalación, Windows y Mac
 export const DRAW_FL_URL = 'https://drive.google.com/file/d/1KHcGVMpGCsjwB4OfFq-8-ximPJNKYyGE/view?usp=sharing';      // guía para FL Studio
@@ -57,7 +57,7 @@ const MAIL = {
                 + p(b('Mac:') + ' doble clic al archivo .pkg. Si sale un aviso, ciérralo sin mandarlo a la papelera. Luego entra a Configuración del Sistema, Privacidad y seguridad, y dale a "Abrir de todos modos".')
                 + btn(DRAW_INSTALL_URL, 'Guía de instalación (Español / English)')],
             ['Pega tu clave', (key) => p('Abre tu DAW, pon EASY DRAW en tu pista de voz y pega esta clave cuando te la pida. En Logic está en Efectos de audio, OFFSZN.') + key],
-            ['Dibuja tus efectos', () => p('Dale play una vez para que EASY DRAW grabe tu voz. Cuando diga EN VIVO, elige un efecto y dibújalo sobre la palabra que quieras.')
+            ['Dibuja tus efectos', () => p('Dale play una vez para que EASY DRAW escuche tu voz. Cuando veas la onda, elige un efecto y dibújalo sobre la palabra que quieras.')
                 + btn(DRAW_FL_URL, 'Guía para FL Studio (Español / English)')
                 + p(`¿Usas Pro Tools? Aquí está tu <a href="${esc(DRAW_PROTOOLS_URL)}" target="_blank" style="color:#18181a;font-weight:700">manual para Pro Tools (Español / English)</a>.`, 6)]
         ],
@@ -77,7 +77,7 @@ const MAIL = {
                 + p(b('Mac:') + ' double click the .pkg file. If a warning shows up, close it without moving the file to the Trash. Then go to System Settings, Privacy &amp; Security, and click "Open Anyway".')
                 + btn(DRAW_GUIDES_EN.install, 'See the install guide')],
             ['Paste your key', (key) => p('Open your DAW, put EASY DRAW on your vocal track and paste this key when it asks for it. In Logic it is under Audio Effects, OFFSZN.') + key],
-            ['Draw your effects', () => p('Press play once so EASY DRAW records your vocal. When it says EN VIVO (Live), pick an effect and draw it over the word you want.')
+            ['Draw your effects', () => p('Press play once so EASY DRAW listens to your vocal. When you see the waveform, pick an effect and draw it over the word you want.')
                 + btn(DRAW_GUIDES_EN.fl, 'See the FL Studio guide')
                 + p('Using Pro Tools? This manual takes you step by step.') + btn(DRAW_GUIDES_EN.protools, 'See the Pro Tools manual')]
         ],

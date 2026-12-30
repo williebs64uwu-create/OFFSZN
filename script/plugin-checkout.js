@@ -42,8 +42,8 @@ class PluginDirectCheckout {
             // Los mismos links de server/src/shared/config/easyDrawDelivery.js
             this.downloads = {
                 name: 'EASY DRAW',
-                win: 'https://drive.google.com/file/d/1kEDSk0LGWlRry2tYmRjLGpVZX6O733HP/view?usp=sharing',
-                mac: 'https://drive.google.com/file/d/17VBS06-3c7_j-UgUS6i8kRbvT52pjAap/view?usp=sharing',
+                win: 'https://drive.google.com/file/d/1ks4hf3uXdND93GPnhM48GEjJrf7v8V05/view?usp=sharing',
+                mac: 'https://drive.google.com/file/d/1hINq-rC9rhJIuzoYo36SXPtQX9rW2MIX/view?usp=sharing',
                 macLabel: 'macOS (.pkg)'
             };
         } else if (isStar) {
