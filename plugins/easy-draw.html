@@ -84,8 +84,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 .hero{background:linear-gradient(180deg,var(--y2) 0,var(--bg) 78%)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
 .hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);margin-top:14px;max-width:33em}
-.hero .trazo{display:block;width:100%;height:auto;aspect-ratio:1120/400;margin-top:22px;border-radius:14px;background:#000;cursor:pointer}
-@media(min-width:900px){.hero{padding-top:clamp(24px,2.6vw,40px)}.hero h1{font-size:clamp(36px,4.1vw,60px)}.hero .chips{margin-top:14px}.hero .trazo{margin-top:18px}}
+@media(min-width:900px){.hero{padding-top:clamp(24px,2.6vw,40px)}.hero h1{font-size:clamp(36px,4.1vw,60px)}.hero .chips{margin-top:14px}}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero .chips{margin-top:22px}
 .phone{position:relative;justify-self:center;width:min(480px,100%);aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#000;box-shadow:0 0 0 8px var(--ink),0 28px 70px rgba(0,0,0,.25)}
@@ -107,7 +106,6 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
   /* celular: el video grande sin su titulo ni su pie, en el sitio del clip */
   .hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .hero .wrap>div:first-child{display:contents}
-  .hero .trazo{display:none}
   .hero .chips{order:1;margin-top:0}.hero h1{order:2}.hero .demo{order:3;margin-top:20px;gap:12px}.hero .lead{order:4}.hero .ctas{order:5}.hero .ctas+.chips{order:6;margin-top:22px}
   .hero .phone{width:min(480px,100%);align-self:center;aspect-ratio:1008/745;border-radius:18px;box-shadow:0 0 0 4px var(--ink),0 14px 34px rgba(0,0,0,.2)}
   .hero .phone video{position:absolute;left:0;top:0;width:107.1429%;height:auto;aspect-ratio:1080/1350;transform:translate(-3.3333%,-22.2222%)}
@@ -331,7 +329,6 @@ document.querySelectorAll('.lang a').forEach(function(a){a.href=a.getAttribute('
     <div>
       <div class="chips"><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>VST3</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>AU</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>Para Windows y Mac</span></div>
       <h1 style="margin-top:18px">Dibuja el efecto. Suelta el clip en tu DAW.</h1>
-      <video class="trazo" src="/plugins/easy-draw/pagina/portada.mp4" poster="/plugins/easy-draw/pagina/portada.jpg" width="1120" height="400" muted loop playsinline preload="metadata" tabindex="0" aria-label="EASY DRAW: un lápiz pinta DEMON, REVERSE y THROW sobre la onda de una voz"></video>
       <p class="lead">Sin duplicar pistas y sin automatizar.</p>
       <div class="ctas">
         <a class="btn buy" href="/plugins/checkout.html?plugin=easy-draw&amp;tier=full">Quiero EASY DRAW <span class="pricetag"></span></a>
@@ -702,7 +699,7 @@ document.querySelectorAll('.reac a[data-v]').forEach(a=>a.addEventListener('clic
 const n=a.querySelector('b').textContent;d.querySelector('h3').textContent=n;d.querySelector('p').textContent=a.querySelector('i').textContent;
 g.width=a.dataset.w;g.height=a.dataset.h;g.src=a.dataset.v;g.alt='Captura de Instagram: '+n;d.querySelector('.ir').href=a.href;d.showModal()}));
 d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})})();
-document.querySelectorAll('.clips video,.trazo').forEach(v=>{
+document.querySelectorAll('.clips video').forEach(v=>{
   let off=quieto; const pl=()=>v.play().catch(()=>{}), tg=()=>{off=!v.paused; off?v.pause():pl();};
   v.addEventListener('click',tg);
   v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}});
@@ -716,7 +713,7 @@ if (!calm && window.gsap && window.ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
   const ease='power3.out';
   gsap.timeline({defaults:{ease,duration:.9}})
-    .from('.hero .chips, .hero h1, .hero .trazo, .hero .lead, .hero .ctas',{y:30,opacity:0,stagger:.09});
+    .from('.hero .chips, .hero h1, .hero .lead, .hero .ctas',{y:30,opacity:0,stagger:.09});
 
   gsap.utils.toArray('[data-rv]').forEach(el=>gsap.from(el,{y:40,opacity:0,duration:.9,ease,scrollTrigger:{trigger:el,start:'top 88%',once:true}}));
 
