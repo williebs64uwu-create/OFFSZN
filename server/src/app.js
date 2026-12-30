@@ -551,6 +551,12 @@ app.get(['/plugin/checkout-promo', '/plugin/checkout-promo.html', '/plugins/chec
 app.get(['/plugin/easy-draw', '/plugin/easy-draw.html', '/plugins/easy-draw', '/plugins/easy-draw.html'], (req, res) => {
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw.html'));
 });
+app.get('/plugins/easy-draw/mejoras', (req, res) => {
+    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw/mejoras.html'));
+});
+app.get('/plugins/easy-draw/mejoras-en', (req, res) => {
+    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw/mejoras-en.html'));
+});
 app.get(['/plugin/easy-draw-en', '/plugin/easy-draw-en.html', '/plugins/easy-draw-en', '/plugins/easy-draw-en.html'], (req, res) => {
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw-en.html'));
 });
