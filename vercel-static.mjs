@@ -8,7 +8,8 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'public');
-const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', 'components', 'recursos', 'compon'];
+const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', 'components', 'recursos', 'compon',
+    'music-raw-to-defined']; // los audios de antes y después: sin esto dan 404 (la función los excluye)
 // Instaladores que sí se publican (los compra la gente y llegan por correo)
 const INSTALLERS = /[\\/]plugins[\\/]easy-eq[\\/][\w.]+\.(exe|pkg|rar)$/i;
 const SKIP = /\.(html?|md|psd|wav|pkg|exe|zip|rar|7z|sql|log|env)$/i;
