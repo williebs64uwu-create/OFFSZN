@@ -13,6 +13,9 @@ const FOLDERS = ['images', 'willieimages', 'plugins', 'css', 'script', 'libs', '
 const INSTALLERS = /[\\/]plugins[\\/]easy-eq[\\/][\w.]+\.(exe|pkg|rar)$/i;
 const SKIP = /\.(html?|md|psd|wav|pkg|exe|zip|rar|7z|sql|log|env)$/i;
 
+// Menú y footer: son trozos .html que las páginas piden con fetch; sin esto dan 404 en la web
+const PIECES = /[\\/]components[\\/].+\.html$/i;
+
 let files = 0;
 const copied = [];
 let bytes = 0;
@@ -24,7 +27,7 @@ function copyDir(src, dst) {
         const to = path.join(dst, entry.name);
         if (entry.isDirectory()) {
             copyDir(from, to);
-        } else if (entry.isFile() && (!SKIP.test(entry.name) || INSTALLERS.test(from))) {
+        } else if (entry.isFile() && (!SKIP.test(entry.name) || INSTALLERS.test(from) || PIECES.test(from))) {
             fs.mkdirSync(dst, { recursive: true });
             fs.copyFileSync(from, to);
             copied.push(path.relative(OUT, to).split(path.sep).join("/"));
@@ -78,7 +81,7 @@ if (process.env.VERCEL) {
             for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
                 const full = path.join(d, entry.name);
                 if (entry.isDirectory()) walkCopy(full);
-                else if (/\.(js|css)$/i.test(entry.name)) bump(full);
+                else if (/\.(js|css|html)$/i.test(entry.name)) bump(full);
             }
         };
         walkCopy(dir);
