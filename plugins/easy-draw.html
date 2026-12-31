@@ -76,17 +76,25 @@ nav .btn{min-height:44px;padding:0 28px;font-size:15px}
 .lang{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:13px}
 .lang a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:34px;padding:0 6px;border-radius:999px;text-decoration:none;color:var(--mut)}
 .lang a[aria-current]{background:var(--ink);color:#fff}
-.menu,.mnav{display:none}
+.menu,.mnav,.lsel{display:none}
 @media(max-width:860px){
   html{scroll-padding-top:66px}
   nav .links{display:none}
   nav .buy{display:none}
-  nav .lang{margin-left:auto}
+  nav .lang{display:none}
+  .lsel{display:block;margin-left:auto;min-height:40px;padding:0 32px 0 16px;border:1px solid #e4ddcb;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/13px;font:700 14px Inter,sans-serif;color:var(--ink);appearance:none}
   nav .wrap{gap:10px}
   .menu{display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink)}
   .menu svg{width:28px;height:28px;flex:none}
   .mnav{position:absolute;left:0;right:0;top:100%;display:grid;padding:6px max(5vw,16px) 14px;background:#fdf9ef;border-bottom:1px solid var(--line);box-shadow:0 16px 24px -16px rgba(0,0,0,.3)}
-  .mnav[hidden]{display:none}
+  .menu path{transform-origin:12px 12px;transition:transform .22s cubic-bezier(.23,1,.32,1),opacity .12s ease}
+  .menu[aria-expanded=true] path:nth-child(1){transform:rotate(45deg) translateY(6px)}
+  .menu[aria-expanded=true] path:nth-child(2){opacity:0}
+  .menu[aria-expanded=true] path:nth-child(3){transform:rotate(-45deg) translateY(-6px)}
+  .mnav{transition:opacity .18s ease-out,transform .18s cubic-bezier(.23,1,.32,1),display .18s allow-discrete}
+  .mnav[hidden]{display:none;opacity:0;transform:translateY(-8px)}
+  @starting-style{.mnav:not([hidden]){opacity:0;transform:translateY(-8px)}}
+  @media (prefers-reduced-motion:reduce){.menu path,.mnav{transition:none}}
   .mnav a{display:flex;align-items:center;min-height:48px;font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
   .mnav a:last-child{border:0}
   .logo{white-space:nowrap}
@@ -101,31 +109,46 @@ nav .btn{min-height:44px;padding:0 28px;font-size:15px}
 .hero .ctas{grid-area:cta;display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
 .hdata{grid-area:data;align-self:start}
 .hero .chips{gap:10px}
-.hero .chip{background:#fff;font-size:14px}
+.hero .chip{background:#fff;font-size:13px;border-color:#ece5d3}
 .hero h1{margin-top:22px;font-size:clamp(34px,4.6vw,66px);line-height:.99;letter-spacing:-.035em;font-stretch:100%;font-weight:900}
 .hero h1 span{display:block}
 .hero h1 u{text-decoration:none;position:relative;white-space:nowrap}
 .hero h1 u svg{position:absolute;left:-2%;bottom:-.14em;width:106%;height:.16em;color:var(--y)}
 .hero .lead{font-size:clamp(17px,1.5vw,21px);color:#3f3d36;margin-top:24px;max-width:28em}
-.hero .ctas .btn{min-height:60px;padding:0 30px}
+.hero .ctas .btn{min-height:56px;padding:0 28px;font-size:16px}
+.hero .ctas .btn.buy{box-shadow:0 14px 26px -12px rgba(17,17,17,.55)}
+.hero .ctas .btn.line{box-shadow:inset 0 0 0 1.5px var(--ink)}
+@media(hover:hover) and (pointer:fine){.hero .ctas .btn{transition:transform .18s cubic-bezier(.23,1,.32,1)}.hero .ctas .btn:hover{transform:translateY(-2px)}}
 .hero .ctas .btn.line{background:#fff}
 .hdata{display:flex;list-style:none;margin:30px 0 0;padding:0;font-size:15px;font-weight:500}
 .hdata li{display:flex;align-items:center;gap:10px;padding:0 20px;border-left:1px solid #d9d2c0;min-height:32px}
 .hdata li:first-child{border-left:0;padding-left:0}
 .hdata svg{flex:none;width:26px;height:26px}
+@media(min-width:861px){.hdata .br{display:none}}
 .hshot{margin:0;perspective:1600px}
-.hshot img{width:100%;height:auto;border-radius:14px;transform:rotateY(-9deg) rotateX(2deg);box-shadow:0 0 0 5px #17151c,0 34px 60px -18px rgba(30,20,0,.45)}
-.hflow{display:flex;align-items:center;gap:14px;margin-top:30px}
-.hfile{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:0 8px 22px -8px rgba(30,20,0,.25);line-height:1.25}
-.hfile svg{width:22px;height:22px}
-.hfile b{display:block;font-size:13px}.hfile small{color:var(--mut);font-size:12px}
+.hshot img{width:100%;height:auto;border-radius:14px;transform:rotateY(-9deg) rotateX(2deg);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 0 0 4px #17151c,0 2px 6px 4px rgba(30,20,0,.08),0 24px 40px -16px rgba(30,20,0,.30),0 60px 90px -40px rgba(30,20,0,.35)}
+.hflow{display:flex;align-items:center;gap:14px;margin-top:22px}
+.hfile{flex:none;padding:11px 16px;border-radius:14px;background:#fff;box-shadow:0 8px 22px -8px rgba(30,20,0,.25);line-height:1.3}
+.hfile b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-weight:850;font-size:14px}.hfile small{color:var(--mut);font-size:12px}
 .harrow{flex:none;width:34px;height:14px}
-.htrack{flex:1;display:flex;align-items:stretch;min-width:0;border-radius:12px;overflow:hidden;background:#201e25;color:#fff;box-shadow:0 12px 24px -10px rgba(30,20,0,.4)}
-.htrack .h{flex:none;padding:9px 12px;font-size:12px;font-weight:700;line-height:1.3}
-.htrack .h i{display:inline-block;margin:5px 4px 0 0;padding:0 5px;border-radius:4px;background:#37343f;font-style:normal;font-size:10px;color:#bbb7c6}
-.htrack .w{position:relative;flex:1;min-width:0;margin:5px 5px 5px 0;border-radius:6px;background:#3b2c63}
-.htrack .w svg{position:absolute;inset:0;width:100%;height:100%;color:#b99bff}
-.htrack .w::after{content:"";position:absolute;left:38%;top:-5px;bottom:-5px;width:2px;background:#fff}
+.hfile{display:flex;align-items:center;gap:10px}
+.hfile em{display:flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#efeae0}
+.hfile em svg{width:18px;height:18px}
+.htrack{position:relative;flex:1;min-width:0;display:flex;align-items:stretch;border-radius:12px;background:#19171f;color:#fff;box-shadow:0 12px 24px -10px rgba(30,20,0,.4)}
+.htrack .h{position:relative;flex:none;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.3}
+.htrack .h i{display:inline-block;margin:4px 4px 0 0;padding:0 5px;border-radius:4px;background:#37343f;font-style:normal;font-size:10px;color:#bbb7c6}
+.htrack .h u{display:inline-block;vertical-align:middle;width:15px;height:15px;margin-top:3px;border-radius:50%;background:#37343f;box-shadow:inset 0 0 0 2px #55515f}
+.hlanes{position:relative;flex:1;min-width:0;display:grid;gap:2px;padding:5px 5px 5px 0}
+.hlanes::after{content:"";position:absolute;left:44%;top:-4px;bottom:2px;width:2px;background:#fff}
+.spark{position:absolute;right:-13px;top:-17px;width:22px;height:22px}
+.hlanes div{position:relative;height:11px;border-radius:3px;background:#2a2733;color:var(--c)}
+.hlanes i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--c);opacity:.25}
+.hlanes svg{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:861px){
+  .hero{padding-top:24px;padding-bottom:28px}
+  .hart{width:100%;max-width:max(460px,calc((100vh - 340px) * 1.56));justify-self:center}
+  .hflow{margin-top:18px}
+}
 @media(max-width:860px){
   .hero{padding-top:20px}
   .hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "art" "cta" "data"}
@@ -135,19 +158,30 @@ nav .btn{min-height:44px;padding:0 28px;font-size:15px}
   .hart{margin-top:24px}
   .hshot img{transform:rotateY(-6deg) rotateX(1.5deg);border-radius:10px;box-shadow:0 0 0 4px #17151c,0 22px 34px -14px rgba(30,20,0,.45)}
   .hflow{margin-top:20px;gap:8px}
-  .hfile{padding:9px 10px;gap:7px}
+  .hfile{padding:9px 11px}
   .harrow{width:22px}
-  .htrack .h{padding:7px 8px}
-  .hero .ctas{flex-direction:column;margin-top:24px}
-  .hdata{justify-content:center;margin-top:24px;font-size:13px;line-height:1.25}
-  .hdata li{flex:1;min-width:0;padding:0 8px;gap:7px;text-wrap:balance}
+  .hero .ctas{flex-direction:column;align-items:center;margin-top:24px}
+  .hero .ctas .btn{flex:none;width:100%;max-width:340px}
+  .hdata{justify-content:center;margin-top:24px;font-size:13px;line-height:1.3}
+  .hdata li{gap:8px;padding:0 10px}
   .hdata li:first-child{padding-left:0}
-  .hdata li:last-child{flex:1.3;padding-right:0}
-  .hdata svg{width:20px;height:20px}
+  .hdata li:last-child{padding-right:0}
+  .hdata svg{width:22px;height:22px}
+  .htrack .h u{display:none}
+  .htrack .h{padding:7px 7px;font-size:11px;white-space:nowrap}
+  .hfile{gap:7px;padding:8px 10px 8px 8px}
+  .hfile em{width:28px;height:28px}.hfile em svg{width:15px;height:15px}
+  .hfile b{font-size:12px;font-stretch:100%}.hfile small{font-size:11px}
+  .hdata li{flex:0 0 auto;font-size:12.5px;padding:0 8px;gap:7px}
+  .hdata li:first-child{padding-left:0}.hdata li:last-child{padding-right:0;flex:0 0 auto}
+  .hdata li span{white-space:nowrap}
+  #xmas .in{gap:4px 8px;padding:8px 8px;min-height:0;font-size:13px}
+  #xmas .cd{gap:3px}
+  #xmas .cd b{font-size:13px;min-width:0;padding:3px 6px;border-radius:6px}
 }
-@media(max-width:420px){.hdata li{flex-direction:column;text-align:center;gap:6px}}
+@media(max-width:360px){.hdata li{flex-direction:column;text-align:center;gap:6px}}
 @media(max-width:350px){nav .wrap{gap:6px}nav .logo{font-size:15px}.lang a{min-width:36px}.hero .ctas .btn{padding:0 12px;gap:6px;font-size:15px}.hero .chip{font-size:12px}}
-@media(max-width:380px){.hfile small{display:none}.htrack .h i{display:none}}
+@media(max-width:380px){.hfile small{display:none}}
 
 /* videos */
 .vids{background:var(--dark);color:var(--dink)}
@@ -357,7 +391,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     <div class="links"><a href="#videos">Pruébalo</a><a href="#efectos">Efectos</a><a href="#daws">DAWs</a><a href="#reacciones">Resultados</a><a href="#faq">Preguntas</a></div>
     <div class="lang" role="group" aria-label="Idioma"><a href="/plugins/easy-draw" lang="es" hreflang="es" aria-current="true">ESP</a><a href="/plugins/easy-draw-en" lang="en" hreflang="en">ENG</a></div>
     <a class="btn y buy" href="/plugins/checkout.html?plugin=easy-draw&amp;tier=full">Comprar</a>
-    <button type="button" class="menu" aria-label="Menú" aria-expanded="false" aria-controls="mnav"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <select class="lsel" aria-label="Idioma" onchange="location.href=this.value+location.search"><option value="/plugins/easy-draw" selected>ESP</option><option value="/plugins/easy-draw-en">ENG</option></select>
+    <button type="button" class="menu" aria-label="Menú" aria-expanded="false" aria-controls="mnav"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg></button>
     <div class="mnav" id="mnav" hidden><a href="#videos">Pruébalo</a><a href="#efectos">Efectos</a><a href="#daws">DAWs</a><a href="#reacciones">Resultados</a><a href="#faq">Preguntas</a></div>
   </div>
 </nav>
@@ -366,7 +401,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 document.querySelectorAll('.lang a').forEach(function(a){a.href=a.getAttribute('href')+location.search;});</script>
 
 <header class="band hero">
-  <svg class="arcs" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="2" opacity=".55"><path vector-effect="non-scaling-stroke" d="M900 800C960 620 1200 640 1440 470"/><path vector-effect="non-scaling-stroke" d="M1090 0C1170 120 1290 90 1440 40"/></g></svg>
+  <svg class="arcs" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="1.5" opacity=".38"><path vector-effect="non-scaling-stroke" d="M900 800C960 620 1200 640 1440 470"/><path vector-effect="non-scaling-stroke" d="M1090 0C1170 120 1290 90 1440 40"/></g></svg>
   <div class="wrap">
     <div class="htxt">
       <div class="chips"><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>VST3</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>AU</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>Windows y Mac</span></div>
@@ -376,9 +411,9 @@ document.querySelectorAll('.lang a').forEach(function(a){a.href=a.getAttribute('
     <div class="hart">
       <figure class="hshot"><img src="/plugins/easy-draw/hero-v2.webp" width="1376" height="880" alt="EASY DRAW V2: tu voz con zonas de efectos dibujadas" fetchpriority="high"></figure>
       <div class="hflow" aria-hidden="true">
-        <div class="hfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg><span><b>tu_voz_draw.wav</b><small>Listo para tu DAW</small></span></div>
+        <div class="hfile"><em><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg></em><span><b>Stems de efectos</b><small>WAV por efecto</small></span></div>
         <svg class="harrow" viewBox="0 0 34 14"><path fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M1 7h31M26 1l6 6-6 6"/></svg>
-        <div class="htrack"><div class="h">Audio 1<br><i>M</i><i>S</i></div><div class="w"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="3" d="M2 32v37M7 39v23M12 22v56M17 42v17M22 28v43M27 34v32M32 43v15M37 33v35M42 43v14M47 36v27M52 43v14M57 43v14M62 37v25M67 29v41M72 42v17M77 39v22M82 29v43M87 19v63M92 27v45M97 32v37M102 11v77M107 42v15M112 11v77M117 33v34M122 39v22M127 40v20M132 34v31M137 20v59M142 39v22M147 30v41M152 30v40M157 37v27M162 34v31M167 43v14M172 43v14M177 41v18M182 32v36M187 35v29M192 37v26M197 30v41M202 32v36M207 35v29M212 19v62M217 21v59M222 35v29M227 22v56M232 24v52M237 13v75M242 20v61M247 35v30M252 16v69M257 41v18M262 34v33M267 27v46M272 41v18M277 35v29M282 43v13M287 35v30M292 32v36M297 34v32"/></svg></div></div>
+        <div class="htrack"><div class="h">Audio 1<br><i>M</i><i>S</i><u></u></div><div class="hlanes"><div style="--c:#c9c5d6"><i style="left:0%;width:100%"></i><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="3" d="M3 40v20M9 35v30M15 26v48M21 29v42M27 26v49M33 22v57M39 29v43M45 21v58M51 18v64M57 15v70M63 31v38M69 28v44M75 34v33M81 24v52M87 29v43M93 40v21M99 31v37M105 35v31M111 39v21M117 41v18M123 42v16M129 42v16M135 40v19M141 42v16M147 42v16M153 41v17M159 42v16M165 36v28M171 35v30M177 28v44M183 31v38M189 28v43M195 30v40M201 28v44M207 32v36M213 36v28M219 29v41M225 33v34M231 38v23M237 37v25M243 37v25M249 35v29M255 32v37M261 33v34M267 16v67M273 22v56M279 10v81M285 20v60M291 5v90M297 9v83M303 30v39M309 27v46M315 14v71M321 26v47M327 22v57M333 34v32M339 41v19M345 39v23M351 38v23M357 40v20M363 40v20M369 36v28M375 26v47M381 29v43M387 37v25M393 36v28M399 39v23M405 40v20M411 34v32M417 41v17M423 40v20M429 42v16M435 42v16M441 38v24M447 42v16M453 38v23M459 42v16M465 42v16M471 42v16M477 40v20M483 30v40M489 28v43M495 33v35M501 20v60M507 30v40M513 25v51M519 13v74M525 17v67M531 29v42M537 9v82M543 28v45M549 28v44M555 21v59M561 32v37M567 35v30M573 41v19M579 42v16M585 38v23M591 38v24M597 30v39M603 31v39M609 27v46M615 15v70M621 23v54M627 21v59M633 15v71M639 30v41M645 31v38M651 19v62M657 23v53M663 35v31M669 37v26M675 33v34M681 34v33M687 42v16M693 38v24M699 39v22M705 40v19M711 42v16M717 42v16M723 42v16M729 35v30M735 40v21M741 33v34M747 36v27M753 27v46M759 29v43M765 32v35M771 34v33M777 25v50M783 36v28M789 34v31M795 32v37M801 31v38M807 37v26M813 42v16M819 35v31M825 38v24M831 38v24M837 31v37M843 25v50M849 31v38M855 27v46M861 21v58M867 15v70M873 26v48M879 21v58M885 10v80M891 11v78M897 21v58M903 24v53M909 29v42M915 38v24M921 42v17M927 42v16M933 37v26M939 36v28M945 31v38M951 40v20M957 32v35M963 34v32M969 31v37M975 37v26M981 31v37M987 42v16M993 39v22"/></svg></div><div style="--c:#ff6f97"><i style="left:7%;width:18%"></i><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="3" d="M73 21v57M79 21v57M85 27v46M91 31v39M97 32v35M103 34v32M109 41v18M115 40v20M121 38v24M127 38v25M133 41v18M139 39v22M145 39v22M151 39v21M157 37v26M163 38v25M169 34v33M175 32v37M181 38v25M187 29v43M193 23v54M199 25v51M205 28v45M211 34v32M217 31v37M223 36v28M229 40v20M235 38v25M241 41v18M247 30v41"/></svg></div><div style="--c:#5fe0d6"><i style="left:33%;width:20%"></i><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="3" d="M333 39v22M339 35v30M345 40v20M351 42v16M357 36v28M363 35v29M369 32v35M375 27v46M381 35v29M387 39v22M393 35v29M399 32v37M405 39v23M411 40v20M417 35v30M423 39v22M429 42v16M435 38v25M441 41v18M447 38v24M453 42v16M459 41v18M465 40v21M471 37v27M477 34v32M483 36v27M489 31v37M495 32v35M501 33v33M507 25v51M513 15v69M519 13v74M525 15v70"/></svg></div><div style="--c:#9fb2ff"><i style="left:61%;width:29%"></i><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="3" d="M613 16v68M619 28v45M625 29v41M631 23v53M637 27v45M643 30v41M649 27v45M655 26v49M661 30v40M667 35v30M673 31v38M679 32v35M685 39v21M691 42v16M697 42v16M703 39v23M709 42v16M715 40v19M721 40v20M727 41v18M733 35v30M739 41v18M745 38v23M751 33v35M757 38v25M763 24v52M769 33v34M775 34v31M781 36v28M787 28v44M793 32v35M799 32v35M805 35v30M811 38v24M817 36v28M823 34v32M829 36v28M835 29v42M841 31v38M847 33v35M853 20v59M859 13v74M865 25v50M871 23v55M877 21v57M883 14v72M889 20v60M895 21v58"/></svg></div></div><svg class="spark" viewBox="0 0 24 24"><path stroke="#ffc400" stroke-width="3" stroke-linecap="round" d="M5 13l6-9M13 18l9-3"/></svg></div>
       </div>
     </div>
     <div class="ctas">
@@ -386,8 +421,8 @@ document.querySelectorAll('.lang a').forEach(function(a){a.href=a.getAttribute('
       <a class="btn line" href="#videos" id="listen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>Ver demostración</a>
     </div>
     <ul class="hdata">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg><span>12 efectos de voz</span></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 12c-2-3-3.6-4-5.5-4a4 4 0 100 8c1.900 0 3.500-1 5.500-4s3.600-4 5.500-4a4 4 0 110 8c-1.900 0-3.500-1-5.500-4z"/></svg><span>Licencia de por vida</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg><span>12 efectos<br class="br"> de voz</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 12c-2-3-3.6-4-5.5-4a4 4 0 100 8c1.900 0 3.500-1 5.500-4s3.600-4 5.500-4a4 4 0 110 8c-1.900 0-3.500-1-5.500-4z"/></svg><span>Licencia de<br class="br"> por vida</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 6h14v10H5zM2 19h20"/></svg><span>2 computadoras</span></li>
     </ul>
   </div>
