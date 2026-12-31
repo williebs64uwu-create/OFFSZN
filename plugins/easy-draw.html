@@ -9,7 +9,7 @@
 <link rel="alternate" hreflang="es" href="https://offszn.lat/plugins/easy-draw">
 <link rel="alternate" hreflang="en" href="https://offszn.lat/plugins/easy-draw-en">
 <link rel="alternate" hreflang="x-default" href="https://offszn.lat/plugins/easy-draw">
-<link rel="icon" type="image/png" href="/images/LOGO-OFFSZN.png">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="EASY DRAW: dibuja el efecto, suelta el clip en tu DAW">
 <meta property="og:description" content="12 efectos de voz que pintas sobre la onda. Windows y Mac, licencia de por vida.">
@@ -293,6 +293,10 @@ nav .btn{min-height:44px;padding:0 28px;font-size:15px}
 .clips,.masp,.marcas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 0;padding:0;list-style:none}
 .clips li{background:var(--soft);border-radius:20px;padding:10px 10px 20px}
 .clips video{width:100%;height:auto;aspect-ratio:1040/662;border-radius:12px;background:#0b0a12;cursor:pointer}
+.clips .vw{display:block;position:relative}.clips .vw video{display:block}
+.vplay{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;border-radius:999px;background:var(--y);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .2s ease,visibility .2s}
+.vplay::after{content:"";position:absolute;left:22px;top:18px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent var(--ink)}
+.vw.on .vplay{opacity:0;visibility:hidden}
 .clips h3,.clips p{padding:0 10px}.clips h3{margin-top:18px}
 .pasos3{counter-reset:p}.pasos3 h3::before{counter-increment:p;content:counter(p);display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:999px;background:var(--y);color:var(--ink);font:800 15px/1 Inter,sans-serif}
 .daws .ll{overflow:hidden}.daws .ll img{width:52px;height:52px}
@@ -708,7 +712,7 @@ priceObs.observe($('precio'));
 
 /* carrusel de videos: uno a la vez, audio al tocar */
 const play=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>`;
-$('track').innerHTML = VIDS.map(([t,d,f],i)=>`<div class="slide" aria-roledescription="video" aria-label="${i+1} de ${VIDS.length}"><div class="vbox" id="b${i}"><video id="v${i}" src="${isNaN(f)?R2+f:"/plugins/easy-draw/video-"+f}.mp4" poster="/plugins/easy-draw/poster-${f}.jpg" playsinline loop preload="${i?'none':'metadata'}"></video><button type="button" class="tap" data-i="${i}" aria-label="Escuchar el video ${i+1} con audio"><span class="pill">${play}Toca para escuchar</span></button><span class="state">Toca para pausar</span></div><h3>${t}</h3><p class="mut">${d}</p></div>`).join('');
+$('track').innerHTML = VIDS.map(([t,d,f],i)=>`<div class="slide" aria-roledescription="video" aria-label="${i+1} de ${VIDS.length}"><div class="vbox" id="b${i}"><video id="v${i}" src="${isNaN(f)?R2+f:"/plugins/easy-draw/video-"+f}.mp4" ${i<2?'poster':'data-poster'}="/plugins/easy-draw/poster-${f}.jpg" playsinline loop preload="none"></video><button type="button" class="tap" data-i="${i}" aria-label="Escuchar el video ${i+1} con audio"><span class="pill">${play}Toca para escuchar</span></button><span class="state">Toca para pausar</span></div><h3>${t}</h3><p class="mut">${d}</p></div>`).join('');
 $('dots').innerHTML = VIDS.map((v,i)=>`<button type="button" data-i="${i}" aria-label="Video ${i+1}" aria-current="${i===0}"><i></i></button>`).join('');
 const track=$('track'), vids=[...track.querySelectorAll('video')];
 let idx=0;
@@ -731,7 +735,8 @@ function setIdx(i){
   idx=i;
   document.querySelectorAll('#dots button').forEach((b,k)=>b.setAttribute('aria-current',k===i));
   $('prev').disabled=i===0; $('next').disabled=i===VIDS.length-1;
-  const nx=vids[i+1]; if(nx) nx.preload='metadata';
+  vids.slice(Math.max(0,i-1),i+2).forEach(v=>{if(v.dataset.poster){v.poster=v.dataset.poster;delete v.dataset.poster;}});
+  const nx=vids[i+1]; if(nx&&i) nx.preload='metadata';
 }
 track.addEventListener('click',e=>{const t=e.target.closest('.tap'); if(t) toggle(+t.dataset.i);});
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) go(+b.dataset.i);});
@@ -758,10 +763,16 @@ const n=a.querySelector('b').textContent;d.querySelector('h3').textContent=n;d.q
 g.width=a.dataset.w;g.height=a.dataset.h;g.src=a.dataset.v;g.alt='Captura de Instagram: '+n;d.querySelector('.ir').href=a.href;d.showModal()}));
 d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})})();
 document.querySelectorAll('.clips video').forEach(v=>{
-  let off=quieto; const pl=()=>v.play().catch(()=>{}), tg=()=>{off=!v.paused; off?v.pause():pl();};
-  v.addEventListener('click',tg);
+  const caja=document.createElement('span'), bt=document.createElement('button');
+  caja.className='vw'; bt.type='button'; bt.className='vplay'; bt.setAttribute('aria-label','Ver clip');
+  v.before(caja); caja.append(v,bt);
+  let off=false, visto=false; const pl=()=>v.play().catch(()=>{}), tg=()=>{off=!v.paused; off?v.pause():pl();};
+  v.addEventListener('click',tg); bt.addEventListener('click',()=>{off=false;pl();});
+  v.addEventListener('playing',()=>caja.classList.add('on')); v.addEventListener('pause',()=>caja.classList.remove('on'));
   v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}});
-  new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)v.pause();else if(!off)pl();}),{threshold:.35}).observe(v);
+  /* en ahorro de bateria el telefono no deja arrancar solo: se reintenta al primer toque */
+  addEventListener('pointerdown',e=>{if(e.target!==v&&e.target!==bt&&visto&&!off&&v.paused)pl();},{passive:true});
+  new IntersectionObserver(es=>es.forEach(e=>{visto=e.isIntersecting;if(!visto)v.pause();else if(!off)pl();}),{threshold:.35}).observe(v);
 });
 document.querySelectorAll('.vermas').forEach(d=>d.addEventListener('toggle',()=>window.ScrollTrigger&&ScrollTrigger.refresh()));
 
