@@ -26,7 +26,7 @@
         'TU COMPRA INCLUYE:': 'YOUR PURCHASE INCLUDES:',
         'Licencia de por vida': 'Lifetime license',
         'de EASY DRAW para 2 computadoras.': 'for EASY DRAW on 2 computers.',
-        '9 efectos de voz': '9 vocal effects',
+        '12 efectos de voz': '12 vocal effects',
         'que dibujas sobre la onda.': 'you draw on the waveform.',
         'Windows y macOS:': 'Windows and macOS:',
         'VST3 y Audio Unit (AU).': 'VST3 and Audio Unit (AU).',

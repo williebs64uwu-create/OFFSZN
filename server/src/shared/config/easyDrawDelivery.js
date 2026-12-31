@@ -13,9 +13,9 @@ export const drawPriceNow = (now = Date.now()) => (saleOpen(now) ? DRAW_SALE.pri
 export const drawYapePrices = (now = Date.now()) => (!saleOpen(now) && saleOpen(now, 15 * 60000) ? [DRAW_PRICE_USD, DRAW_SALE.price] : [drawPriceNow(now)]);
 export const DRAW_WIN_URL = process.env.EASYDRAW_DOWNLOAD_URL || 'https://drive.google.com/file/d/1ks4hf3uXdND93GPnhM48GEjJrf7v8V05/view?usp=sharing';     // ZIP con EASY_DRAW_V2_Windows_2.0.0.exe y su LEEME
 export const DRAW_MAC_URL = process.env.EASYDRAW_MAC_DOWNLOAD_URL || 'https://drive.google.com/file/d/1hINq-rC9rhJIuzoYo36SXPtQX9rW2MIX/view?usp=sharing'; // instalador V2 para Mac (.pkg)
-export const DRAW_PROTOOLS_URL = 'https://drive.google.com/file/d/1IthYSqdXl9r1J1mKplMFTiXt8XebJ2aq/view?usp=sharing'; // manual para Pro Tools. Las tres guías están en español y su primera página abre la versión en inglés
-export const DRAW_INSTALL_URL = 'https://drive.google.com/file/d/1vcO-H2w4ZHgn_SUyZO2GeYnywx0VMDf3/view?usp=sharing'; // guía de instalación, Windows y Mac
-export const DRAW_FL_URL = 'https://drive.google.com/file/d/1KHcGVMpGCsjwB4OfFq-8-ximPJNKYyGE/view?usp=sharing';      // guía para FL Studio
+export const DRAW_PROTOOLS_URL = 'https://drive.google.com/file/d/1nbbCDWRRBqLHFjwyvU94OfLvRStdR36s/view?usp=sharing'; // manual para Pro Tools. Las tres guías están en español y su primera página abre la versión en inglés
+export const DRAW_INSTALL_URL = 'https://drive.google.com/file/d/1uPRZwhfG5km7abw0eHRWTpjZ-l0nPP0-/view?usp=sharing'; // guía de instalación, Windows y Mac
+export const DRAW_FL_URL = 'https://drive.google.com/file/d/16-zneajVveRkBTCp3Uyl3TvSYagU5HjC/view?usp=sharing';      // guía para FL Studio
 export const DRAW_DOWNLOADS = { win: DRAW_WIN_URL, mac: DRAW_MAC_URL, macLabel: 'macOS (.pkg)' };
 
 export const isDrawProduct = (id) => isProductOfPlugin('easy-draw', { id });
@@ -28,9 +28,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // Las mismas guías en inglés, para quien compra desde la página en inglés
 export const DRAW_GUIDES_EN = {
-    install: 'https://drive.google.com/file/d/1JmyCYL66prrVq3A7y_dOJ-C4p2_X_6X7/view?usp=sharing',
-    fl: 'https://drive.google.com/file/d/1h1PyH1tM5GdZD-BQGjSazPKbOFXl8UAY/view?usp=sharing',
-    protools: 'https://drive.google.com/file/d/18oIaew_SGfvy8nHrDeztazILu9mixrre/view?usp=sharing'
+    install: 'https://drive.google.com/file/d/1pIi5e_6Yki5w3BWVZ6DWTLfSzbfkJ32E/view?usp=sharing',
+    fl: 'https://drive.google.com/file/d/1h9H5HaAv8KXTwaC2bdzVNt_Z5Y8coSm2/view?usp=sharing',
+    protools: 'https://drive.google.com/file/d/1QUJfBm1EBWWd7hkUOjEmeU7Mg2ARx3ll/view?usp=sharing'
 };
 const WA_URL = 'https://wa.me/51993525005';
 
