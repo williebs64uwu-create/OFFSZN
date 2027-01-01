@@ -29,7 +29,7 @@ function pintar() {
   $('p-yape').textContent = 'S/ ' + SOLES[n]; $('p-mp').textContent = MP + (extra ? ' + 5 USD' : ''); $('p-binance').textContent = n + ' USDT';
   $('btn-mp').href = enlace(`Hola Willie, quiero ${que} por ${MP} con Mercado Pago${extra ? ', más 5 USD de Easy Pitch' : ''}.${c}`);
   $('btn-binance').href = enlace(`Hola Willie, quiero ${que} por ${n} USDT con Binance.${c}`);
-  $('ayuda').href = enlace(`Hola Willie, necesito ayuda con el pago de ${que}.`);
+  $('ayuda').href = enlace(`Hola Willie, necesito ayuda con el pago de ${que}.`.replace("de el ", "del "));
 }
 $('con-extra').addEventListener('change', pintar);
 $('correo').addEventListener('input', () => { if (correoOk()) { $('correo-error').hidden = true; $('correo').setAttribute('aria-invalid', false); } pintar(); });
