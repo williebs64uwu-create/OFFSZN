@@ -208,13 +208,13 @@ test('Easy Mix solo sigue igual: 17 dólares, su clave y sin Easy Master', async
     assert.deepEqual(names(), ['Easy Mix']);
 });
 
-test('se cierra solo el 1 de enero a las 00:00 de Lima', async (t) => {
-    assert.equal(promoIsOver(Date.parse('2026-12-31T23:59:59-05:00')), false);
-    assert.equal(promoIsOver(Date.parse('2027-01-01T00:00:00-05:00')), true);
-    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T00:00:01-05:00') });
+test('el 2x1 es permanente: se crea y se cotiza igual después del 1 de enero', async (t) => {
+    assert.equal(promoIsOver(Date.parse('2027-01-01T00:00:00-05:00')), false);
+    t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-06-15T12:00:00-05:00') });
     const res = await call(createPromo2x1Order, promo);
     const q = await call(quoteYape, {}, { query: { productId: '899', price: '17', promo: '1' } });
-    assert.deepEqual([res.status, q.status], [410, 400]);
+    assert.equal(res.status, 200);
+    assert.deepEqual([q.status, q.payload.usd], [200, 17]);
 });
 
 test('los links de las ventanas de compra son los mismos del correo', async () => {

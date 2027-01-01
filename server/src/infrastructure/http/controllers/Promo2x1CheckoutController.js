@@ -30,7 +30,7 @@ const WILLIE_ADMIN_EMAIL = 'willie2008garay@gmail.com';
 export const createPromo2x1Order = async (req, res) => {
     try {
         const userId = req.user?.userId;
-        if (promoIsOver()) return res.status(410).json({ error: 'El 2x1 terminó el 31 de diciembre.' });
+        if (promoIsOver()) return res.status(410).json({ error: 'El 2x1 ya terminó.' });
         const withPitch = wantsPitch(req.body);
         const validPrice = promoTotal(withPitch); // 17, o 22 con Easy Pitch: ningún otro precio existe
 

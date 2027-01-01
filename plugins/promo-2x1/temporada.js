@@ -1,9 +1,8 @@
-/* OFFSZN · oferta de temporada del 2x1
-   Cambia sola en hora de Lima (UTC-5): Navidad hasta el 25 dic, Año Nuevo del 26 al 31 dic, y después "terminó".
-   La oferta es una sola: el reloj siempre apunta al 31 de diciembre, 11:59:59 p. m. de Lima. */
+/* OFFSZN · banner del 2x1
+   El 2x1 es permanente: se ve "normal", sin reloj porque no tiene cierre.
+   Para una oferta con cierre real: pon su tema y su FIN aquí, y la misma fecha en server/src/shared/config/promo2x1Delivery.js. */
 (function () {
-  const CAMBIO = Date.parse('2026-12-26T00:00:00-05:00');
-  const FIN = Date.parse('2027-01-01T00:00:00-05:00');
+  const TEMA = 'normal', FIN = null; // ej.: 'navidad' y Date.parse('2027-12-26T00:00:00-05:00'); al llegar al FIN vuelve a "normal"
   const TXT = {
     navidad: {
       titulo: 'Oferta de Navidad', sub: '',
@@ -17,13 +16,19 @@
       regalo: 'Regalo de Año Nuevo',
       wa: 'la oferta de Año Nuevo 2x1 (Easy Mix + Easy Master)'
     },
+    normal: {
+      titulo: 'Oferta 2x1', sub: '',
+      pestana: 'Oferta 2x1: Easy Mix + Easy Master gratis | OFFSZN',
+      regalo: 'De regalo',
+      wa: 'el 2x1 (Easy Mix + Easy Master)'
+    },
     fin: {
-      titulo: 'El 2x1 terminó el 31 de diciembre', sub: 'Easy Mix sigue disponible en su página.',
+      titulo: 'El 2x1 terminó', sub: 'Easy Mix sigue disponible en su página.',
       pestana: 'Easy Mix + Easy Master | OFFSZN', regalo: '', wa: 'Easy Mix'
     }
   };
   let forzada = null;
-  const actual = () => forzada || (Date.now() < CAMBIO ? 'navidad' : Date.now() < FIN ? 'anonuevo' : 'fin');
+  const actual = () => forzada || (FIN && Date.now() < FIN ? TEMA : 'normal');
 
   // Dibujo original en SVG: pinos y edificios hechos con barras de medidor de volumen.
   const n = (x) => Math.round(x * 10) / 10;
@@ -89,13 +94,25 @@
     return s;
   }
 
+  // todo el año: un medidor de volumen que sube hacia los lados y deja libre el título
+  function normal(W, H) {
+    const r = azar(17), COL = ['#7a3a06', '#a95508', '#d9780a', '#ff9f0a', '#ffc35c']; let s = '';
+    for (let x = 3, i = 0; x < W; x += 13, i++) {
+      const borde = Math.pow(Math.abs(x / W - .5) * 2, 1.7), alto = H * (.1 + borde * .62) * (.45 + .55 * Math.abs(Math.sin(i * 1.31) * Math.cos(i * .47))) + 6;
+      const seg = Math.max(2, Math.round(alto / 8)); let g = '';
+      for (let k = 0; k < seg; k++) g += rect(x, H - 6 - k * 8, 9, 5.6, COL[Math.min(4, Math.floor(k / seg * 5))], 1.5);
+      s += `<g class="t-barra" style="animation-delay:-${n(r() * 3)}s;animation-duration:${n(1.8 + r() * 1.6)}s">${g}</g>`;
+    }
+    return s;
+  }
+
   let caja, reloj, pintada = '';
   function escena() {
     const svg = caja.querySelector('.t-escena'); if (!svg) return;
     const W = caja.clientWidth, H = caja.clientHeight, k = caja.dataset.t + W + 'x' + H;
     if (k === pintada || !W) return; pintada = k;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = caja.dataset.t === 'navidad' ? navidad(W, H) : anonuevo(W, H);
+    svg.innerHTML = ({ navidad, anonuevo, normal })[caja.dataset.t](W, H);
   }
   function tic() {
     if (caja && caja.dataset.t !== actual()) return pintar();
@@ -107,9 +124,9 @@
     const t = actual(), x = TXT[t];
     caja.dataset.t = t; document.documentElement.dataset.temporada = t; pintada = '';
     caja.innerHTML = (t === 'fin' ? '' : '<svg class="t-escena" aria-hidden="true" preserveAspectRatio="none"></svg>') +
-      `<p class="t-titulo">${x.titulo}</p>` + (x.sub ? `<p class="t-sub">${x.sub}</p>` : '') + (t === 'fin' ? '' :
-      '<div class="t-reloj" role="timer" aria-label="Tiempo que queda: termina el jueves 31 de diciembre, hora de Perú"><span><b></b>días</span><span><b></b>horas</span><span><b></b>min</span><span><b></b>seg</span></div>');
-    reloj = t === 'fin' ? null : caja.querySelectorAll('.t-reloj b');
+      `<p class="t-titulo">${x.titulo}</p>` + (x.sub ? `<p class="t-sub">${x.sub}</p>` : '') + (!FIN || t !== TEMA ? '' :
+      '<div class="t-reloj" role="timer" aria-label="Tiempo que queda de la oferta"><span><b></b>días</span><span><b></b>horas</span><span><b></b>min</span><span><b></b>seg</span></div>');
+    reloj = FIN && t === TEMA ? caja.querySelectorAll('.t-reloj b') : null;
     document.title = x.pestana;
     document.querySelectorAll('[data-temporada]').forEach((e) => { const v = x[e.dataset.temporada]; if (v != null) e.textContent = v; });
     escena(); tic();

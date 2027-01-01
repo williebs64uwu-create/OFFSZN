@@ -2469,10 +2469,7 @@
     <a href="/plugins/promo-2x1" class="top-announcement-bar" id="top-announcement-bar"
         title="Easy Mix con Easy Master de regalo">
         <div class="top-announcement-content">
-            <span class="top-announcement-text"><span class="bf-tag">Navidad 2x1</span>Easy Mix + <strong>Easy Master gratis</strong></span>
-            <span class="bf-countdown" id="bf-countdown" aria-label="Tiempo restante de la oferta">
-                <span class="bf-time" id="bf-time">00:00:00</span>
-            </span>
+            <span class="top-announcement-text"><span class="bf-tag">2x1</span>Easy Mix + <strong>Easy Master gratis</strong></span>
             <span class="top-announcement-arrow" aria-hidden="true">
                 <i class="bi bi-arrow-right"></i>
             </span>
@@ -5228,33 +5225,6 @@
     <script src="/script/plugin-checkout.js?v=20261229b"></script>
     <script src="/script/yape-checkout.js?v=20261229a_dyn"></script>
     <script src="/script/pay-click-tracker.js?v=20261011"></script>
-
-    <script>
-        // 2x1 con Easy Master: Navidad hasta el 25, Año Nuevo del 26 al 31. El reloj apunta siempre al cierre real, hora de Lima.
-        (function () {
-            var CAMBIO = Date.parse('2026-12-26T00:00:00-05:00'), FIN = Date.parse('2027-01-01T00:00:00-05:00');
-            var bar = document.getElementById('top-announcement-bar'), aviso = document.getElementById('aviso-2x1');
-            var box = document.getElementById('bf-countdown'), time = document.getElementById('bf-time');
-            if (!bar || !box || !time) return;
-            function p(n) { return (n < 10 ? '0' : '') + n; }
-            function tick() {
-                var left = FIN - Date.now(), tag = bar.querySelector('.bf-tag');
-                if (left <= 0) { // terminó: la barra vuelve a vender Easy Mix solo
-                    clearInterval(timer);
-                    box.style.display = 'none';
-                    if (aviso) aviso.style.display = 'none';
-                    bar.href = '#pricing-section';
-                    bar.querySelector('.top-announcement-text').innerHTML = '<strong>Licencia de por vida</strong> de Easy Mix';
-                    return;
-                }
-                if (tag) tag.textContent = Date.now() < CAMBIO ? 'Navidad 2x1' : 'Año Nuevo 2x1';
-                var t = Math.floor(left / 1000), d = Math.floor(t / 86400);
-                time.textContent = (d ? d + 'd ' : '') + p(Math.floor(t % 86400 / 3600)) + ':' + p(Math.floor(t % 3600 / 60)) + ':' + p(t % 60);
-            }
-            var timer = setInterval(tick, 1000);
-            tick();
-        })();
-    </script>
 </body>
 
 </html>

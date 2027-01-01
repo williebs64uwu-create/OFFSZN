@@ -5,7 +5,7 @@ export const PROMO_NAME = 'Promo 2x1 (Easy Mix + Easy Master)';
 export const PROMO_PRICE_USD = 17;
 export const PITCH_EXTRA_USD = 5;                                      // extra opcional del checkout: Easy Pitch a su precio normal
 export const PROMO_WITH_PITCH_USD = PROMO_PRICE_USD + PITCH_EXTRA_USD;
-export const PROMO_ENDS_AT = new Date('2027-01-01T00:00:00-05:00'); // hasta el jueves 31 de diciembre, hora de Lima
+export const PROMO_ENDS_AT = null; // permanente. Para ponerle cierre: new Date('2027-01-31T00:00:00-05:00'), y el mismo FIN en plugins/promo-2x1/temporada.js
 export const PROMO_MIX = {
     win: 'https://drive.google.com/file/d/1FXEF4CsSlClVKTZ8lzfq7027-4Pa-Jh1/view?usp=sharing',   // OFFSZN_EASY_MIX_V3_Setup.rar
     mac: 'https://drive.google.com/file/d/1Wd_NgGsuc_FG6kjQOTjnF0qIodnK-iO4/view?usp=sharing'    // OFFSZN_EASY_MIX_V3_Mac_v3.0.0.rar
@@ -22,7 +22,7 @@ const REFERENCE = 'promo_2x1_bundle';
 const REFERENCE_PITCH = 'promo_2x1_bundle_pitch';
 const DESCRIPTION = 'Promo 2x1 (Easy Mix + Easy Master VST) — Lifetime Licenses';
 
-export const promoIsOver = (now = Date.now()) => Number(now) >= PROMO_ENDS_AT.getTime();
+export const promoIsOver = (now = Date.now()) => Boolean(PROMO_ENDS_AT) && Number(now) >= PROMO_ENDS_AT.getTime();
 export const isPromoText = (t) => /promo\s*2\s*x\s*1/i.test(String(t || ''));
 export const isPromoRequest = (b = {}) => Boolean(b.isPromo2x1 || b.is_promo_2x1 || String(b.directProductId) === 'promo-2x1' || String(b.pluginName || '').toLowerCase().includes('2x1'));
 

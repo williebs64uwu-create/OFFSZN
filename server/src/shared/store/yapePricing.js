@@ -44,7 +44,7 @@ export const pricesForProduct = (productId, { isPromo2x1 = false, widgetIds = []
 
 // Devuelve { ok: true, usd, pen } con el precio que se debe cobrar, o { ok: false, error } si el producto o el precio no son válidos.
 export function resolveYapePrice({ productId, isPromo2x1 = false, customPrice, widgetIds = [], rate = rateFromEnv() }) {
-    if (isPromo2x1 && promoIsOver()) return { ok: false, error: 'El 2x1 terminó el 31 de diciembre.' };
+    if (isPromo2x1 && promoIsOver()) return { ok: false, error: 'El 2x1 ya terminó.' };
     const allowed = pricesForProduct(productId, { isPromo2x1, widgetIds });
     if (!allowed) return { ok: false, error: 'Este producto no está disponible para pagar con Yape.' };
     const usd = Number(customPrice);
