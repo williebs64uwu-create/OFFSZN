@@ -85,18 +85,21 @@ const END = Date.parse(EQ_SALE.until), realNow = Date.now;
 const at = (ms) => { Date.now = () => ms; };
 beforeEach(() => { at(END + 7 * 86400000); reset(); pp = {}; mails.length = 0; ledger.length = 0; capi.length = 0; });
 
-test('PayPal: cobra 27, da UNA clave EQ-FULL, UN correo con los dos instaladores, y la venta queda anotada', async () => {
+test('PayPal: cobra 27, da las TRES claves, UN correo con todos los instaladores, y la venta queda anotada', async () => {
     const r = await buy(eq);
     assert.equal(r.charged, '27.00');
     assert.match(r.unit.description, /EASY EQ/);
     assert.deepEqual(r.unit.payee, { merchant_id: 'MXV5F6X8JXG4S' });
     assert.match(r.payload.generatedLicenseKey, /^EQ-FULL-[0-9A-F]{8}-[0-9A-F]{8}$/);
-    assert.equal(db.plugin_licenses.length, 1);
+    assert.deepEqual(db.plugin_licenses.map((l) => l.plugin_name), ['EASY EQ', 'Easy Master', 'Easy Pitch']);
+    assert.ok(db.plugin_licenses.every((l) => l.max_devices === 2 && l.expires_at === null));
+    assert.deepEqual(r.payload.bundle.map((b) => b.key), db.plugin_licenses.map((l) => l.serial_key));
+    assert.ok(r.payload.bundle.every((b) => b.win && b.mac));
     assert.deepEqual([db.plugin_licenses[0].plugin_name, db.plugin_licenses[0].max_devices, db.plugin_licenses[0].expires_at], ['EASY EQ', 2, null]);
     assert.equal(toBuyer().length, 1);
     const m = toBuyer()[0];
-    assert.equal(m.subject, '🔑 Tu licencia EASY EQ de por vida + instaladores');
-    for (const x of [r.payload.generatedLicenseKey, EQ_WIN_URL, EQ_MAC_URL]) assert.ok(m.html.includes(x), x);
+    assert.equal(m.subject, '🔑 Tu EASY EQ de por vida + Easy Master y Easy Pitch');
+    for (const x of [EQ_WIN_URL, EQ_MAC_URL, ...r.payload.bundle.flatMap((b) => [b.key, b.win, b.mac])]) assert.ok(m.html.includes(x), x);
     assert.ok(!/undefined|null/.test(m.html));
     assert.deepEqual([ledger.length, ledger[0].product, ledger[0].productId], [1, 'EASY EQ', 5006]);
     assert.equal(db.orders.length, 1);
@@ -134,10 +137,24 @@ test('trampa: pagar un plugin barato y pedir la clave de EASY EQ o STAR CHAIN no
     assert.equal((await buy(eq, { directProductId: 5003 })).payload.generatedLicenseKey, null);
 });
 
-test('STAR CHAIN sigue igual: 49 dólares y su clave STAR-FULL', async () => {
+test('si falla un bono, EASY EQ y el otro bono igual se entregan y el correo dice cuál falta', async () => {
+    const { issueDirectBonuses, directById, directBundle } = await import('../src/shared/config/directPlugins.js');
+    const p = directById(5006); let tries = 0;
+    const b = await issueDirectBonuses(p, async ({ pluginName }) => { if (pluginName === 'Easy Master') { tries++; throw new Error('base caída'); } return { serialKey: 'PITCH-X' }; }, { email: 'a@b.com' });
+    assert.deepEqual([tries, b[0].key, b[1].key], [2, null, 'PITCH-X']);
+    assert.equal(directBundle(p, 'EQ-X', b).length, 3);
+    const { html } = p.email({ serialKey: 'EQ-X', bonuses: b });
+    assert.ok(html.includes('EQ-X') && html.includes('PITCH-X') && /Esta clave no salió sola/.test(html));
+    assert.ok(!/garant/i.test(html));
+});
+
+test('STAR CHAIN y EASY DRAW siguen sin bonos: 49 dólares y su clave STAR-FULL', async () => {
     const r = await buy({ directProductId: 5003, pluginName: 'STAR CHAIN', customPrice: 49, guestEmail: 'cliente@correo.com' });
     assert.equal(r.charged, '49.00');
     assert.match(r.payload.generatedLicenseKey, /^STAR-FULL-/);
+    const d = await buy({ directProductId: 5005, pluginName: 'EASY DRAW', guestEmail: 'cliente@correo.com' });
+    assert.match(d.payload.generatedLicenseKey, /^DRAW-FULL-/);
+    assert.deepEqual([r.payload.bundle, d.payload.bundle, db.plugin_licenses.length], [undefined, undefined, 2]);
 });
 
 test('aviso de PayPal: "aprobado" sin cobrar no da clave; si ya se entregó, no la repite; si solo llegó el aviso, entrega una', async () => {
@@ -147,17 +164,17 @@ test('aviso de PayPal: "aprobado" sin cobrar no da clave; si ya se entregó, no 
     assert.equal((db.plugin_licenses || []).length, 0);
     await call(capturePayPalOrder, { ...eq, orderID: c.payload.id });
     await hook(c.payload.id);
-    assert.equal(db.plugin_licenses.length, 1);
-    // aviso y captura a la vez: una sola clave
+    assert.equal(db.plugin_licenses.length, 3);
+    // aviso y captura a la vez: un solo juego de claves
     const c1 = await call(createPayPalOrder, eq);
     pp[c1.payload.id].status = 'COMPLETED';
     await Promise.all([hook(c1.payload.id), call(capturePayPalOrder, { ...eq, orderID: c1.payload.id })]);
-    assert.equal(db.plugin_licenses.length, 2);
+    assert.equal(db.plugin_licenses.length, 6);
     const c2 = await call(createPayPalOrder, eq);
     pp[c2.payload.id].status = 'COMPLETED';
     await hook(c2.payload.id);
     await new Promise((ok) => setTimeout(ok, 40));
-    assert.equal(db.plugin_licenses.length, 3);
+    assert.equal(db.plugin_licenses.length, 9);
     assert.match(mails.at(-1).subject, /EASY EQ de por vida/);
 });
 
@@ -169,6 +186,8 @@ test('Yape: muestra y cobra los mismos soles, entrega clave EQ, los dos instalad
     const r = await pay();
     assert.equal(mpBody.transaction_amount, 89);
     assert.match(r.payload.serialKey, /^EQ-FULL-/);
+    assert.deepEqual(r.payload.bundle.map((b) => b.name), ['EASY EQ', 'Easy Master', 'Easy Pitch']);
+    assert.ok(r.payload.bundle.every((b) => toBuyer()[0].html.includes(b.key)));
     assert.deepEqual([r.payload.downloads.win, r.payload.downloads.mac], [EQ_WIN_URL, EQ_MAC_URL]);
     assert.equal(toBuyer().length, 1);
     assert.ok(toBuyer()[0].html.includes(r.payload.serialKey));

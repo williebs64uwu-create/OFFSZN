@@ -22,15 +22,16 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@400;500;600;700&family=Public+Sans:wght@800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--mut:#55534a;--soft:#f4f4f2;--line:#e4e3de;--y:#d9c5ff;--y2:#eee6ff;--dark:#111111;--dink:#f5f5f2;--dmut:#a7a69f}
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--mut:#55534a;--soft:#f4f4f2;--line:#e4e3de;--y:#d9c5ff;--y2:#eee6ff;--dark:#111111;--dink:#f5f5f2;--dmut:#a7a69f;--cta:#b50356;--cta2:#95024a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:850;line-height:1.05;margin:0}
-h1{font-size:clamp(36px,6vw,72px);letter-spacing:-.02em}
-h2{font-size:clamp(28px,4vw,48px);letter-spacing:-.01em}
+h1,h2,h3{font-family:'Public Sans',Inter,sans-serif;font-weight:900;line-height:1.05;margin:0}
+h1{font-size:clamp(42px,5.9vw,92px);line-height:.96;letter-spacing:-.03em}
+@media(min-width:861px){h1{max-width:6.7em}}
+h2{font-size:clamp(30px,4.1vw,52px);letter-spacing:-.025em}
 h3{font-size:19px;font-weight:800}
 p{margin:0}
 a{color:inherit}
@@ -38,11 +39,13 @@ img,video{max-width:100%;display:block}
 button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .band{padding-block:clamp(44px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1180px;margin:0 auto}
+.wrap{max-width:clamp(1180px,83vw,1400px);margin:0 auto}
 .mut{color:var(--mut)}
 .small{font-size:13px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap}
 .btn.y{background:var(--y);color:var(--ink)}
+.btn.buy{background:var(--cta);color:#fff;transition:background-color .16s ease}
+@media(hover:hover){.btn.buy:hover{background:var(--cta2)}}
 .btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .btn:active{transform:scale(.98)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -74,20 +77,16 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 @media(max-width:350px){nav .wrap{gap:8px}nav .logo{font-size:14px}nav .btn{padding:0 11px;font-size:14px}}
 
 /* hero */
-.hero{background:linear-gradient(180deg,var(--y2) 0,var(--bg) 78%)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#eee8fb 0,#f5f1fd 45%,#faf8fe 82%,var(--bg) 100%)}
+.ondas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:clamp(28px,5vw,80px);align-items:center}
 .hero .copy{max-width:860px}
-.hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mut);margin-top:18px;max-width:33em}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);color:#2b2933;margin-top:20px;max-width:33em}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero .chips{margin-top:22px}
 /* en laptops bajas el botón de compra y el video entran sin bajar */
-@media(min-width:861px){.hero{padding-top:clamp(36px,7vh,96px)}.win{width:min(480px,100%,calc((100vh - 250px)*.8))}}
+@media(min-width:861px){.hero{padding-top:clamp(36px,7vh,96px)}.win{width:min(604px,100%,calc((100vh - 230px)*.9))}}
 .demo{display:grid;justify-items:center;gap:20px;min-width:0}
-.snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.12);font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1)}
-.snd:active{transform:scale(.97)}
-.snd:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.snd svg{width:17px;height:17px}
-.snd .no{display:none}.snd[aria-pressed=true] .si{display:none}.snd[aria-pressed=true] .no{display:block}
 @media(max-width:860px){
   .hero .wrap{grid-template-columns:minmax(0,1fr)}
   .hero .ctas .btn{flex:1 1 220px}
@@ -101,14 +100,14 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 .col li{display:flex;gap:12px;align-items:baseline;font-weight:600}
 .col li span{flex:none;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:800;border:2px solid currentColor}
 .col.now li span{background:var(--y);color:var(--ink);border-color:var(--y)}
-.col .big{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:900;font-size:clamp(40px,5vw,60px);line-height:1;margin-top:20px;color:var(--y)}
+.col .big{font-family:'Public Sans',sans-serif;letter-spacing:-.03em;font-weight:900;font-size:clamp(40px,5vw,60px);line-height:1;margin-top:20px;color:var(--y)}
 @media(max-width:720px){.vs{grid-template-columns:minmax(0,1fr)}}
 
 /* efectos */
 .fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:28px}
 .fx{border-radius:18px;padding:16px 18px;background:var(--soft);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
 .fx i{grid-row:span 2;width:14px;height:44px;border-radius:6px;display:block;margin-top:2px}
-.fx h3{font-stretch:118%;letter-spacing:.03em;font-size:18px}
+.fx h3{letter-spacing:0;font-size:18px}
 .fx p{font-size:15px;color:var(--mut)}
 @media(max-width:520px){.fxgrid{grid-template-columns:minmax(0,1fr)}}
 
@@ -131,14 +130,14 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 /* cómo te llega */
 .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .flow div{border-top:4px solid var(--y);padding-top:16px}
-.flow b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-size:22px;font-weight:850;margin-bottom:6px}
+.flow b{display:block;font-family:'Public Sans',sans-serif;font-size:22px;font-weight:900;margin-bottom:6px}
 @media(max-width:720px){.flow{grid-template-columns:minmax(0,1fr)}}
 
 /* precio */
 .priceband{background:var(--soft)}
 .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 .pcard{border-radius:28px;padding:clamp(22px,3vw,36px);background:#fff;border:2px solid var(--ink);box-shadow:10px 10px 0 var(--y)}
-.pcard .amt{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:900;font-size:clamp(56px,8vw,92px);line-height:1;margin:12px 0 4px}
+.pcard .amt{font-family:'Public Sans',sans-serif;letter-spacing:-.04em;font-weight:900;font-size:clamp(56px,8vw,92px);line-height:1;margin:12px 0 4px}
 .pcard .was{font-size:.42em;color:var(--mut);font-weight:700;margin-right:12px;vertical-align:.55em;text-decoration-thickness:3px}
 .pcard ul{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}
 .pcard li{display:flex;gap:10px;align-items:baseline}
@@ -177,9 +176,31 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
 #hace .fxgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.daws{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){#hace .fxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.daws{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){#hace .fxgrid{grid-template-columns:minmax(0,1fr)}}
-/* ventana del plugin en el inicio */
-.win{justify-self:center;width:min(480px,100%);aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#000;box-shadow:0 0 0 8px var(--ink),0 28px 70px rgba(40,20,80,.28)}
-.win video{width:100%;height:100%;object-fit:cover;cursor:pointer}
+/* tarjeta del plugin en el inicio: va de Original a Con EASY EQ con la pantalla real */
+.win{justify-self:center;width:min(480px,100%);container-type:inline-size;border-radius:clamp(28px,2.75vw,44px);padding:2px;background:linear-gradient(135deg,#4a4258 0,#2c2736 34%,#3a3049 62%,#b48af5 92%,#7f5cc0 100%);box-shadow:0 0 0 5px rgba(34,29,44,.9),0 34px 70px -14px rgba(74,40,140,.5)}
+.win .cara{aspect-ratio:604/674;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5.6cqw 7cqw 7cqw;border-radius:inherit;color:#fff;text-align:center;background:radial-gradient(60% 46% at 100% 100%,rgba(140,92,222,.62) 0,rgba(90,58,150,.22) 42%,transparent 72%),#0a090d}
+.win .tit{font-family:Archivo,sans-serif;font-weight:850;font-size:10cqw;line-height:1;letter-spacing:-.01em}.win .tit span{font-weight:300}
+.win .sub{font-weight:600;font-size:4.2cqw;line-height:1.2;margin-top:2cqw}
+.pant{position:relative;width:100%;aspect-ratio:1280/794;border-radius:2.6cqw;background:#050409;box-shadow:0 0 0 2px #b89bf2,0 0 7cqw rgba(150,104,240,.55)}
+.pant video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:opacity .3s ease}
+.pant .v0{opacity:0}.win[data-v=seco] .pant .v0{opacity:1}
+.nota{position:absolute;left:var(--x);top:var(--y0);transform:translateX(-50%);white-space:nowrap;border-radius:2cqw;padding:1.5cqw 2.3cqw;font-weight:700;font-size:3.4cqw;line-height:1.1;color:#111;background:var(--c);transition:opacity .25s ease,transform .3s cubic-bezier(.23,1,.32,1);transition-delay:var(--d)}
+.nota::before{content:"";position:absolute;left:var(--px);top:100%;width:2px;height:var(--h);margin-left:-1px;background:var(--c)}
+.nota::after{content:"";position:absolute;left:var(--px);top:calc(100% + var(--h) - .3cqw);width:3.2cqw;height:3.2cqw;box-sizing:border-box;transform:translate(-50%,0);border:.55cqw solid var(--c);border-radius:50%}
+.win[data-v=seco] .nota{opacity:0;transform:translate(-50%,1.6cqw);transition-delay:0s}
+.win .est{border-radius:2.6cqw;padding:2.2cqw 5cqw;font-weight:800;font-size:4.9cqw;line-height:1.1;background:#d3bffc;color:#111;transition:background-color .25s ease,color .25s ease}
+.win[data-v=seco] .est{background:#35323d;color:#fff}
+.win .daw{font-weight:800;font-size:4.4cqw;line-height:1.25}.win .daw small{display:block;font-weight:500;font-size:3.7cqw;color:#b79bf0}
+@media(max-width:860px){.ondas{opacity:.7}}
+
+/* bonos */
+.bonos{background:var(--y2)}
+.bonos .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.bono{background:#fff;border-radius:24px;padding:clamp(16px,2vw,24px);display:grid;gap:18px;align-content:start}
+.bono img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#111}
+.bono .n{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.bono h3{font-size:24px}.bono .p{font-weight:800;font-size:18px;color:var(--cta);white-space:nowrap}.bono s{color:var(--mut);font-weight:600;margin-right:8px}
+@media(max-width:720px){.bonos .g{grid-template-columns:minmax(0,1fr)}}
 
 /* antes y después con la misma voz */
 .ab{background:var(--dark);color:var(--dink)}
@@ -231,6 +252,8 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
 </nav>
 
 <header class="band hero" id="top">
+  <svg class="ondas" viewBox="0 0 1674 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="o1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb8f6" stop-opacity="0"/><stop offset=".55" stop-color="#cdb8f6" stop-opacity=".5"/><stop offset="1" stop-color="#c3abf4" stop-opacity=".75"/></linearGradient><linearGradient id="o2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="ob"><feGaussianBlur stdDeviation="1.2"/></filter><mask id="om"><rect width="1674" height="800" fill="url(#o2)"/></mask></defs>
+    <g mask="url(#om)"><path d="M520 470C690 400 770 190 950 120S1330 420 1480 450 1600 300 1700 150V800H520Z" fill="url(#o1)" opacity=".5"/><path d="M600 470C740 410 830 268 980 258S1330 600 1480 560 1610 400 1700 330V800H600Z" fill="url(#o1)"/><g fill="none" stroke="#fff" filter="url(#ob)"><path d="M520 470C690 400 770 190 950 120S1330 420 1480 450 1600 300 1700 150" stroke-opacity=".6" stroke-width="3"/><path d="M600 470C740 410 830 268 980 258S1330 600 1480 560 1610 400 1700 330" stroke-opacity=".75" stroke-width="3"/></g></g></svg>
   <div class="wrap">
     <div class="copy">
       <div class="chips"><span class="chip y">Nuevo</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>VST3</span><span class="chip ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4.5 4.5L19 7"/></svg>AU</span></div>
@@ -242,12 +265,15 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
       </div>
     </div>
     <div class="demo">
-      <div class="win"><video id="hv" src="/plugins/easy-eq/hero.mp4" poster="/plugins/easy-eq/hero.jpg" muted loop playsinline autoplay preload="metadata" aria-label="La voz original, un toque en Auto y la curva que pone EASY EQ"></video></div>
-      <button type="button" class="snd" id="snd" aria-pressed="false">
-        <svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
-        <svg class="no" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-        <span>Activar sonido</span>
-      </button>
+      <div class="win" id="win" data-v="eq"><div class="cara">
+        <div><div class="tit">EASY <span>EQ</span></div><div class="sub">Un toque y tu voz queda lista</div></div>
+        <div class="pant" role="img" aria-label="EASY EQ con la curva puesta sobre una voz: graves fuera, menos nasal y más aire">
+          <video class="v1" id="h1v" src="/plugins/easy-eq/curva.mp4" poster="/plugins/easy-eq/curva.jpg?v=2" muted loop playsinline autoplay preload="metadata"></video><video class="v0" id="h0v" src="/plugins/easy-eq/original.mp4" poster="/plugins/easy-eq/original.jpg?v=2" muted loop playsinline preload="none"></video>
+          <span class="nota" style="--c:#ff9ccb;--x:18%;--y0:27%;--px:81.5%;--h:4.75cqw;--d:.12s">Graves fuera</span><span class="nota" style="--c:#ff9ccb;--x:54.8%;--y0:22%;--px:49.5%;--h:4.1cqw;--d:.24s">Menos nasal</span><span class="nota" style="--c:#6cc4ff;--x:85%;--y0:11%;--px:86%;--h:2.9cqw;--d:.36s">Más aire</span>
+        </div>
+        <div class="est" id="est">Con EASY EQ</div>
+        <div class="daw">Funciona en tu DAW<small>Windows y Mac</small></div>
+      </div></div>
     </div>
   </div>
 </header>
@@ -326,8 +352,19 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
     <h2>Pagas y lo instalas al momento</h2>
     <div class="flow">
       <div><b>Pagas</b><p class="mut">Con PayPal, tarjeta, Yape, Mercado Pago o Binance.</p></div>
-      <div><b>Recibes tu clave</b><p class="mut">Con PayPal, tarjeta y Yape la ves en pantalla y te llega al correo con los instaladores para Windows y Mac.</p></div>
+      <div><b>Recibes tus 3 claves</b><p class="mut">Con PayPal, tarjeta y Yape las ves en pantalla y te llegan al correo con los instaladores para Windows y Mac.</p></div>
       <div><b>Tocas Auto</b><p class="mut">Abres tu DAW, pones EASY EQ en tu voz, pegas la clave y listo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band bonos" id="bonos">
+  <div class="wrap">
+    <h2>Con EASY EQ te llevas 2 plugins gratis</h2>
+    <p class="mut" style="margin-top:12px;max-width:36em">Cada uno con su propia clave de por vida, en la misma compra.</p>
+    <div class="g">
+      <div class="bono"><img src="/plugins/easy-eq/bono-master.webp" alt="Ventana de Easy Master" loading="lazy"><div><div class="n"><h3>Easy Master</h3><span class="p"><s>$17</s>Gratis</span></div><p class="mut" style="margin-top:6px">Va en el canal master de tu tema y le da volumen, brillo y pegada.</p></div></div>
+      <div class="bono"><img src="/plugins/easy-eq/bono-pitch.webp" alt="Ventana de Easy Pitch con su teclado de notas" loading="lazy"><div><div class="n"><h3>Easy Pitch</h3><span class="p"><s>$5</s>Gratis</span></div><p class="mut" style="margin-top:6px">Afina tu voz en tiempo real mientras grabas.</p></div></div>
     </div>
   </div>
 </section>
@@ -344,6 +381,7 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
       <p class="mut small" id="amtnote">USD, pago único</p>
       <ul>
         <li>EASY EQ con sus 7 movimientos y 3 efectos</li>
+        <li><span><b>Gratis:</b> Easy Master y Easy Pitch, cada uno con su clave</span></li>
         <li>Funciona en 2 computadoras</li>
         <li>Windows (VST3) y Mac (VST3 y AU)</li>
         <li>Clave e instaladores por correo</li>
@@ -371,7 +409,8 @@ nav{padding-inline:max(5vw,16px)}nav .wrap{padding-inline:0}
       <details><summary>¿Le pone reverb a mi voz aunque no quiera?</summary><p>Auto agrega un poco de Reverb, Delay y Doble. Si la quieres seca, baja esas perillas a cero.</p></details>
       <details><summary>¿Mete retraso?</summary><p>No. El sonido sale sin latencia agregada.</p></details>
       <details><summary>¿Sirve para otra cosa que no sea voz?</summary><p>Está pensado para voces: cantar, rapear, hablar. En una guitarra o un beat entero la curva no va a tener sentido.</p></details>
-      <details><summary>¿En cuántas computadoras lo uso?</summary><p>En 2. La clave no vence.</p></details>
+      <details><summary>¿En cuántas computadoras lo uso?</summary><p>En 2. La clave no vence. Las de Easy Master y Easy Pitch funcionan igual.</p></details>
+      <details><summary>¿Y si ya tengo Easy Master o Easy Pitch?</summary><p>Tu compra igual trae claves nuevas, que funcionan en otras 2 computadoras.</p></details>
       <details><summary>Al instalarlo me sale un aviso, ¿es normal?</summary><p>Sí, sale porque EASY EQ es nuevo. En Windows toca "Más información" y "Ejecutar de todas formas". En Mac entra a Ajustes del Sistema, Privacidad y seguridad, y toca "Abrir de todos modos".</p></details>
       <details><summary>¿Y si no me aparece en mi DAW?</summary><p>Reinicia tu computadora y vuelve a escanear los plugins. Si sigue sin salir, escríbenos por WhatsApp y te ayudamos a instalarlo.</p></details>
     </div>
@@ -418,16 +457,11 @@ const bb=$('buybar');
 new IntersectionObserver(es=>es.forEach(e=>bb.classList.toggle('on',!e.isIntersecting))).observe(document.querySelector('.hero .ctas'));
 new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)bb.classList.remove('on')}),{threshold:.3}).observe($('precio'));
 
-/* video de arriba: arranca en silencio (los navegadores no dejan otra cosa) y suena al tocar */
-const hv=$('hv'), snd=$('snd');
-function heroSound(on){
-  if(on===!hv.muted) return;
-  hv.muted=!on; snd.setAttribute('aria-pressed',on); snd.querySelector('span').textContent=on?'Silenciar':'Activar sonido';
-  if(on){ play(false); hv.currentTime=0; hv.play().catch(()=>heroSound(false)); }
-}
-snd.addEventListener('click',()=>heroSound(hv.muted));
-hv.addEventListener('click',()=>heroSound(hv.muted));
-new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)heroSound(false)})).observe(hv);
+/* tarjeta de arriba: la voz original 3 segundos y luego la curva con lo que cambió. Sin movimiento si el equipo lo pide. */
+const win=$('win'), v0=$('h0v'), v1=$('h1v'); let ciclo;
+const estado=eq=>{ win.dataset.v=eq?'eq':'seco'; $('est').textContent=eq?'Con EASY EQ':'Original'; const v=eq?v1:v0; v.currentTime=0; v.play().catch(()=>{}); ciclo=setTimeout(()=>estado(!eq),eq?6500:3000); };
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){ v1.removeAttribute('autoplay'); v1.pause(); }
+else new IntersectionObserver(es=>es.forEach(e=>{ clearTimeout(ciclo); if(e.isIntersecting) ciclo=setTimeout(()=>estado(false),win.dataset.v==='eq'?5000:0); else { v0.pause(); v1.pause(); } })).observe(win);
 
 /* antes y después: las dos pistas suenan a la vez y solo se cambia el volumen, así el salto cae en la misma palabra */
 let ac, gA, gB, bufs, src, t0=0, at=0, on=false, want='eq', loading;
@@ -440,7 +474,7 @@ function gains(fast){ if(!ac)return; const n=ac.currentTime; [[gA,want==='seco']
 function ui(){ $('escucha').dataset.v=want; $('bA').setAttribute('aria-pressed',want==='seco'); $('bB').setAttribute('aria-pressed',want==='eq'); $('pl').setAttribute('aria-pressed',on); $('pl').setAttribute('aria-label',on?'Pausar':'Reproducir'); }
 async function play(go){
   if(!go){ if(on){at=pos();on=false;src.forEach(s=>s.stop());vids.forEach(v=>v.pause())} ui(); return; }
-  if(on) return; heroSound(false);
+  if(on) return;
   try{ await load(); await ac.resume(); }catch(e){ $('pl').querySelector('.bar').outerHTML='<span class="bar" style="height:auto;background:none">No cargó el audio. Recarga la página.</span>'; return; }
   if(on) return;
   gains(true); src=bufs.map((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=len();s.connect(i?gB:gA);return s}); const n=ac.currentTime+.03; src.forEach(s=>s.start(n,at)); t0=n-at; on=true; vids.forEach(v=>v.play().catch(()=>{})); ui(); draw();
@@ -451,7 +485,7 @@ function draw(){ if(!on)return; const p=Math.max(0,pos()); vids.forEach(v=>{cons
 $('pl').addEventListener('click',()=>play(!on));
 for(const [b,v] of [['bA','seco'],['bB','eq']]) $(b).addEventListener('click',()=>{want=v;gains();ui();play(true)});
 new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&on)play(false)})).observe($('escucha'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){play(false);heroSound(false)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
 }
 </script>
 </body>

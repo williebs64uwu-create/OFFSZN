@@ -11,7 +11,7 @@
 import { supabase } from '../../database/connection.js';
 import { generatePluginLicense } from './PluginLicensingController.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
-import { DIRECT_PLUGINS, directById } from '../../../shared/config/directPlugins.js';
+import { DIRECT_PLUGINS, directById, issueDirectBonuses, directBundle } from '../../../shared/config/directPlugins.js';
 import { PROMO_MIX, PROMO_MASTER, PROMO_PITCH, wantsPitch, promoLabel, promoOrderItems, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 import { PLUGINS } from '../../../shared/config/pluginRegistry.js';
 import { sendOffsznEmail } from '../../../shared/utils/mailer.js';
@@ -330,6 +330,7 @@ export const chargeYape = async (req, res) => {
         let serialKey = null;
         let bonusSerialKey = null;
         let extraSerialKey = null;
+        let bundle = null; // plugin con bonos (EASY EQ)
 
         if (prodInfo && isInstallment) {
             // Cuota 1 por Yape: clave temporal STAR-SUB de ~1 mes (igual que la cuota 1 de PayPal). La cuota 2 y 3 se cobran aparte.
@@ -362,7 +363,9 @@ export const chargeYape = async (req, res) => {
                 // Compra directa (EASY DRAW, EASY EQ): un solo correo con la clave y los dos instaladores. Si falla, la clave igual sale en pantalla.
                 const direct = directById(strProdId);
                 if (serialKey && direct) {
-                    await sendOffsznEmail({ to: email, ...direct.email({ serialKey }), fromName: 'OFFSZN' })
+                    const bonuses = await issueDirectBonuses(direct, generatePluginLicense, { email });
+                    bundle = directBundle(direct, serialKey, bonuses);
+                    await sendOffsznEmail({ to: email, ...direct.email({ serialKey, bonuses }), fromName: 'OFFSZN' })
                         .catch((e) => console.error(`[YapeCharge] Correo de ${direct.name} no enviado:`, e.message));
                 }
                 console.log(`[YapeCharge] Generated Lifetime License for ${primaryPluginToGen}: ${serialKey}`);
@@ -517,6 +520,7 @@ export const chargeYape = async (req, res) => {
             installment: isInstallment,
             amountPEN: amountPEN,
             serialKey: serialKey,
+            ...(bundle ? { bundle } : {}),
             bonusSerialKey: bonusSerialKey,
             extraSerialKey: extraSerialKey,
             downloads: isPromo2x1 ? { ...PROMO_MIX, masterWin: PROMO_MASTER.win, masterMac: PROMO_MASTER.mac, ...(withPitch ? { pitchWin: PROMO_PITCH.win, pitchMac: PROMO_PITCH.mac } : {}) } : (prodInfo ? prodInfo.downloads : null)

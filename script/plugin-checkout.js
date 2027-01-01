@@ -332,7 +332,10 @@ class PluginDirectCheckout {
                         // Display the premium success modal with the generated key(s)!
                         const key = result.generatedLicenseKey || result.serialKey || ''; // sin clave NO se inventa una: el modal lo avisa
                         this.sentTo = window.BUYER_EMAIL || (result.payer && result.payer.email_address) || '';
-                        this.showSuccessModal(key);
+                        if (result.bundle && window.OFFSZN_BUNDLE) { // compra con bonos (EASY EQ): una tarjeta por plugin
+                            this.hideProcessingState();
+                            window.OFFSZN_BUNDLE.open(result.bundle);
+                        } else this.showSuccessModal(key);
                     } else {
                         this.hideProcessingState();
                         alert('El pago no pudo completarse. Por favor reintenta.');

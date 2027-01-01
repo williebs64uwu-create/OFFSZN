@@ -1031,7 +1031,9 @@
 
             const isPromo2x1 = Boolean(data.isPromo2x1 || data.bonusSerialKey || window.IS_PROMO_2X1);
 
-            if (isPromo2x1 && (data.bonusSerialKey || data.serialKey)) {
+            if (data.bundle && window.OFFSZN_BUNDLE) {
+                window.OFFSZN_BUNDLE.fill(successView, data.bundle); // compra con bonos (EASY EQ): una tarjeta por plugin
+            } else if (isPromo2x1 && (data.bonusSerialKey || data.serialKey)) {
                 const FALTA = 'Escríbele a Willie por WhatsApp y te la manda';
                 const mixKey = data.serialKey || FALTA;
                 const masterKey = data.bonusSerialKey || FALTA;

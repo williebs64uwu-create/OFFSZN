@@ -3,7 +3,7 @@ import paypalClient from '../paypalClient.js';
 import { handleStarWebhook } from '../../services/starSubscriptionService.js';
 import { handleWebhook as handleBeatPostWebhook } from '../../services/beatpostService.js';
 import { STAR_WIN_URL, STAR_MAC_URL } from '../../../shared/config/starDelivery.js';
-import { directById, directByItem, directByText, directByName, directProductIdOf } from '../../../shared/config/directPlugins.js';
+import { directById, directByItem, directByText, directByName, directProductIdOf, issueDirectBonuses, directBundle } from '../../../shared/config/directPlugins.js';
 import { createPromo2x1Order, capturePromo2x1Order } from './Promo2x1CheckoutController.js';
 import { isPromoRequest, isPromoOrder, orderHasPitch, promoLabel, promoOrderItems, isPromoText, issuePromoKeys, promoDeliveryEmail } from '../../../shared/config/promo2x1Delivery.js';
 import { recordPayPalCaptures, recordIncome, productLabel } from '../../services/financeService.js';
@@ -270,10 +270,10 @@ async function paidOrderIsFor(orderID, productName) {
 
 // Correo de entrega de un plugin de compra directa (EASY DRAW, EASY EQ). Nunca rompe el cobro: la clave ya está creada y también sale en pantalla.
 // lang: idioma de la página donde se pagó. Solo 'en' cambia algo (y solo si el plugin tiene su correo en inglés); lo demás sale en español.
-async function sendDirectDelivery(plugin, to, serialKey, lang) {
+async function sendDirectDelivery(plugin, to, serialKey, lang, bonuses = []) {
     if (!to) return;
     try {
-        await sendOffsznEmail({ to, ...plugin.email({ serialKey, lang: lang === 'en' ? 'en' : 'es' }), fromName: 'OFFSZN' });
+        await sendOffsznEmail({ to, ...plugin.email({ serialKey, lang: lang === 'en' ? 'en' : 'es', bonuses }), fromName: 'OFFSZN' });
     } catch (e) {
         console.error(`[${plugin.name}] No se pudo enviar el correo de entrega:`, e.message);
     }
@@ -1315,6 +1315,7 @@ export const capturePayPalOrder = async (req, res) => {
             // --- GENERAR LICENCIA DEL PLUGIN SI SE COMPRÓ EASY MIX / EASY MASTER / INKA KOLA ---
             let generatedLicenseKey = null;
             let keysGenerated = [];
+            let bundle = null; // plugin con bonos (EASY EQ): todas las claves para la pantalla de compra lista
 
             for (const item of cartItems) {
                 const prodName = item.product?.name || '';
@@ -1366,7 +1367,11 @@ export const capturePayPalOrder = async (req, res) => {
                         if (licResult && licResult.serialKey) {
                             keysGenerated.push({ plugin: pluginName, key: licResult.serialKey, isBonus: false });
                             // Compra directa: un solo correo (clave + instaladores), enviado ANTES de responder para que Vercel no lo corte.
-                            if (direct) await sendDirectDelivery(direct, payerEmail, licResult.serialKey, req.body.lang);
+                            if (direct) {
+                                const bonuses = await issueDirectBonuses(direct, generatePluginLicense, { email: payerEmail, userId });
+                                bundle = directBundle(direct, licResult.serialKey, bonuses);
+                                await sendDirectDelivery(direct, payerEmail, licResult.serialKey, req.body.lang, bonuses);
+                            }
                         }
 
                         // --- 2x1 PROMO: ÚNICAMENTE si es compra explícita de Promo 2x1 ---
@@ -1850,7 +1855,8 @@ export const capturePayPalOrder = async (req, res) => {
             return res.status(200).json({
                 ...response.result,
                 supabaseOrder: order,
-                generatedLicenseKey: generatedLicenseKey
+                generatedLicenseKey: generatedLicenseKey,
+                ...(bundle ? { bundle } : {})
             });
         }
 
@@ -2722,7 +2728,7 @@ export const handlePayPalWebhook = async (req, res) => {
                 pluginName: pluginToGenerate,
                 notify: !direct
             });
-            if (direct) await sendDirectDelivery(direct, payerEmail, result.serialKey);
+            if (direct) await sendDirectDelivery(direct, payerEmail, result.serialKey, undefined, await issueDirectBonuses(direct, generatePluginLicense, { email: payerEmail, userId: matchedUserId }));
 
             console.log(`[PayPalWebhook] Successfully processed! Generated license ${result.serialKey} for ${payerEmail}`);
         } else {
