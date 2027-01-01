@@ -79,6 +79,28 @@
   .fiesta .f2 { width: 9px; height: 9px; border-radius: 50%; }
   .fiesta .p { background: #f5389f; } .fiesta .y { background: #ffd400; } .fiesta .k { background: #17191d; }
   @keyframes papel { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(0) scale(.3); } }
+  /* Cuando el regalo termina: el 2x1 primero y EASY DRAW después */
+  .is-over .brand { display: none; }
+  main.is-over { width: min(640px, 100% - 48px); }
+  .over { text-align: center; }
+  .fin { font-size: 17px; color: var(--ink2); }
+  .over h1 { margin-top: 18px; font-size: 52px; }
+  .duo { display: block; margin: 14px -24px 0; }
+  .duo img { display: block; width: 100%; height: auto; }
+  .over .price { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 20px; }
+  .over .price b { font-size: 52px; line-height: 1; letter-spacing: -2px; }
+  .over .price span { font-size: 18px; color: var(--ink2); }
+  .over .buy { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 16px; border-radius: 16px; background: var(--deep); color: #fff; font-size: 19px; font-weight: 700; text-decoration: none; transition: transform .12s ease-out; }
+  .over .buy:active { transform: scale(.985); }
+  .draw { display: grid; grid-template-columns: 54% minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 52px; color: var(--ink); text-align: left; text-decoration: none; }
+  .draw img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 18px 34px -16px rgba(23, 25, 29, .45); }
+  .draw strong, .draw em, .draw b { display: block; }
+  .draw strong { font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -.6px; }
+  .draw em { margin: 5px 0 8px; font-style: normal; font-size: 16px; line-height: 1.35; color: var(--ink2); }
+  .draw b { font-size: 30px; line-height: 1; letter-spacing: -1px; }
+  .still { margin-top: 44px; font-size: 16px; color: var(--ink2); }
+  .still a { color: var(--deep); font-weight: 700; text-underline-offset: 3px; }
+  .over a:focus-visible { outline: 3px solid rgba(245, 56, 159, .45); outline-offset: 3px; border-radius: 12px; }
   @media (max-width: 900px) {
     main { display: block; padding: 20px 0 40px; width: min(480px, 100% - 40px); }
     .brand { margin-bottom: 20px; }
@@ -86,6 +108,17 @@
     .col { margin-top: 22px; }
     .done h1 { margin-top: 8px; }
     .offer { padding: 18px; margin-top: 34px; }
+    main.is-over { width: min(480px, 100% - 40px); padding-top: 26px; }
+    .fin { font-size: 15px; }
+    .over h1 { margin-top: 12px; font-size: 33px; line-height: 1.08; letter-spacing: -1.1px; }
+    .duo { margin: 8px -18px 0; }
+    .over .price b { font-size: 46px; }
+    .over .price span { font-size: 16px; }
+    .draw { gap: 16px; margin-top: 44px; }
+    .draw strong { font-size: 20px; }
+    .draw em { font-size: 15px; }
+    .draw b { font-size: 26px; }
+    .still { margin-top: 36px; font-size: 15px; }
   }
   @media (prefers-reduced-motion: reduce) { .lvl, .fiesta i { animation: none; } button, .offer .buy { transition: none; } }
 </style>
@@ -123,8 +156,16 @@
     </div>
 
     <div class="over">
-      <h1 id="overTitle">El regalo ya terminó</h1>
-      <p class="sub" id="overText">Se podía canjear hasta el 31 de diciembre. Gracias a todos los que lo pidieron.</p>
+      <p class="fin" id="overTitle">El regalo de EASY PITCH ya terminó</p>
+      <h1>Compra Easy Mix y llévate Easy Master gratis</h1>
+      <a class="duo" href="/plugins/promo-2x1?utm_source=regalo-easy-pitch&amp;utm_medium=regalo-terminado&amp;utm_campaign=enero-2027"><img src="/plugins/promo-2x1/mix-master-duo.webp" width="1200" height="620" alt="Easy Mix y Easy Master: ver y escuchar los dos"></a>
+      <p class="price"><b>$17</b> <span>los dos, un solo pago</span></p>
+      <a class="buy" href="/plugins/checkout-promo?utm_source=regalo-easy-pitch&amp;utm_medium=regalo-terminado&amp;utm_campaign=enero-2027">Quiero los dos por $17</a>
+      <a class="draw" href="/plugins/easy-draw?utm_source=regalo-easy-pitch&amp;utm_medium=regalo-terminado&amp;utm_campaign=enero-2027">
+        <img src="/plugins/easy-draw/hero-v2.webp" width="1376" height="880" alt="">
+        <span><strong>EASY DRAW</strong> <em>Dibuja los efectos sobre tu voz</em> <b class="drawP">$27</b></span>
+      </a>
+      <p class="still">¿Venías por EASY PITCH? <a href="/plugins/easy-pitch?utm_source=regalo-easy-pitch&amp;utm_medium=regalo-terminado&amp;utm_campaign=enero-2027">Lo tienes en $5</a></p>
     </div>
   </section>
 
@@ -143,7 +184,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var page = $('page'), form = $('form'), go = $('go'), err = $('err'), label = go.textContent;
-  function over(title, text) { page.classList.add('is-over'); if (title) $('overTitle').textContent = title; if (text) $('overText').textContent = text; }
+  function over(title) { page.classList.add('is-over'); if (title) $('overTitle').textContent = title; }
   if (Date.now() > Date.UTC(2027, 0, 1, 4, 59, 59)) over();
 
   form.addEventListener('submit', function (e) {
@@ -155,7 +196,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         if (r.ok && r.j.ok) { $('to').textContent = email; page.classList.add('is-done'); $('doneTitle').focus(); }
-        else if (r.j.code === 'sold_out') over('Ya se fueron todas', 'Se entregaron todas las licencias de regalo. Gracias por la buena onda.');
+        else if (r.j.code === 'sold_out') over('Ya se entregaron todos los EASY PITCH de regalo');
         else if (r.j.code === 'ended') over();
         else err.textContent = r.j.error || 'No pudimos registrarte. Intenta otra vez.';
       })
@@ -170,6 +211,7 @@
     $('drawNow').textContent = '$' + P.now(); $('drawBefore').hidden = !P.onSale(); $('drawBefore').textContent = '$' + P.before();
     $('drawTerms').textContent = P.onSale() ? 'un solo pago, hasta el 31 de diciembre' : 'un solo pago';
     $('drawBuy').textContent = 'Quiero EASY DRAW por $' + P.now();
+    document.querySelector('.drawP').textContent = '$' + P.now();
   }
   if (P) { price(); P.onEnd(price); }
 
