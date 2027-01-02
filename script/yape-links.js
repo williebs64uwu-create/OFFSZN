@@ -4,6 +4,7 @@
 (function () {
     const L = 'https://mpago.la/';
     const WA = '51993525005';
+    const FLIP_LINK = '__FLIP__';
 
     // Devuelve { url, name, pen } para lo que se está comprando ahora, o null
     function pick() {
@@ -11,6 +12,7 @@
             if (appliedDiscountPct) return null;
             const d = window.CHECKOUT_DIRECT;
             if (d) {
+                if (d.slug === 'easy-flip') return FULL_USD === 19 ? { url: L + FLIP_LINK, name: 'EASY FLIP', pen: '63' } : null;
                 if (FULL_USD !== 27) return null;
                 if (d.slug === 'easy-draw') return { url: L + '1x7j5UY', name: 'EASY DRAW', pen: '89' };
                 if (d.slug === 'easy-eq') return { url: L + '1xX3Jjq', name: 'EASY EQ', pen: '89' };

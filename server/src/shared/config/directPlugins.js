@@ -3,10 +3,12 @@
 import { isProductOfPlugin, firstProductIdOf } from './pluginRegistry.js';
 import { DRAW_NAME, DRAW_DOWNLOADS, drawPriceNow, drawYapePrices, drawPaidInFull, drawDeliveryEmail } from './easyDrawDelivery.js';
 import { EQ_NAME, EQ_DOWNLOADS, EQ_BONUSES, eqPriceNow, eqYapePrices, eqPaidInFull, eqDeliveryEmail } from './easyEqDelivery.js';
+import { FLIP_NAME, FLIP_DOWNLOADS, flipPriceNow, flipYapePrices, flipPaidInFull, flipDeliveryEmail } from './easyFlipDelivery.js';
 
 export const DIRECT_PLUGINS = [
     { id: 'easy-draw', name: DRAW_NAME, metaId: 'easy_draw', text: /easy\s*draw/i, downloads: DRAW_DOWNLOADS, priceNow: drawPriceNow, yapePrices: drawYapePrices, paidInFull: drawPaidInFull, email: drawDeliveryEmail },
-    { id: 'easy-eq', name: EQ_NAME, metaId: 'easy_eq', text: /easy\s*eq\b/i, downloads: EQ_DOWNLOADS, priceNow: eqPriceNow, yapePrices: eqYapePrices, paidInFull: eqPaidInFull, email: eqDeliveryEmail, bonuses: EQ_BONUSES }
+    { id: 'easy-eq', name: EQ_NAME, metaId: 'easy_eq', text: /easy\s*eq\b/i, downloads: EQ_DOWNLOADS, priceNow: eqPriceNow, yapePrices: eqYapePrices, paidInFull: eqPaidInFull, email: eqDeliveryEmail, bonuses: EQ_BONUSES },
+    { id: 'easy-flip', name: FLIP_NAME, metaId: 'easy_flip', text: /easy\s*flip/i, downloads: FLIP_DOWNLOADS, priceNow: flipPriceNow, yapePrices: flipYapePrices, paidInFull: flipPaidInFull, email: flipDeliveryEmail }
 ];
 const orNull = (p) => p || null;
 // Por ID de la tienda (lo único que vale para poner precio)

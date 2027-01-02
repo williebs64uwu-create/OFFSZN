@@ -21,6 +21,7 @@ class PluginDirectCheckout {
         const isStar = this.productId === 5003 || window.PLUGIN_NAME === 'STAR CHAIN';
         const isDraw = this.productId === 5005 || window.PLUGIN_NAME === 'EASY DRAW';
         const isEq = this.productId === 5006 || window.PLUGIN_NAME === 'EASY EQ';
+        const isFlip = this.productId === 5007 || window.PLUGIN_NAME === 'EASY FLIP';
         const isWidget = window.PLUGIN_NAME === 'OFFSZN Widget';
 
         if (isWidget) {
@@ -30,6 +31,9 @@ class PluginDirectCheckout {
                 win: window.WIDGET_DOWNLOAD_URL || '/mis-compras',
                 mac: ''
             };
+        } else if (isFlip) {
+            // El mismo link de server/src/shared/config/easyFlipDelivery.js (solo Windows)
+            this.downloads = { name: 'EASY FLIP', win: 'https://offszn.lat/plugins/easy-flip/EASY_FLIP_Setup_0.5.0.exe', mac: '' };
         } else if (isEq) {
             // Los mismos links de server/src/shared/config/easyEqDelivery.js
             this.downloads = {

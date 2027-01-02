@@ -11,6 +11,7 @@
         window.CHECKOUT_DIRECT = {
             'easy-draw': { slug: 'easy-draw', id: 5005, name: 'EASY DRAW', price: 'EASY_DRAW_PRICE', perk: '<strong>12 efectos de voz</strong> que dibujas sobre la onda.', upsell: 'Ya tienes los efectos. STAR CHAIN te arma la mezcla.' },
             'easy-eq': { slug: 'easy-eq', id: 5006, name: 'EASY EQ', price: 'EASY_EQ_PRICE', perk: '<strong>Un toque</strong> y tu voz queda ecualizada, con reverb, delay y doble.', upsell: 'Ya tienes el EQ. STAR CHAIN te arma la cadena completa.', bonus: [['Easy Master', 17, 'bono-master.webp'], ['Easy Pitch', 5, 'bono-pitch.webp']] }
+            ,'easy-flip': { slug: 'easy-flip', id: 5007, name: 'EASY FLIP', price: 'EASY_FLIP_PRICE', os: 'Windows', perk: '<strong>9 efectos y 32 presets</strong> que pintas sobre tu beat.', upsell: 'Ya tienes el flip. STAR CHAIN te arma la mezcla de la voz.' }
         }[new URLSearchParams(location.search).get('plugin')] || null;
         // SYNORA, CLYRA y ORB todavía no se cobran aquí: sin esto se mostraba (y cobraba) STAR CHAIN. Van por WhatsApp.
         (function (p) {
@@ -1055,6 +1056,7 @@
 
 <script src="/script/easy-draw-price.js?v=20261224b"></script>
 <script src="/script/easy-eq-price.js?v=20261227"></script>
+<script>window.EASY_FLIP_PRICE = { now: () => 19, before: () => null, onSale: () => false, onEnd: () => {} }; /* cobra server/src/shared/config/easyFlipDelivery.js */</script>
 <script>
     // EASY DRAW y EASY EQ: cambia los textos de STAR CHAIN antes de que se vea la página
     window.DIRECT_PRICE = window.CHECKOUT_DIRECT && window[window.CHECKOUT_DIRECT.price];
@@ -1074,7 +1076,7 @@
         const li = (t) => '<li><i class="bi bi-check-circle-fill"></i><span>' + t + '</span></li>';
         document.querySelector('.perks-list').innerHTML = li('<strong>Licencia de por vida</strong> de ' + D.name + ' para 2 computadoras.')
             + li(D.perk)
-            + li('<strong>Windows y macOS:</strong> VST3 y Audio Unit (AU).')
+            + li(D.os ? '<strong>Windows:</strong> VST3 para tu DAW y aplicación.' : '<strong>Windows y macOS:</strong> VST3 y Audio Unit (AU).')
             + li(D.bonus ? '<strong>Tus ' + (D.bonus.length + 1) + ' claves e instaladores</strong> en pantalla y en tu correo al pagar.' : '<strong>Clave e instaladores</strong> en pantalla y en tu correo al pagar.')
             + li('<strong>Ayuda por WhatsApp</strong> para instalarlo.');
         document.getElementById('yapeNowPrice').textContent = 'S/ …';
@@ -1157,7 +1159,7 @@ window.polarDesign = (function () {
         document.getElementById('cardPlanCuotas').classList.toggle('active', plan === 'cuotas');
         
         const sub = document.getElementById('displayProductSubtitle');
-        sub.textContent = 'Disponible: Windows y Mac';
+        sub.textContent = 'Disponible: ' + (window.CHECKOUT_DIRECT?.os || 'Windows y Mac');
 
         // Pago único: botones de PayPal + Yape rápido. Cuotas: suscripción de PayPal (y Yape para la 1ra cuota).
         const pp = document.getElementById('plugin-paypal-button-container');
@@ -1654,6 +1656,6 @@ window.polarDesign = (function () {
     window.payWithPolar = function () { window.polarShowInline(); };
 })();
 </script>
-<script src="/script/yape-links.js?v=1"></script>
+<script src="/script/yape-links.js?v=2"></script>
 </body>
 </html>

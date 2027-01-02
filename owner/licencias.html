@@ -1251,6 +1251,10 @@
                             <span class="product-card-name">Easy EQ</span>
                             <span class="product-card-badge" id="badge-stock-easy-eq">-- disp</span>
                         </div>
+                        <div class="product-card-btn" data-value="easy-flip" onclick="selectProductChip('easy-flip')">
+                            <span class="product-card-name">Easy Flip</span>
+                            <span class="product-card-badge" id="badge-stock-easy-flip">-- disp</span>
+                        </div>
                         <div class="product-card-btn" data-value="ghost" onclick="selectProductChip('ghost')">
                             <span class="product-card-name">GHOST</span>
                             <span class="product-card-badge" id="badge-stock-ghost">-- disp</span>
@@ -1503,6 +1507,7 @@
                     <button class="filter-pill" id="btn-prod-easyclean" onclick="setPluginProduct('Easy Clean', this)">Easy Clean</button>
                     <button class="filter-pill" id="btn-prod-easydraw" onclick="setPluginProduct('Easy Draw', this)">Easy Draw</button>
                     <button class="filter-pill" id="btn-prod-easyeq" onclick="setPluginProduct('Easy EQ', this)">Easy EQ</button>
+                    <button class="filter-pill" id="btn-prod-easyflip" onclick="setPluginProduct('Easy Flip', this)">Easy Flip</button>
                     <button class="filter-pill" id="btn-prod-ghost" onclick="setPluginProduct('GHOST', this)">GHOST</button>
                     <button class="filter-pill" id="btn-prod-star-chain" onclick="setPluginProduct('STAR CHAIN', this)">STAR CHAIN</button>
                     <button class="filter-pill" id="btn-prod-preset-rack" onclick="setPluginProduct('PRESET RACK', this)">PRESET RACK</button>
@@ -1755,6 +1760,7 @@
                         <option value="Easy Clean">Easy Clean</option>
                         <option value="Easy Draw">Easy Draw</option>
                         <option value="Easy EQ">Easy EQ</option>
+                        <option value="Easy Flip">Easy Flip</option>
                         <option value="GHOST">GHOST</option>
                         <option value="STAR CHAIN">STAR CHAIN</option>
                         <option value="PRESET RACK">PRESET RACK</option>
@@ -1999,6 +2005,10 @@
                 win: 'https://drive.google.com/file/d/1ks4hf3uXdND93GPnhM48GEjJrf7v8V05/view?usp=sharing',
                 mac: 'https://drive.google.com/file/d/1hINq-rC9rhJIuzoYo36SXPtQX9rW2MIX/view?usp=sharing'
             },
+            'easy-flip': {
+                win: 'https://offszn.lat/plugins/easy-flip/EASY_FLIP_Setup_0.5.0.exe',   // solo Windows
+                mac: '#'
+            },
             'easy-eq': {
                 win: 'https://drive.google.com/file/d/1dKV54cqCzkzULdnCbREqDEq6ZIZg92p-/view?usp=sharing',
                 mac: 'https://offszn.lat/plugins/easy-eq/EASY_EQ_Mac_1.0.0.pkg'
@@ -2047,6 +2057,7 @@
             'easy-clean': 'Easy Clean (Win/Mac)',
             'easy-draw': 'Easy Draw (Win/Mac)',
             'easy-eq': 'Easy EQ (Win/Mac)',
+            'easy-flip': 'Easy Flip (Windows)',
             'ghost': 'GHOST (Windows)',
             'star-chain': 'STAR CHAIN (Windows)',
             'daw-to-reel': 'DAW TO REEL (Windows)',
@@ -2093,6 +2104,7 @@
             if (s.includes('clean')) return 'Easy Clean';
             if (s.includes('easy draw') || s.includes('easydraw') || s.includes('easy-draw')) return 'Easy Draw';
             if (s.includes('easy eq') || s.includes('easyeq') || s.includes('easy-eq')) return 'Easy EQ';
+            if (s.includes('easy flip') || s.includes('easyflip') || s.includes('easy-flip')) return 'Easy Flip';
             if (s.includes('ghost')) return 'GHOST';
             if (s.includes('star chain') || s.includes('starchain') || s.includes('star-chain')) return 'STAR CHAIN';
             if (s.includes('daw to reel') || s.includes('dawtoreel') || s.includes('daw-to-reel')) return 'DAW TO REEL';
@@ -2482,6 +2494,7 @@
                 'easy-clean': pool.filter(l => !l.used && (l.plugin === 'Easy Clean' || l.plugin === 'EASY CLEAN')).length,
                 'easy-draw': pool.filter(l => !l.used && (l.plugin === 'Easy Draw' || l.plugin === 'EASY DRAW')).length,
                 'easy-eq': pool.filter(l => !l.used && (l.plugin === 'Easy EQ' || l.plugin === 'EASY EQ')).length,
+                'easy-flip': pool.filter(l => !l.used && (l.plugin === 'Easy Flip' || l.plugin === 'EASY FLIP')).length,
                 'ghost': pool.filter(l => !l.used && (l.plugin === 'GHOST' || l.plugin === 'Ghost')).length,
                 'star-chain': pool.filter(l => !l.used && (l.plugin === 'STAR CHAIN' || l.plugin === 'Star Chain')).length,
                 'preset-rack': pool.filter(l => !l.used && (l.plugin === 'PRESET RACK' || l.plugin === 'Preset Rack')).length,
@@ -2528,6 +2541,7 @@
                 else if (val === 'easy-clean') targetPlugin = 'Easy Clean';
                 else if (val === 'easy-draw') targetPlugin = 'Easy Draw';
                 else if (val === 'easy-eq') targetPlugin = 'Easy EQ';
+                else if (val === 'easy-flip') targetPlugin = 'Easy Flip';
                 else if (val === 'ghost') targetPlugin = 'GHOST';
                 else if (val === 'star-chain') targetPlugin = 'STAR CHAIN';
                 else if (val === 'preset-rack') targetPlugin = 'PRESET RACK';
@@ -2564,6 +2578,7 @@
                 else if (val === 'easy-clean') targetPlugin = 'Easy Clean';
                 else if (val === 'easy-draw') targetPlugin = 'Easy Draw';
                 else if (val === 'easy-eq') targetPlugin = 'Easy EQ';
+                else if (val === 'easy-flip') targetPlugin = 'Easy Flip';
                 else if (val === 'ghost') targetPlugin = 'GHOST';
                 else if (val === 'star-chain') targetPlugin = 'STAR CHAIN';
                 else if (val === 'preset-rack') targetPlugin = 'PRESET RACK';
@@ -3541,6 +3556,7 @@
                 else if (pVal === 'easy-clean') targetPlugin = 'Easy Clean';
                 else if (pVal === 'easy-draw') targetPlugin = 'Easy Draw';
                 else if (pVal === 'easy-eq') targetPlugin = 'Easy EQ';
+                else if (pVal === 'easy-flip') targetPlugin = 'Easy Flip';
                 else if (pVal === 'ghost') targetPlugin = 'GHOST';
                 else if (pVal === 'star-chain') targetPlugin = 'STAR CHAIN';
                 else if (pVal === 'preset-rack') targetPlugin = 'PRESET RACK';
@@ -3758,6 +3774,7 @@
                 else if (plugin.includes('Clean')) prefix = 'CLEAN';
                 else if (plugin.includes('Draw')) prefix = 'DRAW';
                 else if (plugin === 'Easy EQ' || plugin === 'EASY EQ') prefix = 'EQ';
+                else if (plugin === 'Easy Flip' || plugin === 'EASY FLIP') prefix = 'FLIP';
                 else if (plugin.includes('GHOST') || plugin.includes('Ghost')) prefix = 'GHOST';
                 else if (plugin.includes('STAR CHAIN') || plugin.includes('Star Chain')) prefix = 'STAR';
                 else if (plugin.includes('PRESET RACK') || plugin.includes('Preset Rack')) prefix = 'RACK';
@@ -3862,6 +3879,7 @@
             else if (pluginName.includes('Clean')) slug = 'easy-clean';
             else if (pluginName.includes('Draw')) slug = 'easy-draw';
             else if (pluginName === 'Easy EQ' || pluginName === 'EASY EQ') slug = 'easy-eq';
+            else if (pluginName === 'Easy Flip' || pluginName === 'EASY FLIP') slug = 'easy-flip';
             else if (pluginName.includes('GHOST') || pluginName.includes('Ghost')) slug = 'ghost';
             else if (pluginName.includes('STAR CHAIN') || pluginName.includes('Star Chain')) slug = 'star-chain';
             else if (pluginName.includes('DAW TO REEL') || pluginName.includes('Daw To Reel')) slug = 'daw-to-reel';
