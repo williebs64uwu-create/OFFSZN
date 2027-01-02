@@ -4,7 +4,7 @@
 (function () {
     const L = 'https://mpago.la/';
     const WA = '51993525005';
-    const FLIP_LINK = '__FLIP__';
+    const FLIP_LINK = '2R8mEs3';
 
     // Devuelve { url, name, pen } para lo que se está comprando ahora, o null
     function pick() {
