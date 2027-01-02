@@ -547,6 +547,11 @@ app.get(['/plugin/checkout-promo', '/plugin/checkout-promo.html', '/plugins/chec
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/checkout-promo.html'));
 });
 
+// Rutas directas para EASY FLIP
+app.get(['/plugin/easy-flip', '/plugin/easy-flip.html', '/plugins/easy-flip', '/plugins/easy-flip.html'], (req, res) => {
+    return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-flip.html'));
+});
+
 // Rutas directas para EASY DRAW
 app.get(['/plugin/easy-draw', '/plugin/easy-draw.html', '/plugins/easy-draw', '/plugins/easy-draw.html'], (req, res) => {
     return sendEdgeCachedHtml(res, path.join(rootPath, 'plugins/easy-draw.html'));
@@ -1160,6 +1165,7 @@ app.get('/sitemap.xml', async (req, res) => {
             { loc: 'https://offszn.lat/plugins/inka-kola.html', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/easy-pitch.html', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/omni.html', priority: '0.9', changefreq: 'weekly' },
+            { loc: 'https://offszn.lat/plugins/easy-flip', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/easy-draw', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/easy-draw-en', priority: '0.9', changefreq: 'weekly' },
             { loc: 'https://offszn.lat/plugins/easy-eq', priority: '0.9', changefreq: 'weekly' },
