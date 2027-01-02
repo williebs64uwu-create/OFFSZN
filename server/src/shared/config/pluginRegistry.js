@@ -54,7 +54,7 @@ export const PLUGINS = [
     // El plugin manda plugin_name = 'EASY EQ'.
     { id: 'easy-eq', prefix: 'EQ', displayName: 'Easy EQ', names: ['easy eq', 'easyeq'], keywords: ['easy eq', 'easyeq'], productIds: idsFromEnv('EQ_PRODUCT_IDS').length ? idsFromEnv('EQ_PRODUCT_IDS') : [5006], trialDays: 3, exclusive: true },
     // EASY FLIP (efectos pintados sobre los stems; solo Windows): producto 5007 de la tienda; FLIP_PRODUCT_IDS manda si existe.
-    { id: 'easy-flip', prefix: 'FLIP', displayName: 'Easy Flip', names: ['easy flip', 'easyflip'], keywords: ['easy flip', 'easyflip'], productIds: idsFromEnv('FLIP_PRODUCT_IDS').length ? idsFromEnv('FLIP_PRODUCT_IDS') : [5007], trialDays: 7, exclusive: true },
+    { id: 'easy-flip', prefix: 'FLIP', displayName: 'Easy Flip', names: ['easy flip', 'easyflip'], keywords: ['easy flip', 'easyflip'], productIds: idsFromEnv('FLIP_PRODUCT_IDS').length ? idsFromEnv('FLIP_PRODUCT_IDS') : [5007], trialDays: 3, exclusive: true },
     // ISLA (isla de Windows para productores: descargar, convertir, grabar): IDs de tienda con ISLA_PRODUCT_IDS cuando exista en `products`.
     // La app manda plugin_name = 'ISLA'. Palabra clave específica a propósito: «isla» suelto coincidiría con «aislar» u otros productos.
     // fullOnly: solo licencia FULL; ni la app ni el panel pueden sacar una prueba.
