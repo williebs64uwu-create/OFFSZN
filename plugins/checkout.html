@@ -1654,36 +1654,6 @@ window.polarDesign = (function () {
     window.payWithPolar = function () { window.polarShowInline(); };
 })();
 </script>
-<script>
-    // EASY DRAW: Yape por link de pago de Mercado Pago (S/ 89). El cobro directo lo rechaza el antifraude de Mercado Pago (cc_rejected_high_risk, ene 2027).
-    // El link tiene monto fijo: si el precio cambia (oferta o cupón), el botón vuelve a la ventana de Yape de siempre.
-    (function () {
-        if (!window.CHECKOUT_DRAW) return;
-        const MP_LINK = { 27: 'https://mpago.la/1x7j5UY' }; // precio en USD -> link de Mercado Pago
-        const btn = document.getElementById('btnYapeNow');
-        if (!btn) return;
-        btn.addEventListener('click', function (e) {
-            const url = appliedDiscountPct ? null : MP_LINK[FULL_USD];
-            if (!url) return;
-            e.preventDefault();
-            e.stopImmediatePropagation(); // no abre la ventana de Yape
-            if (!window.PLUGIN_BEFORE_PAY()) return;
-            const email = (document.getElementById('buyerEmail').value || '').trim();
-            window.open(url, '_blank', 'noopener');
-            let box = document.getElementById('yapeLinkNote');
-            if (!box) {
-                box = document.createElement('div');
-                box.id = 'yapeLinkNote';
-                box.setAttribute('role', 'status');
-                box.style.cssText = 'margin-top:12px;padding:14px;border:1px solid #742284;border-radius:12px;font-size:0.86rem;line-height:1.5;text-align:center;';
-                btn.closest('.pay-methods').insertAdjacentElement('afterend', box);
-            }
-            const wa = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent('Hola Willie! Ya pagué EASY DRAW (S/ 89) con Yape por Mercado Pago. Mi correo: ' + email + '. Te mando la captura.');
-            box.innerHTML = '<strong>Paga en la pestaña de Mercado Pago y elige Yape.</strong><br>Cuando pagues, mándanos tu captura y te enviamos tu clave.<br>'
-                + '<a href="' + wa + '" target="_blank" rel="noopener" style="display:inline-block;margin:10px 0 6px;padding:10px 16px;border-radius:10px;background:#25D366;color:#06210f;font-weight:700;text-decoration:none;">Enviar mi captura por WhatsApp</a><br>'
-                + '<a href="' + url + '" target="_blank" rel="noopener" style="color:inherit;">¿No se abrió? Toca aquí para pagar</a>';
-        }, true);
-    })();
-</script>
+<script src="/script/yape-links.js?v=1"></script>
 </body>
 </html>
